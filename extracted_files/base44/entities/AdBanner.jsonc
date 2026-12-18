@@ -1,0 +1,135 @@
+{
+  "name": "AdBanner",
+  "type": "object",
+  "properties": {
+    "ads_number": {
+      "type": "string",
+      "description": "ADS-XXXX \u2014 unique reserved banner slot number, auto-generated on creation"
+    },
+    "placement": {
+      "type": "string",
+      "enum": [
+        "start_top",
+        "start_inline",
+        "url_bar_under",
+        "reader_footer",
+        "news_inline",
+        "downloads_top",
+        "history_top"
+      ],
+      "description": "Where in the CyberDiscover browser the banner is rendered"
+    },
+    "ad_type": {
+      "type": "string",
+      "enum": [
+        "reserved",
+        "image",
+        "gif",
+        "video",
+        "html",
+        "text"
+      ],
+      "default": "reserved",
+      "description": "reserved = empty slot waiting for an ad; the others describe the creative format the admin placed"
+    },
+    "title": {
+      "type": "string",
+      "description": "English headline text shown on the banner"
+    },
+    "subtitle": {
+      "type": "string",
+      "description": "English body / subtext shown under the title"
+    },
+    "cta_label": {
+      "type": "string",
+      "description": "Call-to-action button label (English)"
+    },
+    "file_url": {
+      "type": "string",
+      "description": "Uploaded image / GIF / video public storage URL \u2014 auto-fitted to the banner aspect ratio"
+    },
+    "html_payload": {
+      "type": "string",
+      "description": "Raw HTML ad markup (iframe / img / a) rendered inside the banner"
+    },
+    "link_url": {
+      "type": "string",
+      "description": "Click-through target URL"
+    },
+    "bg_color": {
+      "type": "string",
+      "default": "#0a0f1c"
+    },
+    "accent_color": {
+      "type": "string",
+      "default": "#06b6d4"
+    },
+    "max_width": {
+      "type": "number",
+      "default": 768,
+      "description": "Max banner width in px \u2014 the creative auto-fits within this"
+    },
+    "aspect_ratio": {
+      "type": "string",
+      "default": "8:1",
+      "description": "Banner aspect ratio (w:h) used to auto-fit the creative, e.g. 8:1, 4:1, 1:1"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "reserved",
+        "active",
+        "paused",
+        "closed"
+      ],
+      "default": "reserved",
+      "description": "reserved = slot only; active = ad live; paused = temporarily off; closed = removed from display"
+    },
+    "start_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the ad goes live (schedule)"
+    },
+    "end_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the ad stops showing (schedule)"
+    },
+    "visible_to_paid": {
+      "type": "boolean",
+      "default": false,
+      "description": "Show to Pro/Ultimate/Business subscribers too (default false = free users only, so paid users get an ad-free browser)"
+    },
+    "click_count": {
+      "type": "number",
+      "default": 0,
+      "description": "Total clicks on the banner CTA \u2014 admin metric"
+    },
+    "created_by_email": {
+      "type": "string",
+      "description": "Admin email that created/edited the banner"
+    }
+  },
+  "required": [
+    "ads_number",
+    "placement"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

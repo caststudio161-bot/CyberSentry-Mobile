@@ -1,0 +1,345 @@
+{
+  "name": "UserProfile",
+  "type": "object",
+  "properties": {
+    "first_name": {
+      "type": "string"
+    },
+    "last_name": {
+      "type": "string"
+    },
+    "email": {
+      "type": "string"
+    },
+    "phone": {
+      "type": "string"
+    },
+    "birth_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "country": {
+      "type": "string"
+    },
+    "language": {
+      "type": "string",
+      "default": "en"
+    },
+    "package_tier": {
+      "type": "string",
+      "enum": [
+        "free",
+        "pro",
+        "ultimate",
+        "business"
+      ],
+      "default": "free"
+    },
+    "billing_address": {
+      "type": "string"
+    },
+    "billing_city": {
+      "type": "string"
+    },
+    "billing_zip": {
+      "type": "string"
+    },
+    "billing_country": {
+      "type": "string"
+    },
+    "license_key": {
+      "type": "string"
+    },
+    "is_company": {
+      "type": "boolean",
+      "default": false
+    },
+    "company_name": {
+      "type": "string",
+      "description": "Company name for business accounts \u2014 shown on the device protection widget and certificate"
+    },
+    "company_website": {
+      "type": "string",
+      "description": "Company website (www) \u2014 shown on the company profile card"
+    },
+    "max_devices": {
+      "type": "number",
+      "default": 2
+    },
+    "accepted_terms": {
+      "type": "boolean",
+      "default": false
+    },
+    "certificate_id": {
+      "type": "string"
+    },
+    "unlock_key_16": {
+      "type": "string"
+    },
+    "account_status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "locked",
+        "suspended"
+      ],
+      "default": "active"
+    },
+    "security_pin": {
+      "type": "string"
+    },
+    "alarm_pin": {
+      "type": "string",
+      "description": "Separate 5-digit PIN for the covered alarm lock screen \u2014 preferred unlock when alarm is active"
+    },
+    "alarm_pin_is_factory": {
+      "type": "boolean",
+      "default": false,
+      "description": "True while the alarm PIN is still a factory default (00000/12345/22222). Factory PINs are accepted only while this is true; setting an own PIN clears it."
+    },
+    "phone_pin": {
+      "type": "string",
+      "description": "Shared PIN with the phone lock \u2014 accepted as an alternative unlock when alarm is active"
+    },
+    "alarm_mode": {
+      "type": "string",
+      "enum": [
+        "system",
+        "lock_screen"
+      ],
+      "default": "system",
+      "description": "Alarm screen style: system = popular red/blue flash screen, lock_screen = covered CyberSentry lock screen (5-dot PIN, red/white flash, biometric, reset)"
+    },
+    "emergency_phone": {
+      "type": "string"
+    },
+    "emergency_email": {
+      "type": "string"
+    },
+    "alarm_enabled": {
+      "type": "boolean",
+      "default": false
+    },
+    "alarm_active": {
+      "type": "boolean",
+      "default": false
+    },
+    "alarm_triggered_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "alarm_trigger_reason": {
+      "type": "string"
+    },
+    "device_locked": {
+      "type": "boolean",
+      "default": false
+    },
+    "lockout_until": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When 3 wrong PIN attempts lock the phone for 24h \u2014 PIN entry is disabled until this time passes"
+    },
+    "mobile_credits": {
+      "type": "number",
+      "default": 0,
+      "description": "SyncPower Mobile prepaid balance (credits) for calls and SMS"
+    },
+    "account_role": {
+      "type": "string",
+      "enum": [
+        "home_user",
+        "child",
+        "business_admin",
+        "employee"
+      ],
+      "default": "home_user"
+    },
+    "family_id": {
+      "type": "string"
+    },
+    "business_id": {
+      "type": "string"
+    },
+    "engineer_pin": {
+      "type": "string"
+    },
+    "tax_id": {
+      "type": "string",
+      "description": "Tax ID / PESEL / NIP for the federated SSO subscriber profile shared across CyberSentry and SyncPower Portal"
+    },
+    "vpn_profile_name": {
+      "type": "string",
+      "description": "Saved VPN profile label"
+    },
+    "vpn_protocol": {
+      "type": "string",
+      "enum": [
+        "wireguard",
+        "openvpn",
+        "ikev2"
+      ],
+      "default": "wireguard"
+    },
+    "vpn_custom_ip": {
+      "type": "string",
+      "description": "Optional static VPN exit IP"
+    },
+    "vpn_custom_dns": {
+      "type": "string",
+      "description": "Optional custom DNS server"
+    },
+    "vpn_kill_switch": {
+      "type": "boolean",
+      "default": false,
+      "description": "Block non-VPN traffic when tunnel drops"
+    },
+    "vpn_auto_connect": {
+      "type": "boolean",
+      "default": false,
+      "description": "Connect VPN automatically on app launch"
+    },
+    "vpn_connected": {
+      "type": "boolean",
+      "default": false,
+      "description": "Last VPN session state \u2014 restored on next app launch"
+    },
+    "vpn_server_id": {
+      "type": "string",
+      "description": "ID of the last selected VPN server, restored on next app launch"
+    },
+    "protection_toggles": {
+      "type": "string",
+      "description": "Comma-separated active protection keys (antivirus,vpn,wifi,dns,spam,antiSpy) \u2014 remembered across sessions"
+    },
+    "auto_scan_schedule": {
+      "type": "string",
+      "description": "Comma-separated HH:MM slots (Europe/London) for automatic file audit of ALL paired phones, e.g. 08:00,21:00"
+    },
+    "reports_opt_in": {
+      "type": "boolean",
+      "default": false,
+      "description": "User consented to receive CyberSentry / SyncPower Mobile email reports"
+    },
+    "reports_frequency": {
+      "type": "string",
+      "enum": [
+        "per_scan",
+        "daily",
+        "weekly"
+      ],
+      "default": "per_scan",
+      "description": "How often to email the report: per_scan = after every scheduled audit, daily = at most once per day, weekly = at most once per week"
+    },
+    "reports_email": {
+      "type": "string",
+      "description": "Recipient address for reports (defaults to profile email when empty)"
+    },
+    "reports_language": {
+      "type": "string",
+      "default": "en",
+      "description": "Language for report emails (en default)"
+    },
+    "reports_last_sent": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the last email report was sent \u2014 used to enforce reports_frequency"
+    },
+    "membership_number": {
+      "type": "string",
+      "description": "Unique membership/verification number (CS-XXXXXX) used to verify the user on a device \u2014 auto-assigned on first load"
+    },
+    "auto_update_reminder": {
+      "type": "boolean",
+      "default": false,
+      "description": "Daily reminder to allow automatic app/OS updates pushed by the administrator"
+    },
+    "audit_schedule": {
+      "type": "string",
+      "description": "Business security audit schedule: 'monthly' or a day-of-month (1-28) optionally with HH:MM, e.g. '1' or '15 09:00'"
+    },
+    "audit_last_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the last business security audit ran"
+    },
+    "internet_sharing": {
+      "type": "boolean",
+      "default": false,
+      "description": "Share the current device's internet connection (packet/WiFi) with all devices on the same account via a dynamic-DNS IP tunnel \u2014 app acts as a router"
+    },
+    "app_settings": {
+      "type": "string",
+      "description": "JSON of local app preferences (autoScan, scanInterval, notifications, hackAlerts, spamAlerts, biometricLock, pinLock, photoOnWrongPin, wrongPinThreshold, emergencyContact) \u2014 saved by the main 'Save all settings' button"
+    },
+    "admin_panel_unlocked": {
+      "type": "boolean",
+      "default": false,
+      "description": "Account Admin Panel unlocked via hidden code (*#9944# for business, *#0044# for personal accounts) \u2014 gates the Account Admin Panel nav entry and page access"
+    }
+  },
+  "required": [
+    "first_name",
+    "last_name",
+    "email",
+    "phone",
+    "birth_date",
+    "country"
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "data.email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "data.email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

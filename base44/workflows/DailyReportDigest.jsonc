@@ -1,0 +1,45 @@
+{
+  "name": "Daily Report Digest",
+  "description": "Codziennie o 08:00 agreguje skany, alerty SOS, odblokowania, alarmy i nowe konta z ostatnich 24h i wysy\u0142a digest do admina (sendDailyDigest).",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "daily_report_digest",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "send_digest": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "sendDailyDigest",
+            "args": {}
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Dzienny digest aktywno\u015bci",
+            "description": "Raport 24h do admina"
+          }
+        }
+      }
+    ]
+  },
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "0 8 * * *",
+      "one_time_date": null,
+      "timezone": "Europe/London",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  }
+}

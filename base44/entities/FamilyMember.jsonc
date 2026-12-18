@@ -1,0 +1,124 @@
+{
+  "name": "FamilyMember",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "age": {
+      "type": "number"
+    },
+    "device_name": {
+      "type": "string"
+    },
+    "daily_limit_min": {
+      "type": "number",
+      "default": 120
+    },
+    "bedtime": {
+      "type": "string",
+      "default": "21:00"
+    },
+    "screen_time_today_min": {
+      "type": "number",
+      "default": 0
+    },
+    "web_filter_categories": {
+      "type": "string",
+      "description": "Comma-separated blocked categories: porn,gambling,violence,social,games"
+    },
+    "is_locked": {
+      "type": "boolean",
+      "default": false
+    },
+    "avatar_color": {
+      "type": "string",
+      "default": "cyan"
+    },
+    "pairing_pin": {
+      "type": "string",
+      "description": "4-digit PIN to pair the child's device (same account on the 2nd phone)"
+    },
+    "paired": {
+      "type": "boolean",
+      "default": false,
+      "description": "Child device confirmed pairing \u2014 monitoring active on that phone"
+    },
+    "auto_scan": {
+      "type": "boolean",
+      "default": false,
+      "description": "Parent-enabled automatic antivirus scan on the child's device"
+    },
+    "parental_pin": {
+      "type": "string",
+      "description": "Parental PIN that locks the app on the child's device so the child cannot use it"
+    },
+    "scan_schedule": {
+      "type": "string",
+      "description": "Comma-separated HH:MM slots for automatic scanning, e.g. 08:00,21:00"
+    },
+    "scan_last_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the last automatic/remote scan ran for this child"
+    },
+    "scan_count": {
+      "type": "number",
+      "default": 0,
+      "description": "Total automatic/remote scans performed \u2014 remembered across sessions"
+    }
+  },
+  "required": [
+    "name"
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

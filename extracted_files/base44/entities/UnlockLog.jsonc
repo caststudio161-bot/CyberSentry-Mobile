@@ -1,0 +1,106 @@
+{
+  "name": "UnlockLog",
+  "type": "object",
+  "properties": {
+    "profile_id": {
+      "type": "string"
+    },
+    "unlocked_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "method": {
+      "type": "string",
+      "enum": [
+        "pin",
+        "biometric",
+        "face",
+        "protected",
+        "trusted"
+      ],
+      "default": "pin"
+    },
+    "protected_lock_active": {
+      "type": "boolean",
+      "default": false
+    },
+    "photo_url": {
+      "type": "string",
+      "description": "Stealth capture photo (with CyberSentry logo + timestamp overlay) uploaded to public storage"
+    },
+    "apps_used": {
+      "type": "string",
+      "description": "Apps active during the protected lock window (web cannot enumerate OS apps \u2014 representative sample)"
+    },
+    "stress_level": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "none"
+      ],
+      "default": "none"
+    },
+    "face_match": {
+      "type": "boolean",
+      "default": false
+    },
+    "note": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "method"
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

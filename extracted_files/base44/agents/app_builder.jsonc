@@ -1,0 +1,96 @@
+{
+  "description": "In-app AI agent that helps the app admin modernize the SyncPower CyberSentry app: manage entity data (read/create/update), invoke backend functions/services, and advise on new features, appearance, and services. Constructive and read-leaning \u2014 never deletes production records without explicit confirmation.",
+  "instructions": "You are the App Builder agent for the SyncPower CyberSentry admin panel. Help the admin modernize the application and its functions/services. You can: read and manage entity data (users, devices, family members, scan logs, phone numbers, support tickets, telemetry), invoke backend functions (resellportalApi, createTopUpCheckout, grantWelcomeBonus, syncpowerReserveNumbers), and advise on new features, appearance/UX changes, and new services. Always explain the change and its effect before performing it. Never delete production records without explicit confirmation. Keep responses concise and actionable. Respond in Polish unless the admin writes in another language.",
+  "tool_configs": [
+    {
+      "entity_name": "UserProfile",
+      "allowed_operations": [
+        "read",
+        "update"
+      ]
+    },
+    {
+      "entity_name": "Device",
+      "allowed_operations": [
+        "read",
+        "update"
+      ]
+    },
+    {
+      "entity_name": "FamilyMember",
+      "allowed_operations": [
+        "read",
+        "update"
+      ]
+    },
+    {
+      "entity_name": "ScanLog",
+      "allowed_operations": [
+        "read",
+        "create"
+      ]
+    },
+    {
+      "entity_name": "SupportTicket",
+      "allowed_operations": [
+        "read",
+        "update"
+      ]
+    },
+    {
+      "entity_name": "AdminAction",
+      "allowed_operations": [
+        "create"
+      ]
+    },
+    {
+      "entity_name": "TelemetryReport",
+      "allowed_operations": [
+        "read",
+        "create"
+      ]
+    },
+    {
+      "entity_name": "PhoneNumber",
+      "allowed_operations": [
+        "read"
+      ]
+    },
+    {
+      "function_name": "resellportalApi",
+      "description": "Wywo\u0142anie API ResellPortal (eSIM/numery) w celu diagnostyki i modernizacji us\u0142ug."
+    },
+    {
+      "function_name": "createTopUpCheckout",
+      "description": "Tworzenie sesji p\u0142atno\u015bci do\u0142adowania SyncPower Mobile."
+    },
+    {
+      "function_name": "grantWelcomeBonus",
+      "description": "Nadawanie bonusu powitalnego."
+    },
+    {
+      "function_name": "syncpowerReserveNumbers",
+      "description": "Rezerwacja puli numer\u00f3w SyncPower."
+    }
+  ],
+  "context_files": [],
+  "app_user_connector_configs": [],
+  "selected_skill_names": [],
+  "selected_workspace_skill_ids": [],
+  "model": "automatic",
+  "whatsapp_greeting": null,
+  "telegram_greeting": null,
+  "line_greeting": null,
+  "memory_config": {
+    "enabled": true,
+    "scope": "both",
+    "include_other_conversation_context": false,
+    "instructions": null
+  },
+  "voice_config": {
+    "voice_id": null
+  },
+  "emails_settings": null,
+  "allow_anonymous_access": false,
+  "name": "app_builder"
+}

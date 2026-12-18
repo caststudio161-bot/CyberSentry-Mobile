@@ -1,0 +1,128 @@
+{
+  "name": "LeakScan",
+  "type": "object",
+  "properties": {
+    "profile_id": {
+      "type": "string"
+    },
+    "target_type": {
+      "type": "string",
+      "enum": [
+        "email",
+        "phone",
+        "address",
+        "app"
+      ],
+      "default": "email"
+    },
+    "target_value": {
+      "type": "string",
+      "description": "The identifier being checked for public exposure"
+    },
+    "auth_email": {
+      "type": "string",
+      "description": "Email address the one-time authorization code was sent to"
+    },
+    "code_hash": {
+      "type": "string",
+      "description": "SHA-256 hash of the OTP code (with a static salt) \u2014 never the raw code"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending_otp",
+        "verified",
+        "completed",
+        "expired"
+      ],
+      "default": "pending_otp"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "results": {
+      "type": "string",
+      "description": "JSON array of exposures: [{source, url, type, risk}]"
+    },
+    "services": {
+      "type": "string",
+      "description": "JSON array of service/portal names where the data appears"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "risk_level": {
+      "type": "string",
+      "enum": [
+        "none",
+        "low",
+        "medium",
+        "high"
+      ],
+      "default": "low"
+    },
+    "sources_count": {
+      "type": "number",
+      "default": 0
+    },
+    "scanned_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "target_type",
+    "target_value"
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "name": "Auto Scan Audit",
+  "description": "Co 5 minut sprawdza harmonogramy auto-skanowania kont i przeprowadza automatyczny audyt plik\u00f3w wszystkich podpi\u0119tych telefon\u00f3w, zapisuj\u0105c raporty w historii (ScanLog) oraz wysy\u0142aj\u0105c raport e-mail wg ustawie\u0144 u\u017cytkownika (runAutoScanAudit).",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "auto_scan_audit",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "run_audit": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "runAutoScanAudit",
+            "args": {
+              "_token": "ff901339ae1ca3e6b138f746addb3fc42e7221600196fb0b"
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Audyt zaplanowany",
+            "description": "Skan wszystkich podpi\u0119tych telefon\u00f3w"
+          }
+        }
+      }
+    ]
+  },
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "schedule_mode": "recurring",
+      "cron_expression": "*/5 * * * *",
+      "timezone": "Europe/London",
+      "events": [],
+      "one_time_date": null,
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  }
+}

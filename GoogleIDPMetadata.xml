@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?><md:EntityDescriptor xmlns:md="urn:oasis:names:tc:SAML:2.0:metadata" entityID="https://accounts.google.com/o/saml2?idpid=C02xcg3bt" validUntil="2031-12-15T11:51:05.000Z">
+  <md:IDPSSODescriptor WantAuthnRequestsSigned="false" protocolSupportEnumeration="urn:oasis:names:tc:SAML:2.0:protocol">
+    <md:KeyDescriptor use="signing">
+      <ds:KeyInfo xmlns:ds="http://www.w3.org/2000/09/xmldsig#">
+        <ds:X509Data>
+          <ds:X509Certificate>MIIDdDCCAlygAwIBAgIGAaJ+sRwHMA0GCSqGSIb3DQEBCwUAMHsxFDASBgNVBAoTC0dvb2dsZSBJ
+bmMuMRYwFAYDVQQHEw1Nb3VudGFpbiBWaWV3MQ8wDQYDVQQDEwZHb29nbGUxGDAWBgNVBAsTD0dv
+b2dsZSBGb3IgV29yazELMAkGA1UEBhMCVVMxEzARBgNVBAgTCkNhbGlmb3JuaWEwHhcNMjYxMjE2
+MTE1MTA1WhcNMzExMjE1MTE1MTA1WjB7MRQwEgYDVQQKEwtHb29nbGUgSW5jLjEWMBQGA1UEBxMN
+TW91bnRhaW4gVmlldzEPMA0GA1UEAxMGR29vZ2xlMRgwFgYDVQQLEw9Hb29nbGUgRm9yIFdvcmsx
+CzAJBgNVBAYTAlVTMRMwEQYDVQQIEwpDYWxpZm9ybmlhMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8A
+MIIBCgKCAQEA6BXQAPdIArkaeIoQE1zl8axn+6IswvbMaxjNZWwhwJ+iNIFOklmienELE2C37lbD
+71OtR9KUubYNmYy8xAqW9JEkAUv84rHfZxla2+Vjf71y5vjb70rr8EXGL6/2TLnXdTOGjt3KqhAA
+kyJXdZKjboOUErSfesyTGnp9P8253JnCABO9ZM6gyxpsU9QS3BrjaDJ/ceqLQEbcejINrr/6Cwxc
+ioXlAZ/3pi9MpnbpY2P1+cKt55/pmiPdKcoUaL0No0F09PRIgxK4JW7fsdV23o/j80pN1S/8TgAx
+7kTMezldn4fsSOvScygoA7vVMHAXh4B4FNXjFIY25FyltwL9AQIDAQABMA0GCSqGSIb3DQEBCwUA
+A4IBAQAoYdlt4XcRnHPVhA7WsxrY5udHA3NKNLnsDvE00+mM7vjGTl4xCGgpykAFIPPIPumqVnrT
+Eap4Tm7Bio4WDeO+Cza63IOUbN5lchO3nBqktc/cXzK10RdiLNHEVQJafBn1kUJ88LOQ3wNSNM7l
+HIROpWm69v4MF6m/Z+lFbciCKfwHHwGyYRTDJPZzpHxF10sSzYxb7tSLMvppEYAl3cX2U8Xps4cf
+Ua5Gzs8qVji/d9vkLgH8l/a6qxrN0/HeepqgMcAu/SbbIb+CXQufX+FdcKA6DmWlFkqya/8Qdc8S
+nGma9RqZFfgqJE/Hs2PBaqKk/ZPxZcmv/ekvuUoRxqF4</ds:X509Certificate>
+        </ds:X509Data>
+      </ds:KeyInfo>
+    </md:KeyDescriptor>
+    <md:KeyDescriptor use="signing">
+      <ds:KeyInfo xmlns:ds="http://www.w3.org/2000/09/xmldsig#">
+        <ds:X509Data>
+          <ds:X509Certificate>MIIDdjCCAl6gAwIBAgIGAaJ+s7fmMA0GCSqGSIb3DQEBCwUAMHwxFDASBgNVBAoTC0dvb2dsZSBJ
+bmMuMRYwFAYDVQQHEw1Nb3VudGFpbiBWaWV3MQ8wDQYDVQQDEwZHb29nbGUxGTAXBgNVBAsTEEdv
+b2dsZSBXb3Jrc3BhY2UxCzAJBgNVBAYTAlVTMRMwEQYDVQQIEwpDYWxpZm9ybmlhMB4XDTI2MTIx
+NjExNTM1NloXDTMxMTIxNTExNTM1NlowfDEUMBIGA1UEChMLR29vZ2xlIEluYy4xFjAUBgNVBAcT
+DU1vdW50YWluIFZpZXcxDzANBgNVBAMTBkdvb2dsZTEZMBcGA1UECxMQR29vZ2xlIFdvcmtzcGFj
+ZTELMAkGA1UEBhMCVVMxEzARBgNVBAgTCkNhbGlmb3JuaWEwggEiMA0GCSqGSIb3DQEBAQUAA4IB
+DwAwggEKAoIBAQDu1GD+FFIY6NAlKVoK9qQrLrMseFVvBA9H/0/+Gz5K6k1siYre4L83xGfH4kDm
+ZkYojHUFZkyUky+VEhYRr6u6a8NOUldXEN3O0Yvx6qV7oxJb7dGJgOINSkfE5wQQXZqFdsCdks+l
+7RHwAykb9O5LE1Kbv5JSJOenC1rTi9gWCytV3Knj6yYNETI+iGv/eqRugjklixPhmZ29EQW8QqoC
++SAo1vpj+VPnzLLDHOWgJa7KZVQFu5Zf8Ay7KU1kedh7jCiEjoUhmsCHaBzLQJRuE+Yde48r7/8f
+oRzfqNtFuicUGh6IcPDwXbEZ0p5bBgajPLZu446ExqpJeJ+pNi5XAgMBAAEwDQYJKoZIhvcNAQEL
+BQADggEBAJ8QjpOYOWOEEMTtDZecIhTHqGrAYIzzCuSwRtQiQlsgj9B62Yup1lOikWhxMwC82y/O
+XixZzxzvE4otvBBaJIrwc/eJWxFkVnRqdzIfeae5asUZmoqn1256V6yNSeyOClw+imICqgHyYjyV
+gWEkvZ6+twkn1SPE+FXfr7fV2fxCBlzNd571vHhD8nVe5oJlsOxdaXvjs5WLGdkCz9WFKA4vpTnv
+JG2zH7ouavlAncR95i4+K94/Rykxq1tUPfz0pVxpe7To5gALpwxB2k4jJIAnHeffAE0XfkGCxMz0
+o+wolRceotc+qM23E/e12atQ5HhF97k2cepQTBIzKdoKQVI=</ds:X509Certificate>
+        </ds:X509Data>
+      </ds:KeyInfo>
+    </md:KeyDescriptor>
+    <md:NameIDFormat>urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress</md:NameIDFormat>
+    <md:SingleSignOnService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect" Location="https://accounts.google.com/o/saml2/idp?idpid=C02xcg3bt"/>
+    <md:SingleSignOnService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST" Location="https://accounts.google.com/o/saml2/idp?idpid=C02xcg3bt"/>
+  </md:IDPSSODescriptor>
+</md:EntityDescriptor>

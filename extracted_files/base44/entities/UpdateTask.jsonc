@@ -1,0 +1,129 @@
+{
+  "name": "UpdateTask",
+  "type": "object",
+  "properties": {
+    "business_id": {
+      "type": "string"
+    },
+    "target": {
+      "type": "string",
+      "enum": [
+        "all",
+        "single"
+      ],
+      "default": "all"
+    },
+    "device_id": {
+      "type": "string"
+    },
+    "update_type": {
+      "type": "string",
+      "enum": [
+        "os",
+        "firmware",
+        "app"
+      ],
+      "default": "os"
+    },
+    "update_label": {
+      "type": "string",
+      "description": "Human-readable name of the update package"
+    },
+    "version": {
+      "type": "string"
+    },
+    "ota_code": {
+      "type": "string"
+    },
+    "activation_code": {
+      "type": "string",
+      "description": "PIN activation code the recipient must enter to install the update \u2014 communicated outside the app (meeting/SMS)"
+    },
+    "file_url": {
+      "type": "string",
+      "description": "Uploaded update package file (public storage URL)"
+    },
+    "file_name": {
+      "type": "string",
+      "description": "Original filename of the uploaded update package"
+    },
+    "notify_sent": {
+      "type": "boolean",
+      "default": false,
+      "description": "Administrator approved & sent the update \u2014 recipient notification is active"
+    },
+    "acknowledged_by": {
+      "type": "string",
+      "description": "Profile id of the recipient who confirmed the activation code and completed the update"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "approved",
+        "installing",
+        "completed",
+        "failed"
+      ],
+      "default": "pending"
+    },
+    "require_charger": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "business_id",
+    "update_type"
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

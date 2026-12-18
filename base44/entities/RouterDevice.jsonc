@@ -1,0 +1,109 @@
+{
+  "name": "RouterDevice",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Friendly device name seen on the home network"
+    },
+    "mac": {
+      "type": "string",
+      "description": "MAC address of the network device"
+    },
+    "ip": {
+      "type": "string",
+      "description": "LAN IP address assigned by the home router"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "phone",
+        "laptop",
+        "iot",
+        "tv",
+        "unknown"
+      ],
+      "default": "unknown"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "approved",
+        "blocked"
+      ],
+      "default": "pending"
+    },
+    "signal": {
+      "type": "number",
+      "default": 0,
+      "description": "Wi-Fi signal strength percentage"
+    },
+    "approved_via": {
+      "type": "string",
+      "description": "How the device was approved: pin | biometric"
+    },
+    "first_seen": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "last_seen": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "name",
+    "mac"
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

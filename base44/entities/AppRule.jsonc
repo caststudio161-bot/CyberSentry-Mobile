@@ -1,0 +1,88 @@
+{
+  "name": "AppRule",
+  "type": "object",
+  "properties": {
+    "member_id": {
+      "type": "string"
+    },
+    "app_name": {
+      "type": "string"
+    },
+    "app_package": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "game",
+        "social",
+        "education",
+        "media",
+        "other"
+      ],
+      "default": "other"
+    },
+    "is_blocked": {
+      "type": "boolean",
+      "default": true
+    },
+    "daily_limit_min": {
+      "type": "number",
+      "default": 0
+    }
+  },
+  "required": [
+    "member_id",
+    "app_name"
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

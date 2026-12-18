@@ -1,0 +1,109 @@
+{
+  "name": "Certificate",
+  "type": "object",
+  "properties": {
+    "profile_id": {
+      "type": "string"
+    },
+    "certificate_type": {
+      "type": "string",
+      "enum": [
+        "security_mobile",
+        "device_protection",
+        "vpn_certificate"
+      ]
+    },
+    "certificate_id": {
+      "type": "string"
+    },
+    "holder_name": {
+      "type": "string"
+    },
+    "package_tier": {
+      "type": "string"
+    },
+    "issue_date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "valid_until": {
+      "type": "string",
+      "format": "date"
+    },
+    "issuer": {
+      "type": "string",
+      "default": "CyberSentry Mobile Security Services by SyncPower Dev&IT Solutions"
+    },
+    "language": {
+      "type": "string",
+      "default": "en"
+    },
+    "device_uid": {
+      "type": "string",
+      "description": "Unique device code shown on the certificate \u2014 each device has a different one even on the same company account"
+    },
+    "company_name": {
+      "type": "string",
+      "description": "Company name shown on the certificate for business accounts"
+    },
+    "membership_number": {
+      "type": "string",
+      "description": "Holder membership/verification number shown on the certificate"
+    }
+  },
+  "required": [
+    "profile_id",
+    "certificate_id",
+    "holder_name"
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

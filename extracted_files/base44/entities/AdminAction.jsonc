@@ -1,0 +1,51 @@
+{
+  "name": "AdminAction",
+  "type": "object",
+  "properties": {
+    "admin_email": {
+      "type": "string"
+    },
+    "action_type": {
+      "type": "string"
+    },
+    "target_profile_id": {
+      "type": "string"
+    },
+    "target_device_id": {
+      "type": "string"
+    },
+    "details": {
+      "type": "string"
+    },
+    "action_date": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "admin_email",
+    "action_type"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

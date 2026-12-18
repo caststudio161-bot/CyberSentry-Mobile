@@ -1,0 +1,800 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny all access by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isTvBroadcastAdmin() {
+      return isSignedIn() &&
+             request.auth.token.email is string &&
+             request.auth.token.email == 'skolawa8@gmail.com' &&
+             request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestampsOnCreate(data) {
+      return data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidTimestampsOnUpdate(data, oldData) {
+      return data.createdAt == oldData.createdAt &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSecurityProfile(data, userId) {
+      return data.userId == userId &&
+             data.alertEmail is string && data.alertEmail.size() <= 200 &&
+             data.emergencyPinConfigured is bool &&
+             data.guard24hEnabled is bool &&
+             data.autoUpdatesEnabled is bool &&
+             data.definitionVersion is string && data.definitionVersion.size() >= 1 && data.definitionVersion.size() <= 64 &&
+             data.protectionCodeHash is string && data.protectionCodeHash.size() >= 4 && data.protectionCodeHash.size() <= 128 &&
+             data.lastAuditScore is int && data.lastAuditScore >= 0 && data.lastAuditScore <= 100 &&
+             (!('planTier' in data) || data.planTier in ['FREE', 'PREMIUM', 'ULTIMATE']) &&
+             (!('billingFullName' in data) || (data.billingFullName is string && data.billingFullName.size() <= 120)) &&
+             (!('billingCompany' in data) || (data.billingCompany is string && data.billingCompany.size() <= 120)) &&
+             (!('billingTaxId' in data) || (data.billingTaxId is string && data.billingTaxId.size() <= 64)) &&
+             (!('billingAddress' in data) || (data.billingAddress is string && data.billingAddress.size() <= 180)) &&
+             (!('billingCity' in data) || (data.billingCity is string && data.billingCity.size() <= 100)) &&
+             (!('billingPostalCode' in data) || (data.billingPostalCode is string && data.billingPostalCode.size() <= 32)) &&
+             (!('billingCountry' in data) || (data.billingCountry is string && data.billingCountry.size() <= 80)) &&
+             (!('phoneNumber' in data) || (data.phoneNumber is string && data.phoneNumber.size() <= 44)) &&
+             (!('preferredPayment' in data) || data.preferredPayment in ['PAYPAL', 'GOOGLE_PAY', 'APPLE_PAY', 'STRIPE']) &&
+             (!('paymentMethodLabel' in data) || (data.paymentMethodLabel is string && data.paymentMethodLabel.size() <= 84)) &&
+             (!('autoRenew' in data) || data.autoRenew is bool) &&
+             (!('audioAlertsEnabled' in data) || data.audioAlertsEnabled is bool);
+    }
+
+    function isValidProtectedDevice(data, userId) {
+      return data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+             data.platform in ['MOBILE', 'PC'] &&
+             data.osInfo is string && data.osInfo.size() >= 1 && data.osInfo.size() <= 120 &&
+             data.originalSoftwareVerified is bool &&
+             data.guard24hActive is bool &&
+             data.vpnActive is bool &&
+             data.remoteWipePending is bool &&
+             data.wiped is bool &&
+             data.securityScore is int && data.securityScore >= 0 && data.securityScore <= 100 &&
+             (!('ownerName' in data) || (data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 80)) &&
+             (!('familyRole' in data) || data.familyRole in ['ADMIN', 'FAMILY', 'CHILD']) &&
+             (!('latitude' in data) || (data.latitude is number && data.latitude >= -90 && data.latitude <= 90)) &&
+             (!('longitude' in data) || (data.longitude is number && data.longitude >= -180 && data.longitude <= 180)) &&
+             (!('liveTrackEnabled' in data) || data.liveTrackEnabled is bool) &&
+             (!('remoteLockActive' in data) || data.remoteLockActive is bool) &&
+             (!('soundAlarmActive' in data) || data.soundAlarmActive is bool) &&
+             (!('cameraStatus' in data) || (data.cameraStatus is string && data.cameraStatus.size() <= 40));
+    }
+
+    function isValidBillingInvoice(data, userId) {
+      return data.userId == userId &&
+             data.invoiceNumber is string && data.invoiceNumber.size() >= 4 && data.invoiceNumber.size() <= 64 &&
+             data.planTier in ['FREE', 'PREMIUM', 'ULTIMATE'] &&
+             data.billingCycle in ['MONTHLY', 'YEARLY'] &&
+             data.amountUsd is number && data.amountUsd >= 0 && data.amountUsd <= 100000 &&
+             data.taxUsd is number && data.taxUsd >= 0 && data.taxUsd <= 50000 &&
+             data.totalUsd is number && data.totalUsd >= 0 && data.totalUsd <= 150000 &&
+             data.paymentProvider in ['PAYPAL', 'GOOGLE_PAY', 'APPLE_PAY', 'STRIPE'] &&
+             data.transactionRef is string && data.transactionRef.size() >= 4 && data.transactionRef.size() <= 120 &&
+             data.customerName is string && data.customerName.size() <= 120 &&
+             data.customerEmail is string && data.customerEmail.size() <= 200 &&
+             data.customerAddress is string && data.customerAddress.size() <= 240 &&
+             data.taxId is string && data.taxId.size() <= 64 &&
+             data.status in ['PAID', 'PENDING'];
+    }
+
+    function isValidThreatEvent(data, userId) {
+      return data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+             data.category in ['VIRUS', 'PHISHING', 'TROJAN', 'SPYWARE', 'NETWORK'] &&
+             data.severity in ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'] &&
+             data.source is string && data.source.size() >= 1 && data.source.size() <= 200 &&
+             data.actionStatus in ['BLOCKED', 'QUARANTINED', 'RESOLVED'] &&
+             data.deviceName is string && data.deviceName.size() >= 1 && data.deviceName.size() <= 100;
+    }
+
+    function isValidSyncedAccount(data, userId) {
+      return data.userId == userId &&
+             data.label is string && data.label.size() >= 1 && data.label.size() <= 120 &&
+             data.providerType in ['CLOUD', 'BROWSER', 'ACCOUNT'] &&
+             data.twoFactorEnabled is bool &&
+             data.antiPhishingEnabled is bool &&
+             data.syncStatus in ['SYNCED', 'WARNING', 'ACTION_REQUIRED'] &&
+             data.breachCount is int && data.breachCount >= 0 && data.breachCount <= 10000;
+    }
+
+    function isValidVaultFileRecord(data, userId) {
+      return data.userId == userId &&
+             data.originalName is string && data.originalName.size() >= 1 && data.originalName.size() <= 200 &&
+             data.encryptedFileName is string && data.encryptedFileName.size() >= 1 && data.encryptedFileName.size() <= 200 &&
+             data.sizeBytes is int && data.sizeBytes >= 0 && data.sizeBytes <= 2147483647 &&
+             data.sha256Checksum is string && data.sha256Checksum.size() >= 8 && data.sha256Checksum.size() <= 128 &&
+             data.algorithm is string && data.algorithm.size() >= 3 && data.algorithm.size() <= 40 &&
+             data.encrypted is bool;
+    }
+
+    function isValidIntruderLog(data, userId) {
+      return data.userId == userId &&
+             data.authMethod in ['PIN', 'PASSWORD', 'PATTERN', 'BIOMETRIC'] &&
+             data.attemptCount is int && data.attemptCount >= 1 && data.attemptCount <= 100 &&
+             data.photoSavedToGallery is bool &&
+             data.emailDispatchedTo is string && data.emailDispatchedTo.size() <= 200 &&
+             data.flashAlarmTriggered is bool &&
+             data.disarmedWithEmergencyPin is bool;
+    }
+
+    function isValidVaultCredential(data, userId) {
+      return data.userId == userId &&
+             data.serviceName is string && data.serviceName.size() >= 1 && data.serviceName.size() <= 120 &&
+             data.username is string && data.username.size() <= 120 &&
+             data.encryptedPass is string && data.encryptedPass.size() >= 1 && data.encryptedPass.size() <= 260 &&
+             data.strengthScore is int && data.strengthScore >= 0 && data.strengthScore <= 100 &&
+             data.strengthLabel is string && data.strengthLabel.size() >= 1 && data.strengthLabel.size() <= 48;
+    }
+
+    function isValidScannedFile(data, userId) {
+      return data.userId == userId &&
+             data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 200 &&
+             data.sizeBytes is int && data.sizeBytes >= 0 && data.sizeBytes <= 2147483647 &&
+             data.sha256 is string && data.sha256.size() <= 128 &&
+             (!('detectedThreat' in data) || (data.detectedThreat is string && data.detectedThreat.size() <= 120)) &&
+             (!('category' in data) || (data.category is string && data.category.size() <= 60)) &&
+             data.clean is bool &&
+             data.summary is string && data.summary.size() <= 260;
+    }
+
+    function isValidEmailAuditLog(data, userId) {
+      return data.userId == userId &&
+             data.senderEmail is string && data.senderEmail.size() >= 3 && data.senderEmail.size() <= 180 &&
+             data.recipientEmail is string && data.recipientEmail.size() >= 3 && data.recipientEmail.size() <= 180 &&
+             data.templateType in [
+               'verification', 'scan_report', 'diagnostic_report', 'security_alert',
+               'invoice', 'contract', 'subscription',
+               'subaccount_credentials', 'subaccount_inbox_to_admin', 'admin_reply_to_subaccount'
+             ] &&
+             data.language in ['en', 'pl'] &&
+             data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 200 &&
+             data.status in ['SENT_GRAPH', 'SENT_RELAY', 'SENT_SMTP', 'QUEUED_RETRY', 'CONFIG_REQUIRED', 'FAILED'] &&
+             data.transport in ['CLOUD_RELAY', 'MICROSOFT_GRAPH', 'SMTP_STARTTLS', 'LOCAL_INTENT_FALLBACK'] &&
+             data.messageId is string && data.messageId.size() <= 120 &&
+             data.errorMessage is string && data.errorMessage.size() <= 240 &&
+             data.retryCount is int && data.retryCount >= 0 && data.retryCount <= 10;
+    }
+
+    function isValidSubAccountMember(data, userId) {
+      return data.mainAccountId == userId &&
+             data.mainOwnerName is string && data.mainOwnerName.size() >= 1 && data.mainOwnerName.size() <= 120 &&
+             data.mainOwnerEmail is string && data.mainOwnerEmail.size() >= 3 && data.mainOwnerEmail.size() <= 190 &&
+             data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 120 &&
+             data.email is string && data.email.size() >= 3 && data.email.size() <= 190 &&
+             data.role == 'MEMBER' &&
+             data.status in ['ACTIVE', 'SUSPENDED', 'PENDING'] &&
+             data.passwordSalt is string && data.passwordSalt.size() >= 16 && data.passwordSalt.size() <= 96 &&
+             data.passwordHash is string && data.passwordHash.size() >= 32 && data.passwordHash.size() <= 128 &&
+             data.linkedDeviceId is string && data.linkedDeviceId.size() <= 120 &&
+             data.linkedDeviceName is string && data.linkedDeviceName.size() <= 120 &&
+             data.lastActiveLabel is string && data.lastActiveLabel.size() <= 64 &&
+             data.emailDeliveryStatus in ['NOT_SENT', 'SENT', 'FAILED', 'COPIED_MANUALLY'] &&
+             data.inboxEmailAlertsEnabled is bool &&
+             data.deviceLimit is int && data.deviceLimit == 1;
+    }
+
+    function isValidSubAccountMessage(data, userId) {
+      return data.mainAccountId == userId &&
+             data.subAccountId is string && data.subAccountId.size() >= 1 && data.subAccountId.size() <= 80 &&
+             data.subAccountName is string && data.subAccountName.size() >= 1 && data.subAccountName.size() <= 120 &&
+             data.subAccountEmail is string && data.subAccountEmail.size() >= 3 && data.subAccountEmail.size() <= 190 &&
+             data.fromAdmin is bool &&
+             data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 120 &&
+             data.senderEmail is string && data.senderEmail.size() >= 3 && data.senderEmail.size() <= 190 &&
+             data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 180 &&
+             data.body is string && data.body.size() >= 1 && data.body.size() <= 2000 &&
+             data.status in ['OPEN', 'RESOLVED', 'ARCHIVED'] &&
+             data.unreadByAdmin is bool &&
+             data.unreadByMember is bool &&
+             data.timestampLabel is string && data.timestampLabel.size() <= 48;
+    }
+
+    function isValidParentalControlPolicy(data, userId) {
+      return data.userId == userId &&
+             data.childName is string && data.childName.size() >= 1 && data.childName.size() <= 80 &&
+             data.deviceName is string && data.deviceName.size() >= 1 && data.deviceName.size() <= 100 &&
+             data.dailyLimitMinutes is int && data.dailyLimitMinutes >= 15 && data.dailyLimitMinutes <= 720 &&
+             data.usedMinutesToday is int && data.usedMinutesToday >= 0 && data.usedMinutesToday <= 1440 &&
+             data.bedtimeEnabled is bool &&
+             data.bedtimeStart is string && data.bedtimeStart.size() >= 4 && data.bedtimeStart.size() <= 10 &&
+             data.bedtimeEnd is string && data.bedtimeEnd.size() >= 4 && data.bedtimeEnd.size() <= 10 &&
+             data.webFilterLevel in ['STRICT', 'MODERATE', 'OFF'] &&
+             data.blockedCategories is string && data.blockedCategories.size() <= 240 &&
+             data.devicePaused is bool &&
+             data.locationTrackingEnabled is bool &&
+             data.safeZoneName is string && data.safeZoneName.size() >= 1 && data.safeZoneName.size() <= 100 &&
+             data.safeZoneRadiusMeters is int && data.safeZoneRadiusMeters >= 50 && data.safeZoneRadiusMeters <= 25000 &&
+             data.lastLatitude is number && data.lastLatitude >= -90 && data.lastLatitude <= 90 &&
+             data.lastLongitude is number && data.lastLongitude >= -180 && data.lastLongitude <= 180 &&
+             data.lastLocationLabel is string && data.lastLocationLabel.size() <= 140 &&
+             data.lastActivitySummary is string && data.lastActivitySummary.size() <= 240 &&
+             data.batteryPercent is int && data.batteryPercent >= 0 && data.batteryPercent <= 100;
+    }
+
+    function isValidBroadcastConfig(data, channelId) {
+      return data.channelId == channelId &&
+             data.canvaGraphicUrl is string && data.canvaGraphicUrl.size() <= 500 &&
+             (data.canvaGraphicUrl == '' || data.canvaGraphicUrl.matches('^https://.*')) &&
+             data.themeIndex is int && data.themeIndex >= 0 && data.themeIndex <= 10 &&
+             data.featuredPromoTime is string && data.featuredPromoTime.size() >= 1 && data.featuredPromoTime.size() <= 40 &&
+             data.featuredPromoTitle is string && data.featuredPromoTitle.size() >= 1 && data.featuredPromoTitle.size() <= 160 &&
+             data.updatedByEmail == 'skolawa8@gmail.com' &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidStudioBroadcastItem(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+             data.subtitle is string && data.subtitle.size() <= 220 &&
+             data.itemType in ['STATION_INTRO', 'COMMERCIAL_AD', 'CUSTOM_VIDEO', 'CANVA_BUMPER'] &&
+             data.mediaFormat in ['VIDEO_STREAM', 'CANVA_IMAGE'] &&
+             data.mediaUrl is string && data.mediaUrl.size() >= 8 && data.mediaUrl.size() <= 600 &&
+             data.mediaUrl.matches('^https://.*') &&
+             data.category in ['ALL', 'CYBER_NETWORK', 'FIX_HARDWARE', 'VPN_PRIVACY', 'SOC_LIVE'] &&
+             data.airTime is string && data.airTime.size() >= 1 && data.airTime.size() <= 20 &&
+             data.durationSeconds is int && data.durationSeconds >= 3 && data.durationSeconds <= 7200 &&
+             data.enabled is bool &&
+             data.orderIndex is int && data.orderIndex >= 0 && data.orderIndex <= 999 &&
+             data.createdByEmail == 'skolawa8@gmail.com';
+    }
+
+    function isValidAdminPayoutConfig(data) {
+      return data.adminEmail == 'skolawa8@gmail.com' &&
+             data.paypalPayoutEmail is string && data.paypalPayoutEmail.size() >= 3 && data.paypalPayoutEmail.size() <= 160 &&
+             data.paypalSynced is bool &&
+             data.googlePayMerchantId is string && data.googlePayMerchantId.size() <= 120 &&
+             data.googlePaySynced is bool &&
+             data.bankAccountHolder is string && data.bankAccountHolder.size() <= 120 &&
+             data.bankName is string && data.bankName.size() <= 100 &&
+             data.bankAccountMasked is string && data.bankAccountMasked.size() <= 40 &&
+             data.payoutCardLabel is string && data.payoutCardLabel.size() <= 60 &&
+             data.autoRouteAllSubscriptionsToPayPal is bool &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidPublicCheckoutConfig(data) {
+      return data.merchantDisplayName is string && data.merchantDisplayName.size() >= 1 && data.merchantDisplayName.size() <= 120 &&
+             data.paypalMerchantEmail is string && data.paypalMerchantEmail.size() >= 3 && data.paypalMerchantEmail.size() <= 160 &&
+             data.payoutRoutingEnabled is bool &&
+             data.updatedByEmail == 'skolawa8@gmail.com' &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'alertEmail', 'emergencyPinConfigured', 'guard24hEnabled',
+                         'autoUpdatesEnabled', 'definitionVersion', 'protectionCodeHash',
+                         'lastAuditScore', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'alertEmail', 'emergencyPinConfigured', 'guard24hEnabled',
+                         'autoUpdatesEnabled', 'definitionVersion', 'protectionCodeHash',
+                         'lastAuditScore', 'planTier', 'billingFullName', 'billingCompany',
+                         'billingTaxId', 'billingAddress', 'billingCity', 'billingPostalCode',
+                         'billingCountry', 'phoneNumber', 'preferredPayment', 'paymentMethodLabel',
+                         'autoRenew', 'audioAlertsEnabled', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidSecurityProfile(incoming(), userId) &&
+                       isValidTimestampsOnCreate(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidSecurityProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       isValidTimestampsOnUpdate(incoming(), existing()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'alertEmail', 'emergencyPinConfigured', 'guard24hEnabled',
+                         'autoUpdatesEnabled', 'definitionVersion', 'protectionCodeHash',
+                         'lastAuditScore', 'planTier', 'billingFullName', 'billingCompany',
+                         'billingTaxId', 'billingAddress', 'billingCity', 'billingPostalCode',
+                         'billingCountry', 'phoneNumber', 'preferredPayment', 'paymentMethodLabel',
+                         'autoRenew', 'audioAlertsEnabled', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /devices/{deviceId} {
+        allow get: if isOwner(userId) && isValidId(deviceId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(deviceId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'name', 'platform', 'osInfo', 'originalSoftwareVerified',
+                           'guard24hActive', 'vpnActive', 'remoteWipePending', 'wiped',
+                           'securityScore', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'name', 'platform', 'osInfo', 'originalSoftwareVerified',
+                           'guard24hActive', 'vpnActive', 'remoteWipePending', 'wiped',
+                           'securityScore', 'ownerName', 'familyRole', 'latitude', 'longitude',
+                           'liveTrackEnabled', 'remoteLockActive', 'soundAlarmActive', 'cameraStatus',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidProtectedDevice(incoming(), userId) &&
+                         isValidTimestampsOnCreate(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(deviceId) &&
+                         isValidProtectedDevice(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         isValidTimestampsOnUpdate(incoming(), existing()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'name', 'osInfo', 'originalSoftwareVerified', 'guard24hActive',
+                           'vpnActive', 'remoteWipePending', 'wiped', 'securityScore',
+                           'ownerName', 'familyRole', 'latitude', 'longitude',
+                           'liveTrackEnabled', 'remoteLockActive', 'soundAlarmActive', 'cameraStatus',
+                           'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(deviceId);
+      }
+
+      match /invoices/{invoiceId} {
+        allow get: if isOwner(userId) && isValidId(invoiceId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(invoiceId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'invoiceNumber', 'planTier', 'billingCycle',
+                           'amountUsd', 'taxUsd', 'totalUsd', 'paymentProvider',
+                           'transactionRef', 'customerName', 'customerEmail',
+                           'customerAddress', 'taxId', 'status', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'invoiceNumber', 'planTier', 'billingCycle',
+                           'amountUsd', 'taxUsd', 'totalUsd', 'paymentProvider',
+                           'transactionRef', 'customerName', 'customerEmail',
+                           'customerAddress', 'taxId', 'status', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidBillingInvoice(incoming(), userId) &&
+                         isValidTimestampsOnCreate(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(invoiceId) &&
+                         isValidBillingInvoice(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         isValidTimestampsOnUpdate(incoming(), existing()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(invoiceId);
+      }
+
+      match /threats/{threatId} {
+        allow get: if isOwner(userId) && isValidId(threatId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(threatId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'title', 'category', 'severity', 'source',
+                           'actionStatus', 'deviceName', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'title', 'category', 'severity', 'source',
+                           'actionStatus', 'deviceName', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidThreatEvent(incoming(), userId) &&
+                         isValidTimestampsOnCreate(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(threatId) &&
+                         isValidThreatEvent(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         isValidTimestampsOnUpdate(incoming(), existing()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'actionStatus', 'severity', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(threatId);
+      }
+
+      match /accounts/{accountId} {
+        allow get: if isOwner(userId) && isValidId(accountId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(accountId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'label', 'providerType', 'twoFactorEnabled',
+                           'antiPhishingEnabled', 'syncStatus', 'breachCount',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'label', 'providerType', 'twoFactorEnabled',
+                           'antiPhishingEnabled', 'syncStatus', 'breachCount',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidSyncedAccount(incoming(), userId) &&
+                         isValidTimestampsOnCreate(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(accountId) &&
+                         isValidSyncedAccount(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         isValidTimestampsOnUpdate(incoming(), existing()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'twoFactorEnabled', 'antiPhishingEnabled', 'syncStatus',
+                           'breachCount', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(accountId);
+      }
+
+      match /vaultFiles/{fileId} {
+        allow get: if isOwner(userId) && isValidId(fileId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(fileId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'originalName', 'encryptedFileName', 'sizeBytes',
+                           'sha256Checksum', 'algorithm', 'encrypted', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'originalName', 'encryptedFileName', 'sizeBytes',
+                           'sha256Checksum', 'algorithm', 'encrypted', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidVaultFileRecord(incoming(), userId) &&
+                         isValidTimestampsOnCreate(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(fileId) &&
+                         isValidVaultFileRecord(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         isValidTimestampsOnUpdate(incoming(), existing()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'encrypted', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(fileId);
+      }
+
+      match /intruderLogs/{logId} {
+        allow get: if isOwner(userId) && isValidId(logId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(logId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'authMethod', 'attemptCount', 'photoSavedToGallery',
+                           'emailDispatchedTo', 'flashAlarmTriggered', 'disarmedWithEmergencyPin',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'authMethod', 'attemptCount', 'photoSavedToGallery',
+                           'emailDispatchedTo', 'flashAlarmTriggered', 'disarmedWithEmergencyPin',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidIntruderLog(incoming(), userId) &&
+                         isValidTimestampsOnCreate(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(logId) &&
+                         isValidIntruderLog(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         isValidTimestampsOnUpdate(incoming(), existing()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'disarmedWithEmergencyPin', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(logId);
+      }
+
+      match /vaultCredentials/{credId} {
+        allow get: if isOwner(userId) && isValidId(credId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(credId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'serviceName', 'username', 'encryptedPass',
+                           'strengthScore', 'strengthLabel', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'serviceName', 'username', 'encryptedPass',
+                           'strengthScore', 'strengthLabel', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidVaultCredential(incoming(), userId) &&
+                         isValidTimestampsOnCreate(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(credId) &&
+                         isValidVaultCredential(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         isValidTimestampsOnUpdate(incoming(), existing()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'serviceName', 'username', 'encryptedPass', 'strengthScore', 'strengthLabel', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(credId);
+      }
+
+      match /scannedFiles/{scanId} {
+        allow get: if isOwner(userId) && isValidId(scanId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(scanId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'fileName', 'sizeBytes', 'sha256', 'clean', 'summary', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'fileName', 'sizeBytes', 'sha256', 'detectedThreat',
+                           'category', 'clean', 'summary', 'createdAt'
+                         ]) &&
+                         isValidScannedFile(incoming(), userId) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time;
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(scanId);
+      }
+
+      match /emailLogs/{logId} {
+        allow get: if isOwner(userId) && isValidId(logId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(logId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'senderEmail', 'recipientEmail', 'templateType', 'language',
+                           'subject', 'status', 'transport', 'messageId', 'errorMessage',
+                           'retryCount', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'senderEmail', 'recipientEmail', 'templateType', 'language',
+                           'subject', 'status', 'transport', 'messageId', 'errorMessage',
+                           'retryCount', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidEmailAuditLog(incoming(), userId) &&
+                         isValidTimestampsOnCreate(incoming());
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(logId);
+      }
+
+      match /subAccounts/{subId} {
+        allow get: if isOwner(userId) && isValidId(subId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(subId) &&
+                         incoming().keys().hasAll([
+                           'mainAccountId', 'mainOwnerName', 'mainOwnerEmail', 'fullName',
+                           'email', 'role', 'status', 'passwordSalt', 'passwordHash',
+                           'linkedDeviceId', 'linkedDeviceName', 'lastActiveLabel',
+                           'emailDeliveryStatus', 'inboxEmailAlertsEnabled', 'deviceLimit',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'mainAccountId', 'mainOwnerName', 'mainOwnerEmail', 'fullName',
+                           'email', 'role', 'status', 'passwordSalt', 'passwordHash',
+                           'linkedDeviceId', 'linkedDeviceName', 'lastActiveLabel',
+                           'emailDeliveryStatus', 'inboxEmailAlertsEnabled', 'deviceLimit',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidSubAccountMember(incoming(), userId) &&
+                         isValidTimestampsOnCreate(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(subId) &&
+                         isValidSubAccountMember(incoming(), userId) &&
+                         incoming().mainAccountId == existing().mainAccountId &&
+                         incoming().email == existing().email &&
+                         isValidTimestampsOnUpdate(incoming(), existing()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'status', 'passwordSalt', 'passwordHash',
+                           'linkedDeviceId', 'linkedDeviceName', 'lastActiveLabel',
+                           'emailDeliveryStatus', 'inboxEmailAlertsEnabled', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(subId);
+      }
+
+      match /memberMessages/{msgId} {
+        allow get: if isOwner(userId) && isValidId(msgId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(msgId) &&
+                         incoming().keys().hasAll([
+                           'mainAccountId', 'subAccountId', 'subAccountName', 'subAccountEmail',
+                           'fromAdmin', 'senderName', 'senderEmail', 'subject', 'body',
+                           'status', 'unreadByAdmin', 'unreadByMember', 'timestampLabel',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'mainAccountId', 'subAccountId', 'subAccountName', 'subAccountEmail',
+                           'fromAdmin', 'senderName', 'senderEmail', 'subject', 'body',
+                           'status', 'unreadByAdmin', 'unreadByMember', 'timestampLabel',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidSubAccountMessage(incoming(), userId) &&
+                         isValidTimestampsOnCreate(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(msgId) &&
+                         isValidSubAccountMessage(incoming(), userId) &&
+                         incoming().mainAccountId == existing().mainAccountId &&
+                         incoming().subAccountId == existing().subAccountId &&
+                         isValidTimestampsOnUpdate(incoming(), existing()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'status', 'unreadByAdmin', 'unreadByMember', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(msgId);
+      }
+
+      match /parentalPolicies/{policyId} {
+        allow get: if isOwner(userId) && isValidId(policyId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(policyId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'childName', 'deviceName', 'dailyLimitMinutes', 'usedMinutesToday',
+                           'bedtimeEnabled', 'bedtimeStart', 'bedtimeEnd', 'webFilterLevel',
+                           'blockedCategories', 'devicePaused', 'locationTrackingEnabled',
+                           'safeZoneName', 'safeZoneRadiusMeters', 'lastLatitude', 'lastLongitude',
+                           'lastLocationLabel', 'lastActivitySummary', 'batteryPercent',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'childName', 'deviceName', 'dailyLimitMinutes', 'usedMinutesToday',
+                           'bedtimeEnabled', 'bedtimeStart', 'bedtimeEnd', 'webFilterLevel',
+                           'blockedCategories', 'devicePaused', 'locationTrackingEnabled',
+                           'safeZoneName', 'safeZoneRadiusMeters', 'lastLatitude', 'lastLongitude',
+                           'lastLocationLabel', 'lastActivitySummary', 'batteryPercent',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidParentalControlPolicy(incoming(), userId) &&
+                         isValidTimestampsOnCreate(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(policyId) &&
+                         isValidParentalControlPolicy(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         isValidTimestampsOnUpdate(incoming(), existing()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'childName', 'deviceName', 'dailyLimitMinutes', 'usedMinutesToday',
+                           'bedtimeEnabled', 'bedtimeStart', 'bedtimeEnd', 'webFilterLevel',
+                           'blockedCategories', 'devicePaused', 'locationTrackingEnabled',
+                           'safeZoneName', 'safeZoneRadiusMeters', 'lastLatitude', 'lastLongitude',
+                           'lastLocationLabel', 'lastActivitySummary', 'batteryPercent',
+                           'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(policyId);
+      }
+    }
+
+    match /broadcastConfig/{channelId} {
+      allow get: if isSignedIn() && isValidId(channelId);
+      allow list: if false;
+
+      allow create, update: if isTvBroadcastAdmin() &&
+                               isValidId(channelId) &&
+                               incoming().keys().hasAll([
+                                 'channelId', 'canvaGraphicUrl', 'themeIndex',
+                                 'featuredPromoTime', 'featuredPromoTitle', 'updatedByEmail', 'updatedAt'
+                               ]) &&
+                               incoming().keys().hasOnly([
+                                 'channelId', 'canvaGraphicUrl', 'themeIndex',
+                                 'featuredPromoTime', 'featuredPromoTitle', 'updatedByEmail', 'updatedAt'
+                               ]) &&
+                               isValidBroadcastConfig(incoming(), channelId);
+
+      allow delete: if false;
+    }
+
+    match /broadcastStudioItems/{itemId} {
+      allow get: if isSignedIn() && isValidId(itemId);
+      allow list: if isSignedIn();
+
+      allow create: if isTvBroadcastAdmin() &&
+                       isValidId(itemId) &&
+                       incoming().keys().hasAll([
+                         'title', 'subtitle', 'itemType', 'mediaFormat', 'mediaUrl',
+                         'category', 'airTime', 'durationSeconds', 'enabled',
+                         'orderIndex', 'createdByEmail', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'title', 'subtitle', 'itemType', 'mediaFormat', 'mediaUrl',
+                         'category', 'airTime', 'durationSeconds', 'enabled',
+                         'orderIndex', 'createdByEmail', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidStudioBroadcastItem(incoming()) &&
+                       isValidTimestampsOnCreate(incoming());
+
+      allow update: if isTvBroadcastAdmin() &&
+                       isValidId(itemId) &&
+                       isValidStudioBroadcastItem(incoming()) &&
+                       incoming().createdByEmail == existing().createdByEmail &&
+                       isValidTimestampsOnUpdate(incoming(), existing()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'title', 'subtitle', 'itemType', 'mediaFormat', 'mediaUrl',
+                         'category', 'airTime', 'durationSeconds', 'enabled',
+                         'orderIndex', 'updatedAt'
+                       ]);
+
+      allow delete: if isTvBroadcastAdmin() && isValidId(itemId);
+    }
+
+    match /adminPayoutConfig/{configId} {
+      allow get: if isTvBroadcastAdmin() && isValidId(configId);
+      allow list: if false;
+
+      allow create, update: if isTvBroadcastAdmin() &&
+                               isValidId(configId) &&
+                               incoming().keys().hasAll([
+                                 'adminEmail', 'paypalPayoutEmail', 'paypalSynced',
+                                 'googlePayMerchantId', 'googlePaySynced',
+                                 'bankAccountHolder', 'bankName', 'bankAccountMasked',
+                                 'payoutCardLabel', 'autoRouteAllSubscriptionsToPayPal', 'updatedAt'
+                               ]) &&
+                               incoming().keys().hasOnly([
+                                 'adminEmail', 'paypalPayoutEmail', 'paypalSynced',
+                                 'googlePayMerchantId', 'googlePaySynced',
+                                 'bankAccountHolder', 'bankName', 'bankAccountMasked',
+                                 'payoutCardLabel', 'autoRouteAllSubscriptionsToPayPal', 'updatedAt'
+                               ]) &&
+                               isValidAdminPayoutConfig(incoming());
+
+      allow delete: if false;
+    }
+
+    match /checkoutConfig/{configId} {
+      allow get: if isSignedIn() && isValidId(configId);
+      allow list: if false;
+
+      allow create, update: if isTvBroadcastAdmin() &&
+                               isValidId(configId) &&
+                               incoming().keys().hasAll([
+                                 'merchantDisplayName', 'paypalMerchantEmail',
+                                 'payoutRoutingEnabled', 'updatedByEmail', 'updatedAt'
+                               ]) &&
+                               incoming().keys().hasOnly([
+                                 'merchantDisplayName', 'paypalMerchantEmail',
+                                 'payoutRoutingEnabled', 'updatedByEmail', 'updatedAt'
+                               ]) &&
+                               isValidPublicCheckoutConfig(incoming());
+
+      allow delete: if false;
+    }
+  }
+}

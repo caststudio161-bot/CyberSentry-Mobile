@@ -1,0 +1,82 @@
+{
+  "name": "HiddenCode",
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string",
+      "description": "Hidden code entered on the phone dialer keypad, e.g. *#06# or CS-100"
+    },
+    "title": {
+      "type": "string",
+      "description": "Internal label for the admin (never shown publicly)"
+    },
+    "description": {
+      "type": "string",
+      "description": "What the code unlocks \u2014 shown to the user only after a successful redemption"
+    },
+    "reward_type": {
+      "type": "string",
+      "enum": [
+        "discount",
+        "function",
+        "device_data"
+      ],
+      "default": "function",
+      "description": "discount = price reduction, function = unlocks an app feature, device_data = reveals hidden info about the device the app runs on"
+    },
+    "reward_value": {
+      "type": "string",
+      "description": "e.g. '20%' discount, a feature key, or a label for the revealed device data"
+    },
+    "platform": {
+      "type": "string",
+      "enum": [
+        "android",
+        "ios",
+        "both"
+      ],
+      "default": "both",
+      "description": "Which device platform the code package is valid for"
+    },
+    "one_time": {
+      "type": "boolean",
+      "default": false,
+      "description": "If true, each user can redeem this code only once"
+    },
+    "active": {
+      "type": "boolean",
+      "default": true
+    },
+    "times_redeemed": {
+      "type": "number",
+      "default": 0,
+      "description": "Total successful redemptions \u2014 admin metric"
+    }
+  },
+  "required": [
+    "code",
+    "reward_type"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,0 +1,646 @@
+{
+  "entities": {
+    "SecurityProfile": {
+      "title": "SecurityProfile",
+      "description": "User-level CyberSentry cloud security preferences, subscription tier, and billing profile",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "alertEmail": { "type": "string", "description": "Email address for 3-strike intruder photo alerts" },
+        "emergencyPinConfigured": { "type": "boolean", "description": "Whether Emergency PIN is configured" },
+        "guard24hEnabled": { "type": "boolean", "description": "24/7 continuous device protection toggle" },
+        "autoUpdatesEnabled": { "type": "boolean", "description": "Real-time signature and OS policy auto-update toggle" },
+        "definitionVersion": { "type": "string", "description": "Current malware and phishing signature database version" },
+        "protectionCodeHash": { "type": "string", "description": "Latest rotated anti-tamper integrity code prefix" },
+        "lastAuditScore": { "type": "integer", "description": "Latest device security score 0..100" },
+        "planTier": { "type": "string", "enum": ["FREE", "PREMIUM", "ULTIMATE"] },
+        "billingFullName": { "type": "string" },
+        "billingCompany": { "type": "string" },
+        "billingTaxId": { "type": "string" },
+        "billingAddress": { "type": "string" },
+        "billingCity": { "type": "string" },
+        "billingPostalCode": { "type": "string" },
+        "billingCountry": { "type": "string" },
+        "phoneNumber": { "type": "string", "description": "Optional user contact phone number" },
+        "preferredPayment": { "type": "string", "enum": ["PAYPAL", "GOOGLE_PAY", "APPLE_PAY", "STRIPE"] },
+        "paymentMethodLabel": { "type": "string", "description": "Masked PCI-safe payment method reference label" },
+        "autoRenew": { "type": "boolean" },
+        "audioAlertsEnabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": [
+        "userId",
+        "alertEmail",
+        "emergencyPinConfigured",
+        "guard24hEnabled",
+        "autoUpdatesEnabled",
+        "definitionVersion",
+        "protectionCodeHash",
+        "lastAuditScore",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ProtectedDevice": {
+      "title": "ProtectedDevice",
+      "description": "Synced Mobile or PC family device monitored by CyberSentry and Find My Phone",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "platform": { "type": "string", "enum": ["MOBILE", "PC"] },
+        "osInfo": { "type": "string" },
+        "originalSoftwareVerified": { "type": "boolean" },
+        "guard24hActive": { "type": "boolean" },
+        "vpnActive": { "type": "boolean" },
+        "remoteWipePending": { "type": "boolean" },
+        "wiped": { "type": "boolean" },
+        "securityScore": { "type": "integer" },
+        "ownerName": { "type": "string" },
+        "familyRole": { "type": "string", "enum": ["ADMIN", "FAMILY", "CHILD"] },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "liveTrackEnabled": { "type": "boolean" },
+        "remoteLockActive": { "type": "boolean" },
+        "soundAlarmActive": { "type": "boolean" },
+        "cameraStatus": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "name",
+        "platform",
+        "osInfo",
+        "originalSoftwareVerified",
+        "guard24hActive",
+        "vpnActive",
+        "remoteWipePending",
+        "wiped",
+        "securityScore",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BillingInvoice": {
+      "title": "BillingInvoice",
+      "description": "Generated subscription invoice for PayPal, Google Pay, Apple Pay, or Stripe payments",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "invoiceNumber": { "type": "string" },
+        "planTier": { "type": "string", "enum": ["FREE", "PREMIUM", "ULTIMATE"] },
+        "billingCycle": { "type": "string", "enum": ["MONTHLY", "YEARLY"] },
+        "amountUsd": { "type": "number" },
+        "taxUsd": { "type": "number" },
+        "totalUsd": { "type": "number" },
+        "paymentProvider": { "type": "string", "enum": ["PAYPAL", "GOOGLE_PAY", "APPLE_PAY", "STRIPE"] },
+        "transactionRef": { "type": "string" },
+        "customerName": { "type": "string" },
+        "customerEmail": { "type": "string" },
+        "customerAddress": { "type": "string" },
+        "taxId": { "type": "string" },
+        "status": { "type": "string", "enum": ["PAID", "PENDING"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "invoiceNumber",
+        "planTier",
+        "billingCycle",
+        "amountUsd",
+        "taxUsd",
+        "totalUsd",
+        "paymentProvider",
+        "transactionRef",
+        "customerName",
+        "customerEmail",
+        "customerAddress",
+        "taxId",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ThreatEvent": {
+      "title": "ThreatEvent",
+      "description": "Detected and blocked malware, phishing, trojan, spyware or network threat",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "category": { "type": "string", "enum": ["VIRUS", "PHISHING", "TROJAN", "SPYWARE", "NETWORK"] },
+        "severity": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"] },
+        "source": { "type": "string" },
+        "actionStatus": { "type": "string", "enum": ["BLOCKED", "QUARANTINED", "RESOLVED"] },
+        "deviceName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "title",
+        "category",
+        "severity",
+        "source",
+        "actionStatus",
+        "deviceName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SyncedAccount": {
+      "title": "SyncedAccount",
+      "description": "Synced cloud account or browser security status",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "label": { "type": "string" },
+        "providerType": { "type": "string", "enum": ["CLOUD", "BROWSER", "ACCOUNT"] },
+        "twoFactorEnabled": { "type": "boolean" },
+        "antiPhishingEnabled": { "type": "boolean" },
+        "syncStatus": { "type": "string", "enum": ["SYNCED", "WARNING", "ACTION_REQUIRED"] },
+        "breachCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "label",
+        "providerType",
+        "twoFactorEnabled",
+        "antiPhishingEnabled",
+        "syncStatus",
+        "breachCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VaultFileRecord": {
+      "title": "VaultFileRecord",
+      "description": "Metadata for locally AES-256-GCM encrypted user files",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "originalName": { "type": "string" },
+        "encryptedFileName": { "type": "string" },
+        "sizeBytes": { "type": "integer" },
+        "sha256Checksum": { "type": "string" },
+        "algorithm": { "type": "string" },
+        "encrypted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "originalName",
+        "encryptedFileName",
+        "sizeBytes",
+        "sha256Checksum",
+        "algorithm",
+        "encrypted",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "IntruderLog": {
+      "title": "IntruderLog",
+      "description": "Anti-theft failed authentication and intruder defense audit log",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "authMethod": { "type": "string", "enum": ["PIN", "PASSWORD", "PATTERN", "BIOMETRIC"] },
+        "attemptCount": { "type": "integer" },
+        "photoSavedToGallery": { "type": "boolean" },
+        "emailDispatchedTo": { "type": "string" },
+        "flashAlarmTriggered": { "type": "boolean" },
+        "disarmedWithEmergencyPin": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "authMethod",
+        "attemptCount",
+        "photoSavedToGallery",
+        "emailDispatchedTo",
+        "flashAlarmTriggered",
+        "disarmedWithEmergencyPin",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VaultCredentialItem": {
+      "title": "VaultCredentialItem",
+      "description": "Encrypted credential record stored in user's CyberSentry Vault",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "serviceName": { "type": "string" },
+        "username": { "type": "string" },
+        "encryptedPass": { "type": "string" },
+        "strengthScore": { "type": "integer" },
+        "strengthLabel": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "serviceName",
+        "username",
+        "encryptedPass",
+        "strengthScore",
+        "strengthLabel",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FileScanReport": {
+      "title": "FileScanReport",
+      "description": "Antivirus file scan history report with SHA-256 fingerprint",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "fileName": { "type": "string" },
+        "sizeBytes": { "type": "integer" },
+        "sha256": { "type": "string" },
+        "detectedThreat": { "type": "string" },
+        "category": { "type": "string" },
+        "clean": { "type": "boolean" },
+        "summary": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "fileName",
+        "sizeBytes",
+        "sha256",
+        "clean",
+        "summary",
+        "createdAt"
+      ]
+    },
+    "TvBroadcastConfig": {
+      "title": "TvBroadcastConfig",
+      "description": "Admin-managed CyberSentry TV station branding and Canva transition graphics (writable only by skolawa8@gmail.com)",
+      "type": "object",
+      "properties": {
+        "channelId": { "type": "string" },
+        "canvaGraphicUrl": { "type": "string" },
+        "themeIndex": { "type": "integer" },
+        "featuredPromoTime": { "type": "string" },
+        "featuredPromoTitle": { "type": "string" },
+        "updatedByEmail": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "channelId",
+        "canvaGraphicUrl",
+        "themeIndex",
+        "featuredPromoTime",
+        "featuredPromoTitle",
+        "updatedByEmail",
+        "updatedAt"
+      ]
+    },
+    "TvStudioBroadcastItem": {
+      "title": "TvStudioBroadcastItem",
+      "description": "Admin-managed additional broadcast material (station intro, commercial ad, custom video, or Canva bumper) injected into CyberSentry TV schedule",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "itemType": { "type": "string", "enum": ["STATION_INTRO", "COMMERCIAL_AD", "CUSTOM_VIDEO", "CANVA_BUMPER"] },
+        "mediaFormat": { "type": "string", "enum": ["VIDEO_STREAM", "CANVA_IMAGE"] },
+        "mediaUrl": { "type": "string" },
+        "category": { "type": "string", "enum": ["ALL", "CYBER_NETWORK", "FIX_HARDWARE", "VPN_PRIVACY", "SOC_LIVE"] },
+        "airTime": { "type": "string" },
+        "durationSeconds": { "type": "integer" },
+        "enabled": { "type": "boolean" },
+        "orderIndex": { "type": "integer" },
+        "createdByEmail": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "subtitle",
+        "itemType",
+        "mediaFormat",
+        "mediaUrl",
+        "category",
+        "airTime",
+        "durationSeconds",
+        "enabled",
+        "orderIndex",
+        "createdByEmail",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminPayoutConfig": {
+      "title": "AdminPayoutConfig",
+      "description": "Private admin-only payout settlement details (PayPal, Google Pay merchant ID, masked bank/card labels) accessible strictly by verified Google admin skolawa8@gmail.com",
+      "type": "object",
+      "properties": {
+        "adminEmail": { "type": "string" },
+        "paypalPayoutEmail": { "type": "string" },
+        "paypalSynced": { "type": "boolean" },
+        "googlePayMerchantId": { "type": "string" },
+        "googlePaySynced": { "type": "boolean" },
+        "bankAccountHolder": { "type": "string" },
+        "bankName": { "type": "string" },
+        "bankAccountMasked": { "type": "string" },
+        "payoutCardLabel": { "type": "string" },
+        "autoRouteAllSubscriptionsToPayPal": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "adminEmail",
+        "paypalPayoutEmail",
+        "paypalSynced",
+        "googlePayMerchantId",
+        "googlePaySynced",
+        "bankAccountHolder",
+        "bankName",
+        "bankAccountMasked",
+        "payoutCardLabel",
+        "autoRouteAllSubscriptionsToPayPal",
+        "updatedAt"
+      ]
+    },
+    "PublicCheckoutConfig": {
+      "title": "PublicCheckoutConfig",
+      "description": "Public merchant payout routing display for signed-in checkout sessions (writable strictly by verified admin skolawa8@gmail.com)",
+      "type": "object",
+      "properties": {
+        "merchantDisplayName": { "type": "string" },
+        "paypalMerchantEmail": { "type": "string" },
+        "payoutRoutingEnabled": { "type": "boolean" },
+        "updatedByEmail": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "merchantDisplayName",
+        "paypalMerchantEmail",
+        "payoutRoutingEnabled",
+        "updatedByEmail",
+        "updatedAt"
+      ]
+    },
+    "EmailAuditLog": {
+      "title": "EmailAuditLog",
+      "description": "Audit log of automated and operator-dispatched Microsoft Graph / Outlook Cloud Work emails",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "senderEmail": { "type": "string" },
+        "recipientEmail": { "type": "string" },
+        "templateType": {
+          "type": "string",
+          "enum": [
+            "verification",
+            "scan_report",
+            "diagnostic_report",
+            "security_alert",
+            "invoice",
+            "contract",
+            "subscription",
+            "subaccount_credentials",
+            "subaccount_inbox_to_admin",
+            "admin_reply_to_subaccount"
+          ]
+        },
+        "language": { "type": "string" },
+        "subject": { "type": "string" },
+        "status": { "type": "string", "enum": ["SENT_GRAPH", "SENT_RELAY", "SENT_SMTP", "QUEUED_RETRY", "CONFIG_REQUIRED", "FAILED"] },
+        "transport": { "type": "string", "enum": ["CLOUD_RELAY", "MICROSOFT_GRAPH", "SMTP_STARTTLS", "LOCAL_INTENT_FALLBACK"] },
+        "messageId": { "type": "string" },
+        "errorMessage": { "type": "string" },
+        "retryCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "senderEmail",
+        "recipientEmail",
+        "templateType",
+        "language",
+        "subject",
+        "status",
+        "transport",
+        "messageId",
+        "errorMessage",
+        "retryCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SubAccountMember": {
+      "title": "SubAccountMember",
+      "description": "Member (Sub-Account) created and managed by a Main Account owner with PBKDF2 password hash and strict 1-device limit",
+      "type": "object",
+      "properties": {
+        "mainAccountId": { "type": "string" },
+        "mainOwnerName": { "type": "string" },
+        "mainOwnerEmail": { "type": "string" },
+        "fullName": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["MEMBER"] },
+        "status": { "type": "string", "enum": ["ACTIVE", "SUSPENDED", "PENDING"] },
+        "passwordSalt": { "type": "string" },
+        "passwordHash": { "type": "string" },
+        "linkedDeviceId": { "type": "string" },
+        "linkedDeviceName": { "type": "string" },
+        "lastActiveLabel": { "type": "string" },
+        "emailDeliveryStatus": { "type": "string", "enum": ["NOT_SENT", "SENT", "FAILED", "COPIED_MANUALLY"] },
+        "inboxEmailAlertsEnabled": { "type": "boolean" },
+        "deviceLimit": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "mainAccountId",
+        "mainOwnerName",
+        "mainOwnerEmail",
+        "fullName",
+        "email",
+        "role",
+        "status",
+        "passwordSalt",
+        "passwordHash",
+        "linkedDeviceId",
+        "linkedDeviceName",
+        "lastActiveLabel",
+        "emailDeliveryStatus",
+        "inboxEmailAlertsEnabled",
+        "deviceLimit",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SubAccountMessage": {
+      "title": "SubAccountMessage",
+      "description": "Direct Inbox support request or Admin reply scoped strictly to a Main Account owner and linked Sub-Account",
+      "type": "object",
+      "properties": {
+        "mainAccountId": { "type": "string" },
+        "subAccountId": { "type": "string" },
+        "subAccountName": { "type": "string" },
+        "subAccountEmail": { "type": "string" },
+        "fromAdmin": { "type": "boolean" },
+        "senderName": { "type": "string" },
+        "senderEmail": { "type": "string" },
+        "subject": { "type": "string" },
+        "body": { "type": "string" },
+        "status": { "type": "string", "enum": ["OPEN", "RESOLVED", "ARCHIVED"] },
+        "unreadByAdmin": { "type": "boolean" },
+        "unreadByMember": { "type": "boolean" },
+        "timestampLabel": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "mainAccountId",
+        "subAccountId",
+        "subAccountName",
+        "subAccountEmail",
+        "fromAdmin",
+        "senderName",
+        "senderEmail",
+        "subject",
+        "body",
+        "status",
+        "unreadByAdmin",
+        "unreadByMember",
+        "timestampLabel",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ParentalControlPolicy": {
+      "title": "ParentalControlPolicy",
+      "description": "Family parental control policy, screen-time limits, web filters, bedtime schedule, remote lock, and GPS safe-zone tracking per child device",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "childName": { "type": "string" },
+        "deviceName": { "type": "string" },
+        "dailyLimitMinutes": { "type": "integer" },
+        "usedMinutesToday": { "type": "integer" },
+        "bedtimeEnabled": { "type": "boolean" },
+        "bedtimeStart": { "type": "string" },
+        "bedtimeEnd": { "type": "string" },
+        "webFilterLevel": { "type": "string", "enum": ["STRICT", "MODERATE", "OFF"] },
+        "blockedCategories": { "type": "string" },
+        "devicePaused": { "type": "boolean" },
+        "locationTrackingEnabled": { "type": "boolean" },
+        "safeZoneName": { "type": "string" },
+        "safeZoneRadiusMeters": { "type": "integer" },
+        "lastLatitude": { "type": "number" },
+        "lastLongitude": { "type": "number" },
+        "lastLocationLabel": { "type": "string" },
+        "lastActivitySummary": { "type": "string" },
+        "batteryPercent": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "childName",
+        "deviceName",
+        "dailyLimitMinutes",
+        "usedMinutesToday",
+        "bedtimeEnabled",
+        "bedtimeStart",
+        "bedtimeEnd",
+        "webFilterLevel",
+        "blockedCategories",
+        "devicePaused",
+        "locationTrackingEnabled",
+        "safeZoneName",
+        "safeZoneRadiusMeters",
+        "lastLatitude",
+        "lastLongitude",
+        "lastLocationLabel",
+        "lastActivitySummary",
+        "batteryPercent",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/SecurityProfile" },
+      "description": "User security profile, subscription tier, and billing preferences"
+    },
+    "/users/{userId}/devices/{deviceId}": {
+      "schema": { "$ref": "#/entities/ProtectedDevice" },
+      "description": "Protected Mobile and PC family devices with Find My Phone live state"
+    },
+    "/users/{userId}/invoices/{invoiceId}": {
+      "schema": { "$ref": "#/entities/BillingInvoice" },
+      "description": "Generated professional billing invoices for subscription plans"
+    },
+    "/users/{userId}/threats/{threatId}": {
+      "schema": { "$ref": "#/entities/ThreatEvent" },
+      "description": "Detected and neutralized threats across devices"
+    },
+    "/users/{userId}/accounts/{accountId}": {
+      "schema": { "$ref": "#/entities/SyncedAccount" },
+      "description": "Synced cloud, browser, and account protection records"
+    },
+    "/users/{userId}/vaultFiles/{fileId}": {
+      "schema": { "$ref": "#/entities/VaultFileRecord" },
+      "description": "AES-256-GCM encrypted vault file metadata records"
+    },
+    "/users/{userId}/intruderLogs/{logId}": {
+      "schema": { "$ref": "#/entities/IntruderLog" },
+      "description": "Intruder defense logs (3-strike photo + 5-strike flash alarm)"
+    },
+    "/users/{userId}/vaultCredentials/{credId}": {
+      "schema": { "$ref": "#/entities/VaultCredentialItem" },
+      "description": "Encrypted saved credentials in user's Vault"
+    },
+    "/users/{userId}/scannedFiles/{scanId}": {
+      "schema": { "$ref": "#/entities/FileScanReport" },
+      "description": "Scanned file antivirus audit records"
+    },
+    "/users/{userId}/emailLogs/{logId}": {
+      "schema": { "$ref": "#/entities/EmailAuditLog" },
+      "description": "Audit log of Microsoft Graph / Outlook Cloud Work automated notification emails"
+    },
+    "/users/{userId}/subAccounts/{subId}": {
+      "schema": { "$ref": "#/entities/SubAccountMember" },
+      "description": "Main Account owner-isolated Sub-Account members with PBKDF2 password hashes and 1-device limit"
+    },
+    "/users/{userId}/memberMessages/{msgId}": {
+      "schema": { "$ref": "#/entities/SubAccountMessage" },
+      "description": "Main Account owner-isolated Sub-Account Inbox requests and Administrator replies"
+    },
+    "/users/{userId}/parentalPolicies/{policyId}": {
+      "schema": { "$ref": "#/entities/ParentalControlPolicy" },
+      "description": "Owner-isolated family parental control limits, web filter rules, remote pause, and live GPS safe-zone tracking"
+    },
+    "/broadcastConfig/{channelId}": {
+      "schema": { "$ref": "#/entities/TvBroadcastConfig" },
+      "description": "CyberSentry TV live station Canva branding config (readable by signed-in viewers, writable strictly by admin skolawa8@gmail.com)"
+    },
+    "/broadcastStudioItems/{itemId}": {
+      "schema": { "$ref": "#/entities/TvStudioBroadcastItem" },
+      "description": "Admin-added CyberSentry TV station intros, ads, custom videos, and Canva graphics injected into the broadcast schedule"
+    },
+    "/adminPayoutConfig/{configId}": {
+      "schema": { "$ref": "#/entities/AdminPayoutConfig" },
+      "description": "Private admin payout settlement configuration readable and writable strictly by verified Google admin skolawa8@gmail.com"
+    },
+    "/checkoutConfig/{configId}": {
+      "schema": { "$ref": "#/entities/PublicCheckoutConfig" },
+      "description": "Signed-in readable merchant PayPal checkout routing configuration writable strictly by verified admin skolawa8@gmail.com"
+    }
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "name": "AuditReport",
+  "type": "object",
+  "properties": {
+    "profile_id": {
+      "type": "string"
+    },
+    "business_id": {
+      "type": "string"
+    },
+    "report_number": {
+      "type": "string",
+      "description": "AUDIT-YYYYMMDD-HHMM-XXXX \u2014 generated report number"
+    },
+    "seal_number": {
+      "type": "string",
+      "description": "CS-AUTH-XXXXXX-XXXX \u2014 gold seal authorization number"
+    },
+    "security_code": {
+      "type": "string",
+      "description": "48-char alphanumeric security bar code \u2014 proof of originality"
+    },
+    "qr_payload": {
+      "type": "string",
+      "description": "Payload encoded in the report QR code (verify/download on another device)"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "file_url": {
+      "type": "string",
+      "description": "Public storage URL of the generated PDF report"
+    },
+    "file_name": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "completed",
+        "failed"
+      ],
+      "default": "pending"
+    },
+    "device_count": {
+      "type": "number",
+      "default": 0
+    },
+    "threats_found": {
+      "type": "number",
+      "default": 0
+    },
+    "threats_blocked": {
+      "type": "number",
+      "default": 0
+    },
+    "leaks_found": {
+      "type": "number",
+      "default": 0
+    },
+    "scan_count": {
+      "type": "number",
+      "default": 0
+    },
+    "summary": {
+      "type": "string",
+      "description": "Short human-readable summary of the audit"
+    }
+  },
+  "required": [
+    "profile_id",
+    "report_number"
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

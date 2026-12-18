@@ -1,0 +1,7 @@
+{
+  "name": "SyncPower CyberSentry — Mobile Security & VPN",
+  "description": "SyncPower CyberSentry Mobile Security & VPN — Advanced antivirus, VPN, DNS protection, and device management by SyncPower Dev&IT Solutions.",
+  "capabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

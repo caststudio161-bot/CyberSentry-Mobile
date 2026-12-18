@@ -1,0 +1,85 @@
+{
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "0 */6 * * *",
+      "one_time_date": null,
+      "timezone": "Europe/London",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "name": "Cloud Live Scan 24/7",
+  "description": "Automatyczne skanowanie OneDrive i Google Drive co 6 godzin z alertem e-mail do administratora o wykrytych zagro\u017ceniach (Cloud Protection 24/7).",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "cloud_live_scan",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "scan": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "scanCloudFiles",
+            "args": {}
+          },
+          "then": "check_threats",
+          "x-base44": {
+            "title": "Skanuj chmur\u0119",
+            "description": "OneDrive + Google Drive"
+          }
+        }
+      },
+      {
+        "check_threats": {
+          "switch": [
+            {
+              "when": "${ (.scan.threats_found // 0) > 0 }",
+              "then": "alert"
+            },
+            {
+              "when": "${ true }",
+              "then": "end"
+            }
+          ],
+          "x-base44": {
+            "title": "Czy s\u0105 zagro\u017cenia?",
+            "description": "Powiadom, je\u015bli tak"
+          }
+        }
+      },
+      {
+        "alert": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "sendCloudThreatAlert",
+            "args": {
+              "threats_found": "${ .scan.threats_found }",
+              "high_severity": "${ .scan.high_severity }",
+              "medium_severity": "${ .scan.medium_severity }",
+              "low_severity": "${ .scan.low_severity }",
+              "files_scanned": "${ .scan.files_scanned }",
+              "scanned_at": "${ .scan.scanned_at }",
+              "threats": "${ .scan.threats }"
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Wy\u015blij alert e-mail",
+            "description": "Powiadom administratora"
+          }
+        }
+      }
+    ]
+  }
+}

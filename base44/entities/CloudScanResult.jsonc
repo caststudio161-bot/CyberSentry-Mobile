@@ -1,0 +1,107 @@
+{
+  "name": "CloudScanResult",
+  "type": "object",
+  "properties": {
+    "provider": {
+      "type": "string",
+      "enum": [
+        "one_drive",
+        "google_drive",
+        "both"
+      ],
+      "description": "Which cloud provider(s) were scanned in this run"
+    },
+    "files_scanned": {
+      "type": "number",
+      "default": 0,
+      "description": "Total files inspected in this scan"
+    },
+    "threats_found": {
+      "type": "number",
+      "default": 0,
+      "description": "Total files flagged as threats (high + medium + low severity)"
+    },
+    "high_severity": {
+      "type": "number",
+      "default": 0
+    },
+    "medium_severity": {
+      "type": "number",
+      "default": 0
+    },
+    "low_severity": {
+      "type": "number",
+      "default": 0
+    },
+    "threats": {
+      "type": "string",
+      "description": "JSON array of flagged files: [{name, provider, size, mime, modified, threat_type, severity, reason}]"
+    },
+    "one_drive_status": {
+      "type": "string",
+      "enum": [
+        "ok",
+        "needs_permission",
+        "error",
+        "skipped"
+      ],
+      "default": "skipped"
+    },
+    "google_drive_status": {
+      "type": "string",
+      "enum": [
+        "ok",
+        "needs_permission",
+        "error",
+        "skipped"
+      ],
+      "default": "skipped"
+    },
+    "one_drive_files": {
+      "type": "number",
+      "default": 0
+    },
+    "google_drive_files": {
+      "type": "number",
+      "default": 0
+    },
+    "error_note": {
+      "type": "string",
+      "description": "Non-fatal error details (e.g. Google Drive missing drive.readonly scope)"
+    },
+    "scanned_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "duration_ms": {
+      "type": "number",
+      "default": 0
+    }
+  },
+  "required": [
+    "provider",
+    "scanned_at"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

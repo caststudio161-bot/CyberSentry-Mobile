@@ -1,0 +1,159 @@
+{
+  "name": "Device",
+  "type": "object",
+  "properties": {
+    "profile_id": {
+      "type": "string"
+    },
+    "device_name": {
+      "type": "string"
+    },
+    "model": {
+      "type": "string"
+    },
+    "manufacturer": {
+      "type": "string"
+    },
+    "imei": {
+      "type": "string"
+    },
+    "os_version": {
+      "type": "string"
+    },
+    "operator": {
+      "type": "string"
+    },
+    "is_original_software": {
+      "type": "boolean",
+      "default": true
+    },
+    "battery_level": {
+      "type": "number"
+    },
+    "processor": {
+      "type": "string"
+    },
+    "is_protected": {
+      "type": "boolean",
+      "default": false
+    },
+    "vpn_active": {
+      "type": "boolean",
+      "default": false
+    },
+    "antivirus_active": {
+      "type": "boolean",
+      "default": false
+    },
+    "last_scan": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "location_lat": {
+      "type": "number"
+    },
+    "location_lng": {
+      "type": "number"
+    },
+    "last_located_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the last live location ping was recorded for this device"
+    },
+    "lost_mode": {
+      "type": "boolean",
+      "default": false,
+      "description": "Lost-phone mode active \u2014 device is flagged as lost and remotely monitored/locked"
+    },
+    "wipe_requested": {
+      "type": "boolean",
+      "default": false,
+      "description": "Owner requested a remote wipe \u2014 app clears its local data and locks on next launch"
+    },
+    "is_locked": {
+      "type": "boolean",
+      "default": false
+    },
+    "is_company_device": {
+      "type": "boolean",
+      "default": false
+    },
+    "device_uid": {
+      "type": "string",
+      "description": "Unique per-device code (DEV-XXXX-XXXX), auto-assigned on first load \u2014 used for verification, adding devices, parental control and the certificate"
+    },
+    "company_name": {
+      "type": "string",
+      "description": "Company name for business devices \u2014 shown on the certificate alongside the device UID"
+    },
+    "seal_number": {
+      "type": "string",
+      "description": "Numer plomby zabezpieczaj\u0105cej (CS-OWN-...) \u2014 tamper-evident ownership seal issued by the company, shown on the ownership sticker and Service Lock screen"
+    },
+    "device_type": {
+      "type": "string",
+      "enum": [
+        "phone",
+        "laptop",
+        "desktop"
+      ],
+      "default": "phone",
+      "description": "Device form factor: phone = mobile, laptop = laptop, desktop = stationary computer \u2014 used by the Remote Control Panel to list computers"
+    }
+  },
+  "required": [
+    "profile_id",
+    "device_name",
+    "model"
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

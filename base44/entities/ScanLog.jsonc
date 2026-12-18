@@ -1,0 +1,121 @@
+{
+  "name": "ScanLog",
+  "type": "object",
+  "properties": {
+    "profile_id": {
+      "type": "string"
+    },
+    "device_id": {
+      "type": "string"
+    },
+    "device_kind": {
+      "type": "string",
+      "enum": [
+        "phone",
+        "computer"
+      ],
+      "description": "Type of device the scan ran on \u2014 phone or computer (laptop/desktop). Lets stats be grouped per device, not per account."
+    },
+    "device_name": {
+      "type": "string",
+      "description": "Name/label of the device the scan ran on (for per-device reports without a matched Device record)"
+    },
+    "scan_type": {
+      "type": "string",
+      "enum": [
+        "antivirus",
+        "network",
+        "data_leak",
+        "wifi",
+        "dns",
+        "full"
+      ]
+    },
+    "threats_found": {
+      "type": "number",
+      "default": 0
+    },
+    "threats_blocked": {
+      "type": "number",
+      "default": 0
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "clean",
+        "threats_found",
+        "scanning",
+        "failed"
+      ],
+      "default": "clean"
+    },
+    "scan_date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "duration_sec": {
+      "type": "number"
+    },
+    "details": {
+      "type": "string"
+    },
+    "threat_details": {
+      "type": "string",
+      "description": "JSON array of detected threats: [{file, type, severity}] \u2014 so the user can see exactly what was found"
+    }
+  },
+  "required": [
+    "profile_id",
+    "scan_type"
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

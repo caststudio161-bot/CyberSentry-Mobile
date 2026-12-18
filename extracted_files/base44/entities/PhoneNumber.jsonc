@@ -1,0 +1,176 @@
+{
+  "name": "PhoneNumber",
+  "type": "object",
+  "properties": {
+    "profile_id": {
+      "type": "string"
+    },
+    "phone_number": {
+      "type": "string"
+    },
+    "label": {
+      "type": "string"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "standard",
+        "premium"
+      ],
+      "default": "standard"
+    },
+    "esim_slot": {
+      "type": "string"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": false
+    },
+    "carrier": {
+      "type": "string"
+    },
+    "iccid": {
+      "type": "string"
+    },
+    "verified_apps": {
+      "type": "string"
+    },
+    "extension": {
+      "type": "string",
+      "description": "Internal PBX extension number"
+    },
+    "pool_id": {
+      "type": "string",
+      "description": "Links to a NumberReservation pool block"
+    },
+    "line_role": {
+      "type": "string",
+      "enum": [
+        "primary",
+        "second"
+      ],
+      "default": "primary",
+      "description": "primary = main SIM line, second = virtual Second Phone Line"
+    },
+    "activation_code": {
+      "type": "string",
+      "description": "eSIM LPA activation code (LPA:1$smdp$matchid) for importing / installing the eSIM"
+    },
+    "apn": {
+      "type": "string",
+      "description": "APN settings for the SIM data connection (manual entry \u2014 web cannot read OS APN)"
+    },
+    "call_forwarding": {
+      "type": "string",
+      "enum": [
+        "none",
+        "unconditional",
+        "busy",
+        "no_answer",
+        "non_operator"
+      ],
+      "default": "none",
+      "description": "Call forwarding status \u2014 non_operator = forwarded to a service other than the operator (hijack suspect)"
+    },
+    "mms_enabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "MMS enabled on the SIM line (app-managed setting)"
+    },
+    "video_call_enabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Video call over VoLTE / app enabled on the SIM line (app-managed setting)"
+    },
+    "sim_status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "inactive",
+        "cloned_suspect",
+        "hijack_suspect"
+      ],
+      "default": "active",
+      "description": "Heuristic SIM status from the last audit \u2014 cloned_suspect / hijack_suspect flag anomalies"
+    },
+    "cloned_flag": {
+      "type": "boolean",
+      "default": false,
+      "description": "Heuristic cloning suspicion from the last audit"
+    },
+    "hijack_flag": {
+      "type": "boolean",
+      "default": false,
+      "description": "Heuristic hijack suspicion (call forwarded to a non-operator service)"
+    },
+    "signal_bars": {
+      "type": "number",
+      "default": 0,
+      "description": "Last estimated signal strength 0-4 bars"
+    },
+    "network_type": {
+      "type": "string",
+      "description": "Last network generation: 5G / LTE / 3G / 2G / wifi / offline"
+    },
+    "last_sim_scan_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the last SIM audit ran for this line"
+    }
+  },
+  "required": [
+    "profile_id",
+    "phone_number",
+    "label"
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

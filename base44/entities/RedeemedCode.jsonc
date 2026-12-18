@@ -1,0 +1,103 @@
+{
+  "name": "RedeemedCode",
+  "type": "object",
+  "properties": {
+    "profile_id": {
+      "type": "string",
+      "description": "UserProfile that redeemed the code"
+    },
+    "code": {
+      "type": "string"
+    },
+    "hidden_code_id": {
+      "type": "string"
+    },
+    "reward_type": {
+      "type": "string",
+      "enum": [
+        "discount",
+        "function",
+        "device_data"
+      ],
+      "default": "function"
+    },
+    "reward_value": {
+      "type": "string"
+    },
+    "reward_title": {
+      "type": "string",
+      "description": "Snapshot of the code title at redemption time \u2014 shown in the user's unlocked list"
+    },
+    "redeemed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "device_summary": {
+      "type": "string",
+      "description": "JSON snapshot of the device info at redemption time"
+    }
+  },
+  "required": [
+    "profile_id",
+    "code"
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "data.profile_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "data.profile_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "data.profile_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,148 @@
+{
+  "name": "SimReport",
+  "type": "object",
+  "properties": {
+    "profile_id": {
+      "type": "string"
+    },
+    "device_id": {
+      "type": "string"
+    },
+    "imei": {
+      "type": "string",
+      "description": "Device IMEI captured during the SIM audit"
+    },
+    "iccid": {
+      "type": "string",
+      "description": "SIM card serial (ICCID) captured during the audit"
+    },
+    "phone_number": {
+      "type": "string",
+      "description": "Phone number read from the SIM / registered line"
+    },
+    "carrier": {
+      "type": "string",
+      "description": "Carrier / operator of the SIM"
+    },
+    "signal_bars": {
+      "type": "number",
+      "default": 0,
+      "description": "Estimated signal strength 0-4 bars"
+    },
+    "network_type": {
+      "type": "string",
+      "description": "Network generation: 5G / LTE / 3G / 2G / wifi / none (from Network Information API)"
+    },
+    "apn": {
+      "type": "string",
+      "description": "APN settings snapshot captured during the audit"
+    },
+    "call_forwarding": {
+      "type": "string",
+      "description": "Call forwarding status: none / unconditional / busy / unknown"
+    },
+    "sim_status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "inactive",
+        "cloned_suspect",
+        "hijack_suspect"
+      ],
+      "default": "active",
+      "description": "Heuristic SIM status \u2014 cloned_suspect = ICCID mismatch or duplicate active session; hijack_suspect = forwarded to a non-operator service"
+    },
+    "cloned_flag": {
+      "type": "boolean",
+      "default": false,
+      "description": "Heuristic cloning suspicion flag"
+    },
+    "hijack_flag": {
+      "type": "boolean",
+      "default": false,
+      "description": "Heuristic hijack suspicion flag (call forwarded to a non-operator service)"
+    },
+    "mms_enabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "MMS over the SIM line enabled in the app"
+    },
+    "video_call_enabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Video call over VoLTE / app enabled in the app"
+    },
+    "roaming": {
+      "type": "boolean",
+      "default": false,
+      "description": "SIM is currently roaming off the home network"
+    },
+    "downlink_mbps": {
+      "type": "number",
+      "default": 0,
+      "description": "Estimated downlink speed (Mbps) at audit time"
+    },
+    "online": {
+      "type": "boolean",
+      "default": false
+    },
+    "scanned_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the SIM audit ran"
+    }
+  },
+  "required": [
+    "profile_id"
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

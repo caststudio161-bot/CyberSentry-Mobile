@@ -1,0 +1,79 @@
+{
+  "name": "SecurityArticle",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string"
+    },
+    "excerpt": {
+      "type": "string",
+      "description": "1-2 sentence summary shown in the list"
+    },
+    "body": {
+      "type": "string",
+      "description": "Full article body in Markdown"
+    },
+    "image_url": {
+      "type": "string",
+      "description": "AI-generated hero illustration (public storage URL)"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "threat_alert",
+        "how_to",
+        "cybercrime",
+        "scam",
+        "device_protection",
+        "family",
+        "app_update",
+        "lifehack"
+      ],
+      "default": "how_to"
+    },
+    "tags": {
+      "type": "string",
+      "description": "Comma-separated tags (max 4)"
+    },
+    "language": {
+      "type": "string",
+      "default": "en"
+    },
+    "lifehack": {
+      "type": "string",
+      "description": "Short practical security tip shown at the end"
+    },
+    "month_key": {
+      "type": "string",
+      "description": "YYYY-MM key to avoid duplicate monthly articles"
+    },
+    "is_app_update": {
+      "type": "boolean",
+      "default": false,
+      "description": "Article announces an app update"
+    }
+  },
+  "required": [
+    "title",
+    "body",
+    "language"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

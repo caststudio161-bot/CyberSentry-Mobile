@@ -1,0 +1,48 @@
+{
+  "description": "Auto-generates one AI-written security article (with illustration and lifehack) on the 1st of every month at 09:00 Europe/London for the Aktualno\u015bci i Bezpiecze\u0144stwo feed.",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "monthly_security_article",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "generate": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "generateSecurityArticle",
+            "args": {
+              "language": "en",
+              "_token": "ff901339ae1ca3e6b138f746addb3fc42e7221600196fb0b"
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Generate monthly article",
+            "description": "AI writes one security article"
+          }
+        }
+      }
+    ]
+  },
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "0 9 1 * *",
+      "one_time_date": null,
+      "timezone": "Europe/London",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "name": "Monthly Security Article"
+}

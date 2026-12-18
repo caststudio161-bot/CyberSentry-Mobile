@@ -1,0 +1,12 @@
+{
+  "name": "cybersentry-outlook-graph-cloud-work",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Cloud Work Microsoft Graph API & Outlook SMTP fallback mailer for CyberSentry Devices Protection (cybersentry-it@outlook.com)",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "nodemailer": "^6.9.16"
+  }
+}

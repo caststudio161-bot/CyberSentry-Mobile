@@ -1,0 +1,20 @@
+<resources>
+    <string name="app_name">CyberSentry</string>
+    <string name="app_tagline">SyncPower Mobile Security &amp; VPN</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_antivirus">Shield &amp; VPN</string>
+    <string name="nav_vault">AES-256 Vault</string>
+    <string name="nav_antitheft">Anti-Theft</string>
+    <string name="nav_devices">Cloud &amp; PC</string>
+    <string name="nav_diagnostics">Diagnostics</string>
+    <string name="created_by_syncpower">SyncPower Dev&amp;IT Solutions • 10 Danybanc, UK</string>
+    <string name="syncpower_spec_version" translatable="false">SPC 2026.12.3044&#8211;907 (Server IP: 212.227.208.188)</string>
+    <string name="device_admin_label">CyberSentry Security Shield Admin</string>
+    <string name="device_admin_explanation">Allows CyberSentry to detect wrong phone lock-screen PIN attempts and trigger immediate intruder alarm, camera capture, and remote lock protection.</string>
+    <string name="widget_shield_title">Protection by CyberSentry</string>
+    <string name="widget_shield_subtitle">Security Shield 🛡 ACTIVE</string>
+    <string name="widget_shield_default_status">24/7 Guard Online • Tap to open</string>
+    <string name="widget_shield_description">Live Protection by CyberSentry Security Shield badge for your home screen.</string>
+    <string name="widget_shield_logo_desc">CyberSentry Security Shield Logo</string>
+</resources>
