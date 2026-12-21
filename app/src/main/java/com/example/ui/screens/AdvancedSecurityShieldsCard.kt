@@ -15,9 +15,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccessibilityNew
+import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.Dns
+import androidx.compose.material.icons.filled.EnhancedEncryption
+import androidx.compose.material.icons.filled.InstallMobile
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Sensors
@@ -70,18 +73,18 @@ fun AdvancedSecurityShieldsCard(
     var statusNotice by remember { mutableStateOf<String?>(null) }
 
     val badgeText = if (snapshot.overallRiskCount == 0) {
-        if (isPl) "5/5 BEZPIECZNE" else "5/5 SECURE"
+        if (isPl) "8/8 BEZPIECZNE" else "8/8 SECURE"
     } else {
         if (isPl) "${snapshot.overallRiskCount} OSTRZEŻEŃ" else "${snapshot.overallRiskCount} ALERTS"
     }
     val badgeColor = if (snapshot.overallRiskCount == 0) CyberEmerald else CyberAmber
 
     CyberCollapsibleCard(
-        title = if (isPl) "Zaawansowane Tarcze Bezpieczeństwa (5 Modułów)" else "Advanced Device Security Shields (5 Modules)",
+        title = if (isPl) "Zaawansowane Tarcze Bezpieczeństwa (8 Modułów)" else "Advanced Device Security Shields (8 Modules)",
         subtitle = if (isPl) {
-            "Schowek, USB/ADB, Audyt MITM/CA, Kamera/Mikrofon, Tapjacking & Dostępność"
+            "Schowek, USB/ADB, MITM/CA, Czujniki, Dostępność, Sideload, BT/NFC i Szyfrowanie"
         } else {
-            "Clipboard Guard, USB/ADB Shield, MITM/User-CA, Camera/Mic & Tapjacking Audit"
+            "Clipboard, USB/ADB, MITM/CA, Sensors, Accessibility, Sideload, BT/NFC & Encryption"
         },
         icon = Icons.Filled.Security,
         accentColor = CyberCyan,
@@ -110,7 +113,7 @@ fun AdvancedSecurityShieldsCard(
             OutlinedButton(
                 onClick = {
                     snapshot = engine.runAudit()
-                    statusNotice = if (isPl) "Odświeżono wszystkie 5 tarcz." else "All 5 device shields refreshed."
+                    statusNotice = if (isPl) "Odświeżono wszystkie 8 tarcz." else "All 8 device shields refreshed."
                 },
                 modifier = Modifier
                     .height(48.dp)
@@ -244,6 +247,79 @@ fun AdvancedSecurityShieldsCard(
             actionIcon = Icons.Filled.Settings,
             actionColor = CyberCyan,
             onAction = { engine.openAccessibilitySettings() }
+        )
+
+        // 6. Sideloaded / Unknown-Source App Integrity Audit
+        val sideloadSafe = snapshot.sideloadedUserAppsCount == 0
+        ShieldAuditRow(
+            icon = Icons.Filled.InstallMobile,
+            title = if (isPl) "6. Audyt Aplikacji z Nieznanych Źródeł (Sideload)" else "6. Sideloaded App Integrity Audit",
+            status = if (sideloadSafe) {
+                if (isPl) "0 SPOZA SKLEPU" else "0 SIDELOADED"
+            } else {
+                if (isPl) "${snapshot.sideloadedUserAppsCount} WYKRYTE" else "${snapshot.sideloadedUserAppsCount} FOUND"
+            },
+            statusColor = if (sideloadSafe) CyberEmerald else CyberAmber,
+            detail = if (isPl) {
+                val sample = if (snapshot.sideloadedAppNames.isNotEmpty()) " (${snapshot.sideloadedAppNames.joinToString(", ")})" else ""
+                if (sideloadSafe) "Wszystkie aplikacje użytkownika pochodzą ze zweryfikowanych sklepów."
+                else "Wykryto ${snapshot.sideloadedUserAppsCount} aplikacje zainstalowane spoza zaufanych źródeł$sample."
+            } else {
+                val sample = if (snapshot.sideloadedAppNames.isNotEmpty()) " (${snapshot.sideloadedAppNames.joinToString(", ")})" else ""
+                if (sideloadSafe) "All user apps verified from official app stores."
+                else "${snapshot.sideloadedUserAppsCount} user apps installed outside trusted stores$sample."
+            },
+            actionLabel = if (isPl) "Zarządzaj źródłami" else "Install Sources",
+            actionIcon = Icons.Filled.Settings,
+            actionColor = CyberAmber,
+            onAction = { engine.openUnknownSourcesSettings() }
+        )
+
+        // 7. Bluetooth & NFC Wireless Radio Exposure Audit
+        val radioStatusText = when {
+            snapshot.wirelessCheckRestricted -> if (isPl) "OGRANICZONE" else "RESTRICTED"
+            snapshot.bluetoothEnabled && snapshot.nfcEnabled -> "BT + NFC ON"
+            snapshot.bluetoothEnabled -> "BT ON"
+            snapshot.nfcEnabled -> "NFC ON"
+            else -> if (isPl) "MINIMALNE" else "HARDENED"
+        }
+        val radioColor = if (!snapshot.bluetoothEnabled && !snapshot.nfcEnabled) CyberEmerald else CyberCyan
+        ShieldAuditRow(
+            icon = Icons.Filled.Bluetooth,
+            title = if (isPl) "7. Ekspozycja Radiowa Bluetooth & NFC" else "7. Bluetooth & NFC Radio Exposure",
+            status = radioStatusText,
+            statusColor = radioColor,
+            detail = if (isPl) {
+                "Bluetooth: ${if (snapshot.wirelessCheckRestricted) "brak odczytu" else if (snapshot.bluetoothEnabled) "WŁĄCZONY" else "Wyłączony"} • NFC: ${if (snapshot.nfcEnabled) "WŁĄCZONE" else "Wyłączone"}."
+            } else {
+                "Bluetooth: ${if (snapshot.wirelessCheckRestricted) "Restricted" else if (snapshot.bluetoothEnabled) "ON" else "Off"} • NFC: ${if (snapshot.nfcEnabled) "ON" else "Off"}."
+            },
+            actionLabel = if (isPl) "Ustawienia BT/NFC" else "Wireless Settings",
+            actionIcon = Icons.Filled.Settings,
+            actionColor = CyberCyan,
+            onAction = { engine.openBluetoothSettings() }
+        )
+
+        // 8. Device Encryption, Lock-Screen & Verified Boot Integrity
+        val integritySafe = snapshot.deviceLockSecure && snapshot.releaseKeysSigned
+        ShieldAuditRow(
+            icon = Icons.Filled.EnhancedEncryption,
+            title = if (isPl) "8. Szyfrowanie Dysku, Blokada i Verified Boot" else "8. Encryption, Lock-Screen & Boot Integrity",
+            status = if (integritySafe) {
+                if (isPl) "ZWERYFIKOWANE" else "VERIFIED"
+            } else {
+                if (isPl) "WYMAGA UWAGI" else "CHECK LOCK"
+            },
+            statusColor = if (integritySafe) CyberEmerald else CyberCrimson,
+            detail = if (isPl) {
+                "Blokada ekranu: ${if (snapshot.deviceLockSecure) "Chroniona" else "Brak PIN/Biometrii"} • Szyfrowanie: ${if (snapshot.storageEncrypted) "Aktywne" else "Sprawdź system"} • Build: ${if (snapshot.releaseKeysSigned) "release-keys" else "test/nieoficjalny"}."
+            } else {
+                "Screen Lock: ${if (snapshot.deviceLockSecure) "Secured" else "Missing PIN/Bio"} • Encryption: ${if (snapshot.storageEncrypted) "Active" else "Check OS"} • Build: ${if (snapshot.releaseKeysSigned) "release-keys" else "unofficial"}."
+            },
+            actionLabel = if (isPl) "Ustawienia blokady" else "Security Settings",
+            actionIcon = Icons.Filled.Settings,
+            actionColor = if (integritySafe) CyberEmerald else CyberCrimson,
+            onAction = { engine.openSecuritySettings() }
         )
     }
 }

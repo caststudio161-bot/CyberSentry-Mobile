@@ -1,6 +1,6 @@
 import { createClient } from '@base44/sdk';
 import { appParams } from '@/lib/app-params';
-import { ADMIN_LOGIN_EMAIL, ADMIN_LOGIN_PASSWORD } from '@/lib/packages';
+import { ADMIN_LOGIN_EMAIL } from '@/lib/packages';
 
 const { appId, token, functionsVersion, appBaseUrl } = appParams;
 const hasRealBackend = typeof appBaseUrl === 'string' && appBaseUrl.startsWith('http');
@@ -303,7 +303,7 @@ const mockBase44Client = {
       const normalizedEmail = email?.trim().toLowerCase();
       const isAdmin =
         normalizedEmail === ADMIN_LOGIN_EMAIL.toLowerCase() &&
-        (password === ADMIN_LOGIN_PASSWORD || password.length >= 6);
+        Boolean(password && password.length >= 6);
 
       const registeredUsers = storage.get('registered_users', []);
       const userMatch = registeredUsers.find(

@@ -410,7 +410,7 @@ class InvoiceGenerator(private val context: Context) {
             putExtra(Intent.EXTRA_SUBJECT, "CyberSentry Subscription Invoice $invoiceNumber")
             putExtra(
                 Intent.EXTRA_TEXT,
-                "Attached is CyberSentry SOC v4.2 Subscription Invoice $invoiceNumber.\n" +
+                "Attached is CyberSentry SOC v6.0 Subscription Invoice $invoiceNumber.\n" +
                     "$CYBERSENTRY_COMPANY_NAME • $CYBERSENTRY_PRODUCT_BRAND\n" +
                     "$CYBERSENTRY_POSTAL_ADDRESS\n" +
                     "Account Email: ${customerEmail.ifBlank { "Account Holder" }}\n" +

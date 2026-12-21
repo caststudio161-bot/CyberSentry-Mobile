@@ -356,6 +356,25 @@ fun AdminPayoutHubCard(
                     fontWeight = FontWeight.Bold
                 )
             }
+            val ctx = androidx.compose.ui.platform.LocalContext.current
+            OutlinedButton(
+                onClick = {
+                    com.example.security.WebBridgeSyncEngine.openWebRoute(ctx, "/admin")
+                },
+                border = BorderStroke(1.dp, CyberViolet),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp)
+                    .testTag("admin_open_web_panel_btn")
+            ) {
+                Icon(Icons.Filled.AdminPanelSettings, contentDescription = null, tint = CyberViolet, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = if (isPl) "Otwórz Wspólny Panel Admina (Web)" else "Open Unified Web Admin Panel",
+                    color = CyberViolet,
+                    fontWeight = FontWeight.Bold
+                )
+            }
         }
     }
 }

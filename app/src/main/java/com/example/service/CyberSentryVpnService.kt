@@ -6,6 +6,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ServiceInfo
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
@@ -185,7 +186,16 @@ class CyberSentryVpnService : VpnService() {
 
             if (established) {
                 try {
-                    startForeground(VPN_NOTIFICATION_ID, buildVpnNotification(profileName, locationLabel, protocol))
+                    val notification = buildVpnNotification(profileName, locationLabel, protocol)
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        startForeground(
+                            VPN_NOTIFICATION_ID,
+                            notification,
+                            ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
+                        )
+                    } else {
+                        startForeground(VPN_NOTIFICATION_ID, notification)
+                    }
                 } catch (fgErr: Exception) {
                     Log.w("CyberSentryVpn", "Foreground notification note: ${fgErr.message}")
                 }

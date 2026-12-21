@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.Archive
 import androidx.compose.material.icons.filled.Assessment
 import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.MarkEmailRead
 import androidx.compose.material.icons.filled.NotificationsActive
@@ -40,6 +41,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -48,6 +50,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -118,7 +121,9 @@ fun InboxScreen(
     onForwardInboxItemByEmail: (InboxMessage) -> Unit = {},
     lastSentVerificationCode: String? = null,
     emailVerificationConfirmed: Boolean = false,
-    onVerifyEmailCode: (String) -> Boolean = { false }
+    onVerifyEmailCode: (String) -> Boolean = { false },
+    onDeleteMessage: (String) -> Unit = {},
+    onClearAllMessages: () -> Unit = {}
 ) {
     val isPl = LocalAppLanguage.current == AppLanguage.PL
     val isSubAccount = activeSubAccountSession != null
@@ -190,6 +195,19 @@ fun InboxScreen(
                             text = if (isPl) "Pobierz dzisiejszą poradę i analizę podejrzanej aktywności AI" else "Run Today's AI Security Tip & Activity Watch",
                             fontWeight = FontWeight.Bold
                         )
+                    }
+
+                    if (messages.isNotEmpty()) {
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                            TextButton(
+                                onClick = onClearAllMessages,
+                                modifier = Modifier.testTag("inbox_clear_all_btn")
+                            ) {
+                                Icon(Icons.Filled.Delete, contentDescription = null, tint = CyberCrimson, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(4.dp))
+                                Text(if (isPl) "Wyczyść skrzynkę" else "Clear All Reports", color = CyberCrimson, style = MaterialTheme.typography.labelSmall)
+                            }
+                        }
                     }
 
                     FlowRow(
@@ -1058,17 +1076,30 @@ fun InboxScreen(
                             } else {
                                 Spacer(Modifier.width(1.dp))
                             }
-                            OutlinedButton(
-                                onClick = { onForwardInboxItemByEmail(msg) },
-                                border = BorderStroke(1.dp, CyberCyan.copy(alpha = 0.5f))
-                            ) {
-                                Icon(Icons.Filled.Email, contentDescription = null, tint = CyberCyan, modifier = Modifier.size(15.dp))
-                                Spacer(Modifier.width(5.dp))
-                                Text(
-                                    text = if (isPl) "Wyślij e-mail" else "Email Support",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = CyberCyan
-                                )
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                OutlinedButton(
+                                    onClick = { onForwardInboxItemByEmail(msg) },
+                                    border = BorderStroke(1.dp, CyberCyan.copy(alpha = 0.5f))
+                                ) {
+                                    Icon(Icons.Filled.Email, contentDescription = null, tint = CyberCyan, modifier = Modifier.size(15.dp))
+                                    Spacer(Modifier.width(5.dp))
+                                    Text(
+                                        text = if (isPl) "Wyślij e-mail" else "Email Support",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = CyberCyan
+                                    )
+                                }
+                                IconButton(
+                                    onClick = { onDeleteMessage(msg.id) },
+                                    modifier = Modifier.testTag("delete_inbox_msg_${msg.id}")
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Filled.Delete,
+                                        contentDescription = if (isPl) "Usuń wiadomość / raport" else "Delete message / report",
+                                        tint = CyberCrimson,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
                             }
                         }
                     }

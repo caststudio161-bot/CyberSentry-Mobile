@@ -277,8 +277,8 @@ class SecurityAuditReportGenerator(private val context: Context) {
                 monoBodyPaint
             )
             c1.drawText(
-                if (isPl) "Węzły podłączone: ${devices.size} | Zdarzenia zagrożeń: ${threats.size} | Baza: ${profile?.definitionVersion ?: "v4.2"}"
-                else "Linked Nodes: ${devices.size} | Logged Threats: ${threats.size} | Signatures: ${profile?.definitionVersion ?: "v4.2"}",
+                if (isPl) "Węzły podłączone: ${devices.size} | Zdarzenia zagrożeń: ${threats.size} | Baza: ${profile?.definitionVersion ?: "v6.0"}"
+                else "Linked Nodes: ${devices.size} | Logged Threats: ${threats.size} | Signatures: ${profile?.definitionVersion ?: "v6.0"}",
                 210f,
                 y1 + 64f,
                 monoMutedPaint
@@ -838,7 +838,7 @@ class SecurityAuditReportGenerator(private val context: Context) {
 
         return buildString {
             if (isPl) {
-                appendLine("=== CYBERSENTRY SOC v4.2 — ${period.labelPl.uppercase(Locale.US)} BEZPIECZEŃSTWA ===")
+                appendLine("=== CYBERSENTRY SOC v6.0 — ${period.labelPl.uppercase(Locale.US)} BEZPIECZEŃSTWA ===")
                 appendLine("Data wygenerowania: $timestamp | Okres: ${period.code} (${period.intervalDays} dni)")
                 appendLine("Konto: ${accountEmail.ifBlank { "Właściciel konta" }} | Plan: ${profile?.planTier ?: "FREE"}")
                 appendLine("Centrum wsparcia / Raportowanie: ${com.example.data.model.CYBERSENTRY_SUPPORT_EMAIL}")
@@ -872,9 +872,9 @@ class SecurityAuditReportGenerator(private val context: Context) {
                     }
                 }
                 appendLine()
-                appendLine("Raport wygenerowany automatycznie przez CyberSentry SOC v4.2 • ${com.example.data.model.CYBERSENTRY_SUPPORT_EMAIL}")
+                appendLine("Raport wygenerowany automatycznie przez CyberSentry SOC v6.0 • ${com.example.data.model.CYBERSENTRY_SUPPORT_EMAIL}")
             } else {
-                appendLine("=== CYBERSENTRY SOC v4.2 — ${period.labelEn.uppercase(Locale.US)} SECURITY REPORT ===")
+                appendLine("=== CYBERSENTRY SOC v6.0 — ${period.labelEn.uppercase(Locale.US)} SECURITY REPORT ===")
                 appendLine("Generated: $timestamp | Cycle: ${period.code} (${period.intervalDays}-day coverage)")
                 appendLine("Account: ${accountEmail.ifBlank { "Account Owner" }} | Subscription Plan: ${profile?.planTier ?: "FREE"}")
                 appendLine("Support & SOC Dispatch: ${com.example.data.model.CYBERSENTRY_SUPPORT_EMAIL}")
@@ -908,7 +908,7 @@ class SecurityAuditReportGenerator(private val context: Context) {
                     }
                 }
                 appendLine()
-                appendLine("Automatically compiled by CyberSentry SOC v4.2 • ${com.example.data.model.CYBERSENTRY_SUPPORT_EMAIL}")
+                appendLine("Automatically compiled by CyberSentry SOC v6.0 • ${com.example.data.model.CYBERSENTRY_SUPPORT_EMAIL}")
             }
         }
     }

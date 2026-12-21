@@ -52,6 +52,7 @@ import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material.icons.filled.VpnLock
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.PictureAsPdf
+import androidx.compose.material.icons.filled.DesktopWindows
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.PlayArrow
@@ -92,6 +93,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.R
@@ -208,7 +210,7 @@ fun DashboardScreen(
     val isPl = LocalAppLanguage.current == AppLanguage.PL
     val guard24h = profile?.guard24hEnabled ?: true
     val autoUpdates = profile?.autoUpdatesEnabled ?: true
-    val defVersion = profile?.definitionVersion ?: "2026.12.08-v4.2"
+    val defVersion = profile?.definitionVersion ?: "2026.12.18-v6.0"
     val score = profile?.lastAuditScore?.toInt() ?: 94
     val activeTier = profile?.tierEnum() ?: SubscriptionTier.FREE
     val blockedCount = threats.count { it.statusEnum() == ThreatActionStatus.BLOCKED || it.statusEnum() == ThreatActionStatus.RESOLVED }
@@ -373,9 +375,178 @@ fun DashboardScreen(
                 }
             }
 
-            // NEW: 5 Advanced Device Security Shields (Clipboard, USB/ADB, MITM/CA, Camera/Mic, Overlay/Accessibility)
+            // 8 Advanced Device Security Shields (Clipboard, USB/ADB, MITM/CA, Camera/Mic, Accessibility, Sideload, BT/NFC, Encryption)
             item {
                 AdvancedSecurityShieldsCard(initiallyExpanded = false)
+            }
+
+            // Quick entry card to CyberSentry (Desktop Protection) tab
+            item {
+                CyberCard(
+                    borderColor = CyberEmerald.copy(alpha = 0.72f),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("dashboard_desktop_protection_shortcut")
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Surface(
+                            color = CyberEmerald.copy(alpha = 0.14f),
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(1.dp, CyberEmerald.copy(alpha = 0.5f)),
+                            modifier = Modifier.size(44.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Filled.DesktopWindows,
+                                    contentDescription = null,
+                                    tint = CyberEmerald,
+                                    modifier = Modifier.size(22.dp)
+                                )
+                            }
+                        }
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "CyberSentry (Desktop Protection)",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = CyberTextPrimary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                text = if (isPl) {
+                                    "Pobierz na Windows 11 • Linux Ubuntu • macOS, manifest JSON i aktualizacje delta"
+                                } else {
+                                    "Windows 11 • Linux Ubuntu • macOS packages, manifest JSON & delta updates"
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = CyberTextSecondary,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        Button(
+                            onClick = { onNavigate(CyberNavDestination.DESKTOP_PROTECTION) },
+                            modifier = Modifier
+                                .height(48.dp)
+                                .testTag("dashboard_open_desktop_protection_btn"),
+                            colors = ButtonDefaults.buttonColors(containerColor = CyberEmerald, contentColor = CyberObsidian)
+                        ) {
+                            Text(if (isPl) "Otwórz" else "Open", fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+            }
+
+            // Unified Web <-> Android Bridge Shortcut Card
+            item {
+                val bridgeCtx = androidx.compose.ui.platform.LocalContext.current
+                CyberCard(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("dashboard_web_bridge_card"),
+                    borderColor = CyberCyan.copy(alpha = 0.7f)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+                            Text(
+                                text = if (isPl) "Wspólny Dashboard Web ↔ Android" else "Unified Web ↔ Android Dashboard",
+                                style = MaterialTheme.typography.titleSmall,
+                                color = CyberTextPrimary,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = if (isPl) {
+                                    "Te same pakiety FREE/PRO/ULTIMATE/BUSINESS, płatności i panel admina"
+                                } else {
+                                    "Shared FREE/PRO/ULTIMATE/BUSINESS plans, billing & single admin panel"
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = CyberTextSecondary,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            OutlinedButton(
+                                onClick = { com.example.security.WebBridgeSyncEngine.openWebRoute(bridgeCtx, "/dashboard") },
+                                border = BorderStroke(1.dp, CyberCyan),
+                                modifier = Modifier.height(48.dp).testTag("dashboard_open_web_btn")
+                            ) {
+                                Text("Web", color = CyberCyan, fontWeight = FontWeight.Bold)
+                            }
+                            Button(
+                                onClick = { onNavigate(CyberNavDestination.ACCOUNT_BILLING) },
+                                colors = ButtonDefaults.buttonColors(containerColor = CyberCyan, contentColor = CyberObsidian),
+                                modifier = Modifier.height(48.dp).testTag("dashboard_open_sync_billing_btn")
+                            ) {
+                                Text(if (isPl) "Sync" else "Sync", fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+                }
+            }
+
+            // CyberSentry Diagnostics OBD Base Shortcut Card
+            item {
+                CyberCard(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("dashboard_obd_base_card"),
+                    borderColor = CyberEmerald.copy(alpha = 0.65f)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Image(
+                            painter = painterResource(id = R.drawable.img_obd_diagnostics_logo_1797685031811),
+                            contentDescription = "CyberSentry Diagnostics OBD Base logo",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .size(48.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .border(1.dp, CyberEmerald.copy(alpha = 0.55f), RoundedCornerShape(10.dp))
+                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "CyberSentry Diagnostics OBD Base",
+                                style = MaterialTheme.typography.titleSmall,
+                                color = CyberTextPrimary,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                text = if (isPl) {
+                                    "USB • Wi-Fi Direct • Bluetooth • PC / Radio / TV / OBD • Work Order PDF"
+                                } else {
+                                    "USB • Wi-Fi Direct • Bluetooth • PC / Car Radio / TV / OBD • Work Order PDF"
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = CyberTextSecondary,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        Button(
+                            onClick = { onNavigate(CyberNavDestination.OBD_DIAGNOSTICS) },
+                            colors = ButtonDefaults.buttonColors(containerColor = CyberEmerald, contentColor = CyberObsidian),
+                            modifier = Modifier.height(48.dp).testTag("dashboard_open_obd_btn")
+                        ) {
+                            Text(if (isPl) "Otwórz" else "Open", fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
             }
 
             // Security Audit Report & Compliance Export Card (Collapsible)

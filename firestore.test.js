@@ -151,6 +151,48 @@ test("Authenticated owner can create and partially update SecurityProfile, Famil
       updatedAt: created,
     })
   );
+
+  await assertSucceeds(
+    aliceDb.collection("users").doc(ALICE_UID).collection("invoices").doc("inv_pro_unified").set({
+      userId: ALICE_UID,
+      invoiceNumber: "CS-2026-PRO1",
+      planTier: "PRO",
+      billingCycle: "MONTHLY",
+      amountUsd: 9.99,
+      taxUsd: 2.3,
+      totalUsd: 12.29,
+      paymentProvider: "PAYPAL",
+      transactionRef: "TX-PRO-1",
+      customerName: "Alice",
+      customerEmail: "alice@example.com",
+      customerAddress: "London",
+      taxId: "",
+      status: "PAID",
+      createdAt: created,
+      updatedAt: created,
+    })
+  );
+
+  await assertSucceeds(
+    aliceDb.collection("users").doc(ALICE_UID).collection("invoices").doc("inv_biz_unified").set({
+      userId: ALICE_UID,
+      invoiceNumber: "CS-2026-BIZ1",
+      planTier: "BUSINESS",
+      billingCycle: "YEARLY",
+      amountUsd: 449.99,
+      taxUsd: 103.5,
+      totalUsd: 553.49,
+      paymentProvider: "STRIPE",
+      transactionRef: "TX-BIZ-1",
+      customerName: "Alice Corp",
+      customerEmail: "alice@example.com",
+      customerAddress: "London",
+      taxId: "GB123456789",
+      status: "PAID",
+      createdAt: created,
+      updatedAt: created,
+    })
+  );
 });
 
 test("Shadow fields, extra id field, invalid planTier, and cross-user invoice reads fail", async () => {

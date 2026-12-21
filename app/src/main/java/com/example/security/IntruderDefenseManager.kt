@@ -23,6 +23,7 @@ import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.core.content.ContextCompat
+import com.example.data.model.CYBERSENTRY_SUPPORT_EMAIL
 import androidx.lifecycle.LifecycleOwner
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -206,8 +207,8 @@ class IntruderDefenseManager(private val context: Context) {
                 48f, 268f, monoPaint
             )
             canvas.drawText(
-                if (isPl) "Dowód zapisany automatycznie w galerii • cybersentry-it@outlook.com"
-                else "Evidence automatically archived in gallery • cybersentry-it@outlook.com",
+                if (isPl) "Dowód zapisany automatycznie w galerii • $CYBERSENTRY_SUPPORT_EMAIL"
+                else "Evidence automatically archived in gallery • $CYBERSENTRY_SUPPORT_EMAIL",
                 48f, 340f, monoPaint
             )
 
@@ -246,8 +247,8 @@ class IntruderDefenseManager(private val context: Context) {
         val isPl = com.example.ui.i18n.LanguageStore(context).getLanguage() == com.example.ui.i18n.AppLanguage.PL
         val ts = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date())
         val recipients = buildList {
-            add("cybersentry-it@outlook.com")
-            if (recipientEmail.isNotBlank() && !recipientEmail.equals("cybersentry-it@outlook.com", ignoreCase = true)) {
+            add(CYBERSENTRY_SUPPORT_EMAIL)
+            if (recipientEmail.isNotBlank() && !recipientEmail.equals(CYBERSENTRY_SUPPORT_EMAIL, ignoreCase = true)) {
                 add(recipientEmail.trim())
             }
         }.toTypedArray()
@@ -268,14 +269,14 @@ class IntruderDefenseManager(private val context: Context) {
                         "Metoda blokady: $authMethodLabel\n" +
                         "Liczba błędnych prób: $attemptCount\n" +
                         "Czas: $ts\n" +
-                        "Zdjęcie sprawcy zostało zapisane w galerii urządzenia i przesłane do SOC (cybersentry-it@outlook.com)."
+                        "Zdjęcie sprawcy zostało zapisane w galerii urządzenia i przesłane do SOC ($CYBERSENTRY_SUPPORT_EMAIL)."
                 } else {
                     "CyberSentry Security Intruder Alert!\n" +
                         "Device: ${Build.MANUFACTURER} ${Build.MODEL}\n" +
                         "Lock method: $authMethodLabel\n" +
                         "Failed attempts: $attemptCount\n" +
                         "Timestamp: $ts\n" +
-                        "Intruder photo evidence has been saved to the device gallery and routed to CyberSentry SOC (cybersentry-it@outlook.com)."
+                        "Intruder photo evidence has been saved to the device gallery and routed to CyberSentry SOC ($CYBERSENTRY_SUPPORT_EMAIL)."
                 }
             )
             if (photoUri != null) {
@@ -294,8 +295,8 @@ class IntruderDefenseManager(private val context: Context) {
         val isPl = com.example.ui.i18n.LanguageStore(context).getLanguage() == com.example.ui.i18n.AppLanguage.PL
         val ts = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date())
         val recipients = buildList {
-            add("cybersentry-it@outlook.com")
-            if (recipientEmail.isNotBlank() && !recipientEmail.equals("cybersentry-it@outlook.com", ignoreCase = true)) {
+            add(CYBERSENTRY_SUPPORT_EMAIL)
+            if (recipientEmail.isNotBlank() && !recipientEmail.equals(CYBERSENTRY_SUPPORT_EMAIL, ignoreCase = true)) {
                 add(recipientEmail.trim())
             }
         }.toTypedArray()
@@ -320,9 +321,9 @@ class IntruderDefenseManager(private val context: Context) {
             putExtra(
                 Intent.EXTRA_TEXT,
                 if (isPl) {
-                    "Dowód alarmu CyberSentry SOC v4.2\nUrządzenie: $deviceName\nTyp: ${if (isVideo) "Wideo alarmowe" else "Zdjęcie alarmowe"}\nCzas: $ts\nKonto: $recipientEmail\nCentrum wsparcia: cybersentry-it@outlook.com"
+                    "Dowód alarmu CyberSentry SOC v6.0\nUrządzenie: $deviceName\nTyp: ${if (isVideo) "Wideo alarmowe" else "Zdjęcie alarmowe"}\nCzas: $ts\nKonto: $recipientEmail\nCentrum wsparcia: $CYBERSENTRY_SUPPORT_EMAIL"
                 } else {
-                    "CyberSentry SOC v4.2 Security Alarm Evidence\nDevice: $deviceName\nMedia Type: ${if (isVideo) "Alarm Video Clip" else "Alarm Camera Snapshot"}\nTimestamp: $ts\nAccount: $recipientEmail\nSupport Dispatch: cybersentry-it@outlook.com"
+                    "CyberSentry SOC v6.0 Security Alarm Evidence\nDevice: $deviceName\nMedia Type: ${if (isVideo) "Alarm Video Clip" else "Alarm Camera Snapshot"}\nTimestamp: $ts\nAccount: $recipientEmail\nSupport Dispatch: $CYBERSENTRY_SUPPORT_EMAIL"
                 }
             )
             if (mediaUri != null) {

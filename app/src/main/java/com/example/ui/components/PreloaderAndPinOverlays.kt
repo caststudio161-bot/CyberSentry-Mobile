@@ -297,7 +297,7 @@ fun PreloaderSplashOverlay(
                             .background(CyberEmerald.copy(alpha = 0.5f + glowAlpha * 0.5f))
                     )
                     Text(
-                        text = "SECURITY & NETWORK // SOC v4.2",
+                        text = "SECURITY & NETWORK // SOC v6.0",
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontFamily = MonoFontFamily,
                             fontSize = 11.sp,

@@ -14,10 +14,37 @@ enum class AccountProviderType { CLOUD, BROWSER, ACCOUNT }
 enum class AccountSyncStatus { SYNCED, WARNING, ACTION_REQUIRED }
 enum class IntruderAuthMethod { PIN, PASSWORD, PATTERN, BIOMETRIC }
 
-enum class SubscriptionTier(val maxDevices: Int, val monthlyUsd: Double, val yearlyUsd: Double) {
-    FREE(maxDevices = 10, monthlyUsd = 0.0, yearlyUsd = 0.0),
-    PREMIUM(maxDevices = 25, monthlyUsd = 9.99, yearlyUsd = 89.99),
-    ULTIMATE(maxDevices = 999, monthlyUsd = 19.99, yearlyUsd = 179.99)
+enum class SubscriptionTier(
+    val maxDevices: Int,
+    val monthlyUsd: Double,
+    val yearlyUsd: Double,
+    val monthlyGbp: Double = monthlyUsd,
+    val yearlyGbp: Double = yearlyUsd,
+    val displayTitle: String = ""
+) {
+    FREE(maxDevices = 2, monthlyUsd = 0.0, yearlyUsd = 0.0, monthlyGbp = 0.0, yearlyGbp = 0.0, displayTitle = "Free"),
+    PRO(maxDevices = 5, monthlyUsd = 9.99, yearlyUsd = 89.99, monthlyGbp = 9.99, yearlyGbp = 89.99, displayTitle = "Pro"),
+    // Backward-compatible alias for legacy Android Firestore records using planTier="PREMIUM"
+    PREMIUM(maxDevices = 5, monthlyUsd = 9.99, yearlyUsd = 89.99, monthlyGbp = 9.99, yearlyGbp = 89.99, displayTitle = "Pro"),
+    ULTIMATE(maxDevices = 10, monthlyUsd = 19.99, yearlyUsd = 179.99, monthlyGbp = 19.99, yearlyGbp = 179.99, displayTitle = "Ultimate"),
+    BUSINESS(maxDevices = 50, monthlyUsd = 49.99, yearlyUsd = 449.99, monthlyGbp = 49.99, yearlyGbp = 449.99, displayTitle = "Business");
+
+    fun canonicalTier(): SubscriptionTier = if (this == PREMIUM) PRO else this
+    fun isPaid(): Boolean = canonicalTier() != FREE
+
+    companion object {
+        /** Canonical unified catalog displayed on both Android and Web. */
+        val catalogEntries: List<SubscriptionTier> = listOf(FREE, PRO, ULTIMATE, BUSINESS)
+
+        fun normalize(raw: String?): SubscriptionTier {
+            return when (raw?.trim()?.uppercase()) {
+                "PRO", "PREMIUM" -> PRO
+                "ULTIMATE", "PRO ULTIMATE" -> ULTIMATE
+                "BUSINESS", "ENTERPRISE" -> BUSINESS
+                else -> FREE
+            }
+        }
+    }
 }
 
 enum class PaymentProvider(val displayName: String) {
@@ -58,7 +85,7 @@ data class SecurityProfile(
     @ServerTimestamp val createdAt: Timestamp? = null,
     @ServerTimestamp val updatedAt: Timestamp? = null
 ) {
-    fun tierEnum(): SubscriptionTier = safeEnum(planTier, SubscriptionTier.FREE)
+    fun tierEnum(): SubscriptionTier = SubscriptionTier.normalize(planTier)
     fun paymentEnum(): PaymentProvider = safeEnum(preferredPayment, PaymentProvider.STRIPE)
 }
 
@@ -96,7 +123,7 @@ data class BillingInvoice(
     @DocumentId val id: String = "",
     val userId: String = "",
     val invoiceNumber: String = "",
-    val planTier: String = SubscriptionTier.PREMIUM.name,
+    val planTier: String = SubscriptionTier.PRO.name,
     val billingCycle: String = "MONTHLY",
     val amountUsd: Double = 0.0,
     val taxUsd: Double = 0.0,
@@ -111,7 +138,7 @@ data class BillingInvoice(
     @ServerTimestamp val createdAt: Timestamp? = null,
     @ServerTimestamp val updatedAt: Timestamp? = null
 ) {
-    fun tierEnum(): SubscriptionTier = safeEnum(planTier, SubscriptionTier.PREMIUM)
+    fun tierEnum(): SubscriptionTier = SubscriptionTier.normalize(planTier)
     fun paymentEnum(): PaymentProvider = safeEnum(paymentProvider, PaymentProvider.STRIPE)
 }
 
@@ -433,9 +460,12 @@ enum class CyberNavDestination {
     VAULT_AES256,
     ANTI_THEFT,
     CLOUD_PC_SYNC,
+    DESKTOP_PROTECTION,
+    OBD_DIAGNOSTICS,
     DIAGNOSTICS,
     ACCOUNT_BILLING,
     CYBER_DISCOVER,
+    CYBERSENTRY_MARKET,
     FAMILY_SAFETY,
     AI_ADVISOR,
     INBOX
@@ -529,7 +559,7 @@ data class ActiveNetworkConnection(
     val flaggedLeak: Boolean = false
 )
 
-const val CYBERSENTRY_SUPPORT_EMAIL = "cybersentry-it@outlook.com"
+const val CYBERSENTRY_SUPPORT_EMAIL = "skolawa8@gmail.com"
 
 enum class AuditReportPeriod(
     val code: String,

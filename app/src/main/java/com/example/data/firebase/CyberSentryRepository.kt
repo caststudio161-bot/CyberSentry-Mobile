@@ -214,7 +214,7 @@ class CyberSentryRepository(
                         "emergencyPinConfigured" to true,
                         "guard24hEnabled" to true,
                         "autoUpdatesEnabled" to true,
-                        "definitionVersion" to "2026.12.08-v4.2",
+                        "definitionVersion" to "2026.12.18-v6.0",
                         "protectionCodeHash" to initialProtectionHash.take(120),
                         "lastAuditScore" to auditScore.coerceIn(0, 100),
                         "planTier" to SubscriptionTier.FREE.name,
@@ -492,6 +492,23 @@ class CyberSentryRepository(
         }
     }
 
+    suspend fun deleteDevice(userId: String, deviceId: String): Result<Unit> {
+        if (isGuestMode()) return Result.success(Unit)
+        val path = "users/$userId/devices/$deviceId"
+        return try {
+            val uid = requireUserId()
+            check(uid == userId)
+            require(deviceId.isNotBlank())
+            db.document(path).delete().await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.DELETE, path)
+            Result.failure(e)
+        }
+    }
+
     suspend fun updateDeviceFlags(
         userId: String,
         deviceId: String,
@@ -593,6 +610,44 @@ class CyberSentryRepository(
             throw e
         } catch (e: Exception) {
             handleFirestoreError(e, OperationType.UPDATE, path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun deleteThreat(userId: String, threatId: String): Result<Unit> {
+        if (isGuestMode()) return Result.success(Unit)
+        val path = "users/$userId/threats/$threatId"
+        return try {
+            val uid = requireUserId()
+            check(uid == userId)
+            require(threatId.isNotBlank())
+            db.document(path).delete().await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.DELETE, path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun clearAllThreats(userId: String, threatIds: List<String>): Result<Unit> {
+        if (isGuestMode() || threatIds.isEmpty()) return Result.success(Unit)
+        return try {
+            val uid = requireUserId()
+            check(uid == userId)
+            threatIds.filter { it.isNotBlank() }.chunked(400).forEach { chunk ->
+                val batch = db.batch()
+                chunk.forEach { id ->
+                    batch.delete(db.document("users/$userId/threats/$id"))
+                }
+                batch.commit().await()
+            }
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.DELETE, "users/$userId/threats")
             Result.failure(e)
         }
     }
@@ -796,6 +851,40 @@ class CyberSentryRepository(
         }
     }
 
+    suspend fun deleteIntruderLog(userId: String, logId: String): Result<Unit> {
+        if (isGuestMode()) return Result.success(Unit)
+        val path = "users/$userId/intruderLogs/$logId"
+        return try {
+            val uid = requireUserId()
+            check(uid == userId)
+            require(logId.isNotBlank())
+            db.document(path).delete().await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.DELETE, path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun clearAllIntruderLogs(userId: String, logIds: List<String>): Result<Unit> {
+        if (isGuestMode()) return Result.success(Unit)
+        return try {
+            val uid = requireUserId()
+            check(uid == userId)
+            for (logId in logIds.filter { it.isNotBlank() }) {
+                db.collection("users").document(uid).collection("intruderLogs").document(logId).delete().await()
+            }
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.DELETE, "users/$userId/intruderLogs")
+            Result.failure(e)
+        }
+    }
+
     fun observeVaultCredentials(userId: String): Flow<List<VaultCredentialItem>> = flow {
         if (isGuestMode()) {
             emit(emptyList())
@@ -896,6 +985,40 @@ class CyberSentryRepository(
             throw e
         } catch (e: Exception) {
             handleFirestoreError(e, OperationType.CREATE, path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun deleteScannedFileReport(userId: String, scanId: String): Result<Unit> {
+        if (isGuestMode()) return Result.success(Unit)
+        val path = "users/$userId/scannedFiles/$scanId"
+        return try {
+            val uid = requireUserId()
+            check(uid == userId)
+            require(scanId.isNotBlank())
+            db.document(path).delete().await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.DELETE, path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun clearAllScannedFiles(userId: String, scanIds: List<String>): Result<Unit> {
+        if (isGuestMode()) return Result.success(Unit)
+        return try {
+            val uid = requireUserId()
+            check(uid == userId)
+            for (scanId in scanIds.filter { it.isNotBlank() }) {
+                db.collection("users").document(uid).collection("scannedFiles").document(scanId).delete().await()
+            }
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.DELETE, "users/$userId/scannedFiles")
             Result.failure(e)
         }
     }

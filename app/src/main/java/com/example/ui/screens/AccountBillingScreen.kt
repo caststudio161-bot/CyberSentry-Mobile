@@ -44,6 +44,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import com.example.R
 import com.example.ui.theme.CyberCrimson
+import com.google.firebase.Firebase
+import com.google.firebase.auth.auth
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -53,6 +55,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -86,6 +89,7 @@ import com.example.data.model.ProtectedDevice
 import com.example.data.model.PublicCheckoutConfig
 import com.example.data.model.SecurityProfile
 import com.example.data.model.SubscriptionTier
+import com.example.data.model.ThreatEvent
 import com.example.security.CYBERSENTRY_COMPANY_NAME
 import com.example.security.CYBERSENTRY_POSTAL_ADDRESS
 import com.example.security.CYBERSENTRY_PRODUCT_BRAND
@@ -113,6 +117,7 @@ fun AccountBillingScreen(
     isGuestMode: Boolean,
     isDesktopLayout: Boolean,
     userEmail: String,
+    userId: String = "",
     profile: SecurityProfile?,
     devices: List<ProtectedDevice>,
     invoices: List<BillingInvoice>,
@@ -171,7 +176,13 @@ fun AccountBillingScreen(
         bankAccountMasked: String,
         payoutCardLabel: String,
         autoRouteToPayPal: Boolean
-    ) -> Unit = { _, _, _, _, _, _, _, _, _ -> }
+    ) -> Unit = { _, _, _, _, _, _, _, _, _ -> },
+    threats: List<ThreatEvent> = emptyList(),
+    scannedFilesCount: Int = 0,
+    onDeleteDevice: (ProtectedDevice) -> Unit = {},
+    onDeleteThreat: (ThreatEvent) -> Unit = {},
+    onClearAllThreats: (List<ThreatEvent>) -> Unit = {},
+    onRunFullScan: () -> Unit = {}
 ) {
     val strings = LocalStrings.current
     val isPl = LocalAppLanguage.current == AppLanguage.PL
@@ -200,6 +211,73 @@ fun AccountBillingScreen(
         mutableStateOf(if (pendingRegistrationTier != null) pendingRegistrationGateway else preferredPayment)
     }
     var previewInvoice by remember { mutableStateOf<BillingInvoice?>(null) }
+    var deviceToRemove by remember { mutableStateOf<ProtectedDevice?>(null) }
+    var confirmClearThreats by remember { mutableStateOf(false) }
+
+    if (deviceToRemove != null) {
+        val target = deviceToRemove!!
+        AlertDialog(
+            onDismissRequest = { deviceToRemove = null },
+            containerColor = CyberMidnight,
+            title = { Text(if (isPl) "Usuń urządzenie" else "Remove Device", color = CyberTextPrimary) },
+            text = {
+                Text(
+                    if (isPl) "Czy na pewno chcesz odłączyć i usunąć „${target.name}” z konta?"
+                    else "Are you sure you want to remove \"${target.name}\" from your account?",
+                    color = CyberTextSecondary
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        onDeleteDevice(target)
+                        deviceToRemove = null
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = CyberCrimson, contentColor = Color.White),
+                    modifier = Modifier.testTag("account_confirm_delete_device_btn")
+                ) {
+                    Text(if (isPl) "Usuń" else "Remove")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { deviceToRemove = null }) {
+                    Text(if (isPl) "Anuluj" else "Cancel", color = CyberCyan)
+                }
+            }
+        )
+    }
+
+    if (confirmClearThreats) {
+        AlertDialog(
+            onDismissRequest = { confirmClearThreats = false },
+            containerColor = CyberMidnight,
+            title = { Text(if (isPl) "Usuń wykryte zagrożenia" else "Clear Detected Threats", color = CyberTextPrimary) },
+            text = {
+                Text(
+                    if (isPl) "Usunąć wszystkie wykryte wirusy, spyware i alerty (${threats.size}) z historii konta?"
+                    else "Remove all detected viruses, spyware, and threat logs (${threats.size}) from your account?",
+                    color = CyberTextSecondary
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        onClearAllThreats(threats)
+                        confirmClearThreats = false
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = CyberCrimson, contentColor = Color.White),
+                    modifier = Modifier.testTag("account_confirm_clear_threats_btn")
+                ) {
+                    Text(if (isPl) "Usuń wszystkie" else "Clear All")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmClearThreats = false }) {
+                    Text(if (isPl) "Anuluj" else "Cancel", color = CyberCyan)
+                }
+            }
+        )
+    }
 
     if (previewInvoice != null) {
         val inv = previewInvoice!!
@@ -297,6 +375,46 @@ fun AccountBillingScreen(
                 style = MaterialTheme.typography.headlineSmall,
                 color = CyberTextPrimary
             )
+        }
+
+        // Automatic background account sync indicator (replaces manual sync panel)
+        item {
+            val autoCode = remember(userId, userEmail) {
+                com.example.security.WebBridgeSyncEngine.generateAccountSyncCode(userId, userEmail)
+            }
+            Surface(
+                color = CyberEmerald.copy(alpha = 0.1f),
+                shape = RoundedCornerShape(12.dp),
+                border = BorderStroke(1.dp, CyberEmerald.copy(alpha = 0.35f)),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("auto_sync_status_strip")
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                        Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = CyberEmerald, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            text = if (isPl) "Synchronizacja aktywna • cybersentry.syncpowerhost.com" else "Automatic sync active • cybersentry.syncpowerhost.com",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = CyberEmerald,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                    if (autoCode.isNotBlank()) {
+                        Text(
+                            text = autoCode,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = CyberCyan,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+            }
         }
 
         if (membershipKey.isNotBlank()) {
@@ -523,8 +641,9 @@ fun AccountBillingScreen(
                 modifier = Modifier.fillMaxWidth(),
                 borderColor = when (activeTier) {
                     SubscriptionTier.FREE -> CyberCyan
-                    SubscriptionTier.PREMIUM -> CyberEmerald
+                    SubscriptionTier.PRO, SubscriptionTier.PREMIUM -> CyberEmerald
                     SubscriptionTier.ULTIMATE -> CyberViolet
+                    SubscriptionTier.BUSINESS -> CyberAmber
                 }
             ) {
                 Row(
@@ -554,11 +673,12 @@ fun AccountBillingScreen(
                         }
                     }
                     StatusPill(
-                        text = if (activeTier == SubscriptionTier.ULTIMATE) "PRO ULTIMATE" else activeTier.name,
+                        text = activeTier.canonicalTier().name,
                         color = when (activeTier) {
                             SubscriptionTier.FREE -> CyberCyan
-                            SubscriptionTier.PREMIUM -> CyberEmerald
+                            SubscriptionTier.PRO, SubscriptionTier.PREMIUM -> CyberEmerald
                             SubscriptionTier.ULTIMATE -> CyberViolet
+                            SubscriptionTier.BUSINESS -> CyberAmber
                         }
                     )
                 }
@@ -592,6 +712,79 @@ fun AccountBillingScreen(
                     trackColor = CyberObsidian
                 )
                 Spacer(Modifier.height(10.dp))
+                val authProviderLabel = remember(userId) {
+                    val providers = Firebase.auth.currentUser?.providerData
+                        ?.map { it.providerId }
+                        ?.filter { it != "firebase" }
+                        .orEmpty()
+                    when {
+                        providers.contains("password") && providers.contains("google.com") -> "Email + Google"
+                        providers.contains("password") -> if (isPl) "E-mail i Hasło" else "Email & Password"
+                        providers.contains("google.com") -> "Google"
+                        providers.contains("microsoft.com") -> "Microsoft"
+                        providers.contains("apple.com") -> "Apple"
+                        isGuestMode -> if (isPl) "Gość" else "Guest"
+                        else -> "Firebase Auth"
+                    }
+                }
+                val syncCodeDisplay = remember(userId, userEmail) {
+                    com.example.security.WebBridgeSyncEngine.generateAccountSyncCode(userId, userEmail)
+                }
+                Surface(
+                    color = CyberObsidian.copy(alpha = 0.6f),
+                    shape = RoundedCornerShape(10.dp),
+                    border = BorderStroke(1.dp, CyberBorder.copy(alpha = 0.4f)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier.padding(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Text(
+                            text = if (isPl) "Profil powiązany z cybersentry.syncpowerhost.com" else "Unified profile synced with cybersentry.syncpowerhost.com",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = CyberCyan,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "${if (isPl) "Metoda logowania" else "Sign-in method"}: $authProviderLabel",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = CyberTextSecondary
+                        )
+                        if (phoneNumber.isNotBlank()) {
+                            Text(
+                                text = "${if (isPl) "Telefon" else "Phone"}: $phoneNumber",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = CyberTextSecondary
+                            )
+                        }
+                        if (company.isNotBlank()) {
+                            Text(
+                                text = "${if (isPl) "Firma" else "Company"}: $company",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = CyberTextSecondary
+                            )
+                        }
+                        Text(
+                            text = "${if (isPl) "Kraj / Region" else "Country / Region"}: $country (${countryLaw.isoCode})",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = CyberTextSecondary
+                        )
+                        Text(
+                            text = "${if (isPl) "Auto-odnawianie" else "Auto-renew"}: ${if (autoRenew) (if (isPl) "Aktywne" else "Enabled") else (if (isPl) "Wyłączone" else "Disabled")}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (autoRenew) CyberEmerald else CyberAmber
+                        )
+                        if (syncCodeDisplay.isNotBlank()) {
+                            Text(
+                                text = "${if (isPl) "Kod konta" else "Account Sync ID"}: $syncCodeDisplay",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = CyberCyan
+                            )
+                        }
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
                 OutlinedButton(
                     onClick = { onNavigate(CyberNavDestination.CLOUD_PC_SYNC) },
                     modifier = Modifier.fillMaxWidth()
@@ -599,9 +792,232 @@ fun AccountBillingScreen(
                     Icon(Icons.Filled.Devices, contentDescription = null, tint = CyberCyan, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        text = if (isPl) "Zarządzaj urządzeniami rodziny (max 10 Free)" else "Manage Family Devices (Free limit: 10)",
+                        text = if (isPl) "Zarządzaj urządzeniami (limit planu: $maxDev)" else "Manage Devices (plan limit: $maxDev)",
                         color = CyberCyan
                     )
+                }
+            }
+        }
+
+        // Device & Virus / Spyware Threat Management Center
+        item {
+            CyberCard(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("account_device_threat_mgmt_card"),
+                borderColor = if (threats.isNotEmpty()) CyberCrimson else CyberEmerald
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                        Icon(
+                            imageVector = Icons.Filled.Security,
+                            contentDescription = null,
+                            tint = if (threats.isNotEmpty()) CyberCrimson else CyberEmerald
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Column {
+                            Text(
+                                text = if (isPl) "Zarządzanie Urządzeniami i Zagrożeniami" else "Device & Threat Management Center",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = CyberTextPrimary,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = if (isPl) {
+                                    "Urządzenia: ${devices.size} • Zagrożenia: ${threats.size} • Pliki: $scannedFilesCount"
+                                } else {
+                                    "Devices: ${devices.size} • Threats: ${threats.size} • Scanned: $scannedFilesCount"
+                                },
+                                style = MaterialTheme.typography.labelSmall,
+                                color = CyberTextSecondary
+                            )
+                        }
+                    }
+                    StatusPill(
+                        text = if (threats.isEmpty()) (if (isPl) "CZYSTO" else "CLEAN") else "${threats.size}",
+                        color = if (threats.isEmpty()) CyberEmerald else CyberCrimson
+                    )
+                }
+
+                Spacer(Modifier.height(10.dp))
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Button(
+                        onClick = onRunFullScan,
+                        colors = ButtonDefaults.buttonColors(containerColor = CyberCyan, contentColor = CyberObsidian),
+                        modifier = Modifier.testTag("account_run_scan_btn")
+                    ) {
+                        Text(if (isPl) "Skanuj teraz" else "Run Scan", fontWeight = FontWeight.Bold)
+                    }
+                    OutlinedButton(
+                        onClick = { onNavigate(CyberNavDestination.ANTIVIRUS_PANEL) },
+                        border = BorderStroke(1.dp, CyberEmerald.copy(alpha = 0.7f)),
+                        modifier = Modifier.testTag("account_open_antivirus_btn")
+                    ) {
+                        Text(if (isPl) "Antywirus" else "Antivirus", color = CyberEmerald)
+                    }
+                    OutlinedButton(
+                        onClick = { onNavigate(CyberNavDestination.SCANNED_FILES) },
+                        border = BorderStroke(1.dp, CyberCyan.copy(alpha = 0.6f)),
+                        modifier = Modifier.testTag("account_open_scanned_files_btn")
+                    ) {
+                        Text(if (isPl) "Pliki ($scannedFilesCount)" else "Files ($scannedFilesCount)", color = CyberCyan)
+                    }
+                    OutlinedButton(
+                        onClick = { onNavigate(CyberNavDestination.ANTI_THEFT) },
+                        border = BorderStroke(1.dp, CyberAmber.copy(alpha = 0.7f)),
+                        modifier = Modifier.testTag("account_open_antitheft_btn")
+                    ) {
+                        Text("Anti-Theft", color = CyberAmber)
+                    }
+                }
+
+                // Connected Devices quick removal list
+                Spacer(Modifier.height(12.dp))
+                HorizontalDivider(color = CyberBorder.copy(alpha = 0.35f))
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = if (isPl) "Podłączone urządzenia (${devices.size})" else "Connected Devices (${devices.size})",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = CyberCyan,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(Modifier.height(6.dp))
+                if (devices.isEmpty()) {
+                    Text(
+                        text = if (isPl) "Brak przypisanych urządzeń." else "No devices linked yet.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = CyberTextSecondary
+                    )
+                } else {
+                    devices.take(6).forEach { dev ->
+                        Surface(
+                            color = CyberObsidian.copy(alpha = 0.6f),
+                            shape = RoundedCornerShape(10.dp),
+                            border = BorderStroke(1.dp, CyberBorder.copy(alpha = 0.35f)),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 3.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = dev.name.ifBlank { dev.platform },
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = CyberTextPrimary,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                    Text(
+                                        text = "${dev.platform} • ${dev.osInfo.ifBlank { "Protected" }} • ${dev.securityScore}/100",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = CyberTextSecondary
+                                    )
+                                }
+                                IconButton(
+                                    onClick = { deviceToRemove = dev },
+                                    modifier = Modifier.testTag("account_delete_device_${dev.id}")
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Filled.Delete,
+                                        contentDescription = if (isPl) "Usuń urządzenie" else "Remove device",
+                                        tint = CyberCrimson
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Detected Viruses / Spyware / Threats list with Delete & Clear All
+                Spacer(Modifier.height(12.dp))
+                HorizontalDivider(color = CyberBorder.copy(alpha = 0.35f))
+                Spacer(Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = if (isPl) "Wykryte wirusy, spyware i alerty (${threats.size})" else "Detected Viruses, Spyware & Threats (${threats.size})",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = if (threats.isEmpty()) CyberEmerald else CyberCrimson,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.weight(1f)
+                    )
+                    if (threats.isNotEmpty() && !isGuestMode) {
+                        TextButton(
+                            onClick = { confirmClearThreats = true },
+                            modifier = Modifier.testTag("account_clear_all_threats_btn")
+                        ) {
+                            Text(
+                                text = if (isPl) "Usuń wszystkie" else "Clear All",
+                                color = CyberCrimson,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+                }
+                if (threats.isEmpty()) {
+                    Text(
+                        text = if (isPl) "Brak aktywnych wirusów, spyware ani złośliwego oprogramowania." else "No detected viruses, spyware, or malware threats.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = CyberEmerald
+                    )
+                } else {
+                    threats.take(8).forEach { threat ->
+                        Surface(
+                            color = CyberCrimson.copy(alpha = 0.08f),
+                            shape = RoundedCornerShape(10.dp),
+                            border = BorderStroke(1.dp, CyberCrimson.copy(alpha = 0.35f)),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 3.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = threat.title.ifBlank { threat.category },
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = CyberTextPrimary,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                    Text(
+                                        text = "${threat.category} • ${threat.severity} • ${threat.actionStatus}${if (threat.deviceName.isNotBlank()) " • ${threat.deviceName}" else ""}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = CyberTextSecondary
+                                    )
+                                }
+                                IconButton(
+                                    onClick = { onDeleteThreat(threat) },
+                                    modifier = Modifier.testTag("account_delete_threat_${threat.id}")
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Filled.Delete,
+                                        contentDescription = if (isPl) "Usuń zagrożenie" else "Remove threat",
+                                        tint = CyberCrimson
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -739,17 +1155,17 @@ fun AccountBillingScreen(
             }
         }
 
-        // Plan Cards
+        // Plan Cards (Unified Android + Web Catalog)
         if (isDesktopLayout) {
             item {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    SubscriptionTier.entries.forEach { tier ->
+                    SubscriptionTier.catalogEntries.forEach { tier ->
                         PlanPackageCard(
                             tier = tier,
-                            activeTier = activeTier,
+                            activeTier = activeTier.canonicalTier(),
                             billingCycle = billingCycle,
                             isPl = isPl,
                             onSelectUpgrade = { checkoutTier = tier },
@@ -759,10 +1175,10 @@ fun AccountBillingScreen(
                 }
             }
         } else {
-            items(SubscriptionTier.entries) { tier ->
+            items(SubscriptionTier.catalogEntries) { tier ->
                 PlanPackageCard(
                     tier = tier,
-                    activeTier = activeTier,
+                    activeTier = activeTier.canonicalTier(),
                     billingCycle = billingCycle,
                     isPl = isPl,
                     onSelectUpgrade = { checkoutTier = tier },
@@ -1077,9 +1493,9 @@ fun AccountBillingScreen(
                 CyberCard(modifier = Modifier.fillMaxWidth()) {
                     Text(
                         text = if (isPl) {
-                            "Brak wygenerowanych faktur. Wybierz pakiet Premium lub Pro Ultimate powyżej (PayPal z kodem QR, Google Pay, Apple Pay lub Stripe), aby wygenerować oryginalną fakturę PDF z hologramem."
+                            "Brak wygenerowanych faktur. Wybierz pakiet Pro, Ultimate lub Business powyżej (PayPal z kodem QR, Google Pay, Apple Pay lub Stripe), aby wygenerować oryginalną fakturę PDF z hologramem."
                         } else {
-                            "No invoices yet. Upgrade to Premium or Pro Ultimate above via PayPal QR, Google Pay, Apple Pay, or Stripe to generate an original holographic PDF invoice."
+                            "No invoices yet. Upgrade to Pro, Ultimate, or Business above via PayPal QR, Google Pay, Apple Pay, or Stripe to generate an original holographic PDF invoice."
                         },
                         style = MaterialTheme.typography.bodyMedium,
                         color = CyberTextSecondary
@@ -1107,7 +1523,7 @@ fun AccountBillingScreen(
                                     color = CyberTextPrimary
                                 )
                                 Text(
-                                    text = "${inv.paymentEnum().displayName} • ${String.format(Locale.US, "$%.2f USD", inv.totalUsd)} (${inv.billingCycle})",
+                                    text = "${inv.paymentEnum().displayName} • ${String.format(Locale.US, "£%.2f GBP", inv.totalUsd)} (${inv.billingCycle})",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = CyberTextSecondary
                                 )
@@ -1237,33 +1653,40 @@ private fun PlanPackageCard(
     onSelectUpgrade: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val isCurrent = tier == activeTier
+    val isCurrent = tier.canonicalTier() == activeTier.canonicalTier()
     val accent = when (tier) {
         SubscriptionTier.FREE -> CyberCyan
-        SubscriptionTier.PREMIUM -> CyberEmerald
+        SubscriptionTier.PRO, SubscriptionTier.PREMIUM -> CyberEmerald
         SubscriptionTier.ULTIMATE -> CyberViolet
+        SubscriptionTier.BUSINESS -> CyberAmber
     }
-    val price = if (billingCycle == "YEARLY") tier.yearlyUsd else tier.monthlyUsd
+    val price = if (billingCycle == "YEARLY") tier.yearlyGbp else tier.monthlyGbp
     val title = when (tier) {
         SubscriptionTier.FREE -> "FREE EDITION"
-        SubscriptionTier.PREMIUM -> "PREMIUM"
-        SubscriptionTier.ULTIMATE -> "PRO ULTIMATE"
+        SubscriptionTier.PRO, SubscriptionTier.PREMIUM -> "PRO"
+        SubscriptionTier.ULTIMATE -> "ULTIMATE"
+        SubscriptionTier.BUSINESS -> "BUSINESS"
     }
     val features = when (tier) {
         SubscriptionTier.FREE -> listOf(
-            if (isPl) "Maks. 10 urządzeń (Rodzina & PC)" else "Up to 10 Family & PC Devices",
-            if (isPl) "24/7 Antywirus + Skaner Plików" else "24/7 Antivirus + File Inspection",
-            if (isPl) "CyberSentryVPN + Find My Phone" else "CyberSentryVPN + Find My Phone"
+            if (isPl) "Maks. 2 urządzenia (Mobile & Web)" else "Up to 2 Devices (Mobile & Web)",
+            if (isPl) "Podstawowy antywirus + Wi-Fi Check" else "Basic Antivirus + Wi-Fi Check",
+            if (isPl) "Podstawowy VPN + wsparcie społeczności" else "Basic VPN + Community Support"
         )
-        SubscriptionTier.PREMIUM -> listOf(
-            if (isPl) "Do 25 urządzeń rodziny i PC" else "Up to 25 Family & PC Devices",
-            if (isPl) "Threat Protection Pro + Double VPN" else "Threat Protection Pro + Double VPN",
-            if (isPl) "Norton Dark Web Breach Monitor" else "Norton Dark Web Breach Monitor"
+        SubscriptionTier.PRO, SubscriptionTier.PREMIUM -> listOf(
+            if (isPl) "Do 5 urządzeń (Android, Web & PC)" else "Up to 5 Devices (Android, Web & PC)",
+            if (isPl) "Pełny VPN (50+ serwerów) + AdShield" else "Full VPN (50+ servers) + AdShield",
+            if (isPl) "Auto-skan 24/7, certyfikat i faktury VAT PDF" else "24/7 Auto-scan, Certificate & VAT PDFs"
         )
         SubscriptionTier.ULTIMATE -> listOf(
-            if (isPl) "Nielimitowane urządzenia (∞ Rodzina)" else "Unlimited Family & Enterprise Devices",
-            if (isPl) "Onion Over VPN + Serwery Maskowane" else "Onion Over VPN + Obfuscated Servers",
-            if (isPl) "Pełne Find My Live Camera/GPS + Faktury VAT" else "Full Find My Camera/GPS + Priority VAT Invoices"
+            if (isPl) "Do 10 urządzeń (Mobile, Rodzina & PC)" else "Up to 10 Family & PC Devices",
+            if (isPl) "Dedykowane IP, Onion VPN + mapa globalna" else "Dedicated IP, Onion VPN & Global Map",
+            if (isPl) "Find My Live Camera/GPS + Zdalny Lock/Wipe" else "Find My Live Camera/GPS + Remote Lock/Wipe"
+        )
+        SubscriptionTier.BUSINESS -> listOf(
+            if (isPl) "Do 50 urządzeń firmowych (Flota MDM)" else "Up to 50 Company Devices (Fleet MDM)",
+            if (isPl) "Panel IT Admin, audyty i zdalne wdrożenia" else "IT Admin Dashboard, Audits & OTA Deploy",
+            if (isPl) "Anti-Theft floty + dedykowany opiekun" else "Fleet Anti-Theft + Dedicated Account Manager"
         )
     }
 
@@ -1287,8 +1710,8 @@ private fun PlanPackageCard(
         }
         Spacer(Modifier.height(6.dp))
         Text(
-            text = if (price == 0.0) "$0 / ${if (isPl) "zawsze" else "forever"}"
-            else String.format(Locale.US, "$%.2f / %s", price, if (billingCycle == "YEARLY") (if (isPl) "rok" else "yr") else (if (isPl) "mies." else "mo")),
+            text = if (price == 0.0) "£0 / ${if (isPl) "zawsze" else "forever"}"
+            else String.format(Locale.US, "£%.2f / %s", price, if (billingCycle == "YEARLY") (if (isPl) "rok" else "yr") else (if (isPl) "mies." else "mo")),
             style = MaterialTheme.typography.headlineSmall,
             color = accent,
             fontWeight = FontWeight.Bold

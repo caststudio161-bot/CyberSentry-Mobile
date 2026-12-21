@@ -82,7 +82,12 @@ import com.example.data.model.VpnProtocol
 import com.example.data.model.VpnServerNode
 import com.example.security.Aes256VaultEngine
 import com.example.security.AntiTamperEngine
+import com.example.security.AppManifestSnapshot
 import com.example.security.CyberNotificationManager
+import com.example.security.DeltaApplyResult
+import com.example.security.DeltaUpdateReport
+import com.example.security.DesktopProtectionManifestEngine
+import com.example.security.DesktopTargetOs
 import com.example.security.CyberSentryEmailTemplateEngine
 import com.example.security.FindMyPhoneManager
 import com.example.security.InternationalComplianceAndOsEngine
@@ -179,7 +184,17 @@ class CyberSentryViewModel(
     private val notificationManager = CyberNotificationManager(appContext)
     private val auditReportGenerator = SecurityAuditReportGenerator(appContext)
     private val scheduledScanManager = ScheduledScanManager(appContext)
+    private val desktopManifestEngine = DesktopProtectionManifestEngine(appContext)
     private val aiAdvisor = CyberSentryAiAdvisor()
+
+    private val _desktopManifest = MutableStateFlow<AppManifestSnapshot?>(null)
+    val desktopManifest: StateFlow<AppManifestSnapshot?> = _desktopManifest.asStateFlow()
+
+    private val _desktopDeltaReport = MutableStateFlow<DeltaUpdateReport?>(null)
+    val desktopDeltaReport: StateFlow<DeltaUpdateReport?> = _desktopDeltaReport.asStateFlow()
+
+    private val _lastDesktopDeltaApply = MutableStateFlow<DeltaApplyResult?>(null)
+    val lastDesktopDeltaApply: StateFlow<DeltaApplyResult?> = _lastDesktopDeltaApply.asStateFlow()
 
     private val _aiMessages = MutableStateFlow<List<AiChatMessage>>(emptyList())
     val aiMessages: StateFlow<List<AiChatMessage>> = _aiMessages.asStateFlow()
@@ -440,13 +455,13 @@ class CyberSentryViewModel(
         listOf(
             TerminalLogEntry(
                 id = "term_banner_1",
-                text = "CyberSentry SOC Terminal v4.2 • SyncPower Dev&It Solutions",
+                text = "CyberSentry SOC Terminal v6.0 • SyncPower Dev&IT Solutions",
                 isSuccess = true,
                 timestamp = "INIT"
             ),
             TerminalLogEntry(
                 id = "term_banner_2",
-                text = "Type 'help' or tap a quick command: fix --computer | fix --mobile | scan | diag | net | update",
+                text = "Type 'help' or tap a quick command: desktop-status | check-update | pull-delta | admin-sync | scan | diag",
                 timestamp = "READY"
             )
         )
@@ -525,6 +540,47 @@ class CyberSentryViewModel(
     fun clearPendingRegistrationCheckout() {
         _pendingRegistrationPaidTier.value = null
         appPrefs.edit().putBoolean("pending_requires_payment", false).apply()
+    }
+
+    @Volatile
+    private var pendingOptionalWebPassword: String = ""
+
+    fun setPendingRegistrationPassword(password: String) {
+        pendingOptionalWebPassword = password.trim()
+    }
+
+    fun applyPendingRegistrationPasswordIfNeeded() {
+        val pwd = pendingOptionalWebPassword
+        pendingOptionalWebPassword = ""
+        if (pwd.length < 8 || isGuestAccount || isSubAccountSession) return
+        val authUser = com.google.firebase.Firebase.auth.currentUser ?: return
+        val email = authUser.email?.trim().orEmpty()
+        if (email.isBlank()) return
+        val hasPasswordProvider = authUser.providerData.any { it.providerId == "password" }
+        if (hasPasswordProvider) {
+            authUser.updatePassword(pwd)
+                .addOnSuccessListener {
+                    _statusBanner.value = msg(
+                        "Cross-platform password updated for cybersentry.ai.studio",
+                        "Hasło do logowania w aplikacji i na cybersentry.ai.studio zostało zaktualizowane"
+                    )
+                }
+        } else {
+            val credential = com.google.firebase.auth.EmailAuthProvider.getCredential(email, pwd)
+            authUser.linkWithCredential(credential)
+                .addOnSuccessListener {
+                    _statusBanner.value = msg(
+                        "Cross-platform password linked securely to your account",
+                        "Hasło zostało bezpiecznie powiązane z Twoim kontem"
+                    )
+                }
+                .addOnFailureListener { e ->
+                    _statusBanner.value = msg(
+                        "Could not link password: ${e.localizedMessage ?: "Enable Email/Password in Firebase Auth"}",
+                        "Nie udało się powiązać hasła: ${e.localizedMessage ?: "Włącz Email/Password w Firebase Auth"}"
+                    )
+                }
+        }
     }
 
     fun saveAdminPayoutSettings(
@@ -733,6 +789,7 @@ class CyberSentryViewModel(
         refreshDiagnostics()
         syncVpnIdleState()
         refreshLocalSubAccountsAndMessages()
+        initializeDesktopManifestOnBoot()
         if (!isSubAccountSession) {
             viewModelScope.launch {
                 repository.observeSubAccounts(currentUserId).collect { cloudMembers ->
@@ -1095,7 +1152,7 @@ class CyberSentryViewModel(
             )
             notificationManager.notifyUpdateSuccessful(newVersion)
             pushInAppNotification(
-                title = "Update Successful • SyncPower Dev&It Solutions",
+                title = "Update Successful • SyncPower Dev&IT Solutions",
                 message = summaryText,
                 category = NotificationCategory.SYSTEM_UPDATE,
                 severity = ThreatSeverity.LOW
@@ -1108,7 +1165,7 @@ class CyberSentryViewModel(
                 guardActive = true,
                 lastUpdateLabel = "$newVersion • $updateStamp"
             )
-            _statusBanner.value = "UPDATE SUCCESSFUL ($newVersion) • SyncPower Dev&It Solutions"
+            _statusBanner.value = "UPDATE SUCCESSFUL ($newVersion) • SyncPower Dev&IT Solutions"
         }
     }
 
@@ -1696,6 +1753,43 @@ class CyberSentryViewModel(
         }
     }
 
+    fun deleteThreat(threat: ThreatEvent) {
+        viewModelScope.launch {
+            repository.deleteThreat(currentUserId, threat.id)
+                .onSuccess {
+                    _statusBanner.value = msg(
+                        "Threat removed: ${threat.title}",
+                        "Usunięto wykryte zagrożenie: ${threat.title}"
+                    )
+                }
+                .onFailure { err ->
+                    _statusBanner.value = msg(
+                        "Could not remove threat: ${err.localizedMessage ?: "error"}",
+                        "Nie udało się usunąć zagrożenia: ${err.localizedMessage ?: "błąd"}"
+                    )
+                }
+        }
+    }
+
+    fun clearAllThreats(items: List<ThreatEvent>) {
+        if (items.isEmpty()) return
+        viewModelScope.launch {
+            repository.clearAllThreats(currentUserId, items.map { it.id })
+                .onSuccess {
+                    _statusBanner.value = msg(
+                        "Removed ${items.size} detected threats/viruses/spyware",
+                        "Usunięto ${items.size} wykrytych wirusów / zagrożeń"
+                    )
+                }
+                .onFailure { err ->
+                    _statusBanner.value = msg(
+                        "Could not clear threats: ${err.localizedMessage ?: "error"}",
+                        "Nie udało się usunąć listy zagrożeń: ${err.localizedMessage ?: "błąd"}"
+                    )
+                }
+        }
+    }
+
     fun encryptFileToAes256Vault(uri: Uri, passphrase: String) {
         if (passphrase.length < 4) {
             _statusBanner.value = msg(
@@ -2138,13 +2232,19 @@ class CyberSentryViewModel(
         }
 
         if (lower == "help" || lower == "?") {
-            appendTerminalLine("Available SOC commands:")
+            appendTerminalLine("Available SOC v6.0 commands:")
+            appendTerminalLine("  desktop-status   -> Show Desktop Protection manifest & component counts")
+            appendTerminalLine("  check-update     -> Check SHA-256 delta updates (missing or modified files)")
+            appendTerminalLine("  pull-delta       -> Download/apply ONLY missing or changed files")
+            appendTerminalLine("  build-manifest   -> Rebuild cybersentry-content-manifest.json")
+            appendTerminalLine("  admin-sync       -> Synchronize Desktop manifest & state with Admin")
+            appendTerminalLine("  ubuntu-hardening -> Display Linux Ubuntu 24.04 LTS hardening script summary")
             appendTerminalLine("  fix --computer   -> Deep PC cache, firewall, driver & DNS repair")
             appendTerminalLine("  fix --mobile     -> Deep Mobile Phone RAM, permissions & shield repair")
             appendTerminalLine("  scan --av --full -> Launch full 24/7 antivirus & package audit")
             appendTerminalLine("  diag --all       -> Print hardware, OS integrity & security diagnostics")
             appendTerminalLine("  net --ports      -> Inspect active interfaces, DNS & VPN tunnel latency")
-            appendTerminalLine("  update --db      -> Download Threat DB update (SyncPower Dev&It Solutions)")
+            appendTerminalLine("  update --db      -> Download Threat DB update (SyncPower Dev&IT Solutions)")
             appendTerminalLine("  clear            -> Clear terminal output")
             return
         }
@@ -2175,7 +2275,7 @@ class CyberSentryViewModel(
                     repository.updateProfileSettings(currentUserId, lastAuditScore = score)
                     appendTerminalLine("[3/4] Verified OS integrity (${_telemetry.value.buildTags}) & firewall rules...")
                     delay(220L)
-                    val doneText = "[4/4] REPAIR COMPLETE ($label) • Security Score: $score/100 • SyncPower Dev&It Solutions"
+                    val doneText = "[4/4] REPAIR COMPLETE ($label) • Security Score: $score/100 • SyncPower Dev&IT Solutions"
                     appendTerminalLine(doneText, isSuccess = true)
                     notificationManager.notifyTerminalOrPcRepair(fixTarget, doneText)
                     pushInAppNotification(
@@ -2197,7 +2297,7 @@ class CyberSentryViewModel(
                     appendTerminalLine("[UPD] Fetching signed Threat Intelligence & PC/Mobile policies...")
                     _terminalBusy.value = false
                     runSystemDefinitionUpdate()
-                    appendTerminalLine("UPDATE SUCCESSFUL • SyncPower Dev&It Solutions", isSuccess = true)
+                    appendTerminalLine("UPDATE SUCCESSFUL • SyncPower Dev&IT Solutions", isSuccess = true)
                     return@launch
                 }
 
@@ -2233,6 +2333,89 @@ class CyberSentryViewModel(
                     }
                 }
 
+                lower == "desktop-status" -> {
+                    val snap = desktopManifestEngine.ensureManifestUpToDate()
+                    _desktopManifest.value = snap
+                    val report = desktopManifestEngine.checkForDeltaUpdates()
+                    _desktopDeltaReport.value = report
+                    appendTerminalLine("Desktop Protection v${snap.appVersion} (Build ${snap.versionCode})", isSuccess = true)
+                    appendTerminalLine("Manifest: cybersentry-content-manifest.json (${snap.components.size} modules, ${desktopManifestEngine.formatBytes(snap.totalPackageBytes)})")
+                    appendTerminalLine("Catalog SHA-256: ${snap.catalogHash.take(24)}...")
+                    appendTerminalLine("Delta check: ${report.missingCount} missing, ${report.modifiedCount} modified, ${report.upToDateCount} up-to-date", isSuccess = report.pendingCount == 0)
+                }
+
+                lower == "check-update" || lower == "check-delta" -> {
+                    appendTerminalLine("[DELTA] Scanning on-disk component SHA-256 hashes...")
+                    delay(180L)
+                    val report = desktopManifestEngine.checkForDeltaUpdates()
+                    _desktopDeltaReport.value = report
+                    report.items.filter { it.status != com.example.security.DeltaFileStatus.UP_TO_DATE }.forEach { item ->
+                        appendTerminalLine(
+                            text = "  [${item.status.name}] ${item.path} (${desktopManifestEngine.formatBytes(item.sizeBytes)})",
+                            isError = item.status == com.example.security.DeltaFileStatus.MISSING
+                        )
+                    }
+                    appendTerminalLine(
+                        text = "[DELTA] Summary: ${report.missingCount} missing, ${report.modifiedCount} modified, ${report.upToDateCount} up-to-date • Delta: ${desktopManifestEngine.formatBytes(report.deltaDownloadBytes)} (Saved ${desktopManifestEngine.formatBytes(report.savedBytes)})",
+                        isSuccess = report.pendingCount == 0
+                    )
+                }
+
+                lower == "pull-delta" || lower == "apply-delta" -> {
+                    appendTerminalLine("[DELTA] Applying ONLY missing or modified files...")
+                    delay(200L)
+                    val result = desktopManifestEngine.applyDeltaUpdate()
+                    _lastDesktopDeltaApply.value = result
+                    _desktopManifest.value = result.updatedManifest
+                    _desktopDeltaReport.value = desktopManifestEngine.checkForDeltaUpdates()
+                    result.appliedFiles.forEach { path ->
+                        appendTerminalLine("  [WRITTEN] $path", isSuccess = true)
+                    }
+                    val summary = "[DELTA] Applied ${result.appliedCount} file(s), skipped ${result.skippedUpToDateCount} up-to-date • ${desktopManifestEngine.formatBytes(result.bytesWritten)} written"
+                    appendTerminalLine(summary, isSuccess = true)
+                    _statusBanner.value = msg(
+                        "Delta update applied: ${result.appliedCount} missing/changed files updated.",
+                        "Zastosowano aktualizację delta: zaktualizowano ${result.appliedCount} brakujących/zmienionych plików."
+                    )
+                }
+
+                lower == "build-manifest" -> {
+                    val snap = desktopManifestEngine.ensureManifestUpToDate(forceRebuild = true)
+                    _desktopManifest.value = snap
+                    _desktopDeltaReport.value = desktopManifestEngine.checkForDeltaUpdates()
+                    appendTerminalLine("[MANIFEST] Rebuilt cybersentry-content-manifest.json (${snap.components.size} modules, SHA-256 ${snap.catalogHash.take(16)}...)", isSuccess = true)
+                }
+
+                lower == "admin-sync" -> {
+                    appendTerminalLine("[SYNC] Syncing Desktop Protection manifest & telemetry with Admin (${DesktopProtectionManifestEngine.ADMIN_EMAIL})...")
+                    delay(220L)
+                    val snap = desktopManifestEngine.ensureManifestUpToDate()
+                    _desktopManifest.value = snap
+                    val report = desktopManifestEngine.checkForDeltaUpdates()
+                    _desktopDeltaReport.value = report
+                    val score = calculateScore(_telemetry.value, _diagnostics.value)
+                    repository.updateProfileSettings(currentUserId, lastAuditScore = score)
+                    val doneMsg = "[SYNC] Admin Terminal sync complete • v${snap.appVersion} • ${report.upToDateCount}/${snap.components.size} files verified • Score $score/100"
+                    appendTerminalLine(doneMsg, isSuccess = true)
+                    pushInAppNotification(
+                        title = "Desktop Admin Sync Complete",
+                        message = doneMsg,
+                        category = NotificationCategory.TERMINAL
+                    )
+                    _statusBanner.value = msg(
+                        "Synced Desktop Protection state to Admin Terminal.",
+                        "Zsynchronizowano stan Desktop Protection z Terminalem Administratora."
+                    )
+                }
+
+                lower == "ubuntu-hardening" -> {
+                    appendTerminalLine("[UBUNTU] Linux Ubuntu 24.04 LTS hardening profile ready:")
+                    appendTerminalLine("  - UFW Firewall (default deny incoming, allow OpenSSH)")
+                    appendTerminalLine("  - Fail2Ban brute-force daemon + AppArmor enforced")
+                    appendTerminalLine("  - unattended-upgrades automated CVE patching")
+                    appendTerminalLine("  - Use 'Download for Linux Ubuntu' to export cybersentry-desktop-setup-ubuntu.sh", isSuccess = true)
+                }
+
                 lower == "whoami" || lower == "status" -> {
                     val tier = (profileState.value as? UiState.Success)?.data?.tierEnum()?.name ?: "FREE"
                     appendTerminalLine("User: $userEmail • Tier: $tier • Guard24h: ON", isSuccess = true)
@@ -2245,6 +2428,105 @@ class CyberSentryViewModel(
             }
             _terminalBusy.value = false
         }
+    }
+
+    private fun initializeDesktopManifestOnBoot() {
+        viewModelScope.launch {
+            val snap = desktopManifestEngine.ensureManifestUpToDate()
+            _desktopManifest.value = snap
+            _desktopDeltaReport.value = desktopManifestEngine.checkForDeltaUpdates()
+            if (snap.autoUpdatedOnBoot) {
+                appendTerminalLine(
+                    "[AUTO-UPDATE] Manifest updated automatically to v${snap.appVersion} (Build ${snap.versionCode})",
+                    isSuccess = true
+                )
+            }
+        }
+    }
+
+    fun checkDesktopDeltaUpdates() {
+        viewModelScope.launch {
+            val snap = desktopManifestEngine.ensureManifestUpToDate()
+            _desktopManifest.value = snap
+            val report = desktopManifestEngine.checkForDeltaUpdates()
+            _desktopDeltaReport.value = report
+            _statusBanner.value = msg(
+                "Delta check: ${report.missingCount} missing, ${report.modifiedCount} modified, ${report.upToDateCount} up-to-date.",
+                "Sprawdzono deltę: ${report.missingCount} brakujących, ${report.modifiedCount} zmienionych, ${report.upToDateCount} aktualnych."
+            )
+            appendTerminalLine(
+                "[DELTA] Checked: ${report.missingCount} missing, ${report.modifiedCount} modified, ${report.upToDateCount} up-to-date",
+                isSuccess = report.pendingCount == 0
+            )
+        }
+    }
+
+    fun applyDesktopDeltaUpdate() {
+        viewModelScope.launch {
+            val res = desktopManifestEngine.applyDeltaUpdate()
+            _lastDesktopDeltaApply.value = res
+            _desktopManifest.value = res.updatedManifest
+            _desktopDeltaReport.value = desktopManifestEngine.checkForDeltaUpdates()
+            appendTerminalLine(
+                "[DELTA] Downloaded/applied ${res.appliedCount} missing/changed files (skipped ${res.skippedUpToDateCount} up-to-date).",
+                isSuccess = true
+            )
+            _statusBanner.value = msg(
+                "Delta update complete: ${res.appliedCount} file(s) updated, ${res.skippedUpToDateCount} already up-to-date.",
+                "Aktualizacja delta zakończona: zaktualizowano ${res.appliedCount} plików, pominięto ${res.skippedUpToDateCount} aktualnych."
+            )
+        }
+    }
+
+    fun rebuildDesktopManifest() {
+        viewModelScope.launch {
+            val snap = desktopManifestEngine.ensureManifestUpToDate(forceRebuild = true)
+            _desktopManifest.value = snap
+            _desktopDeltaReport.value = desktopManifestEngine.checkForDeltaUpdates()
+            appendTerminalLine(
+                "[MANIFEST] Rebuilt cybersentry-content-manifest.json (${snap.components.size} modules)",
+                isSuccess = true
+            )
+            _statusBanner.value = msg(
+                "Manifest file updated (${snap.components.size} modules).",
+                "Zaktualizowano plik manifestu (${snap.components.size} modułów)."
+            )
+        }
+    }
+
+    fun exportDesktopInstaller(os: DesktopTargetOs, onIntent: (Intent) -> Unit) {
+        viewModelScope.launch {
+            runCatching {
+                val intent = desktopManifestEngine.buildShareInstallerIntent(
+                    os = os,
+                    adminEmail = DesktopProtectionManifestEngine.ADMIN_EMAIL,
+                    userId = userEmail.ifBlank { currentUserId }
+                )
+                appendTerminalLine("[EXPORT] Generated PC installer package: ${os.installerFileName}", isSuccess = true)
+                onIntent(intent)
+            }.onFailure { err ->
+                _statusBanner.value = msg(
+                    "Export failed: ${err.localizedMessage}",
+                    "Błąd eksportu: ${err.localizedMessage}"
+                )
+            }
+        }
+    }
+
+    fun exportAppManifestJson(onIntent: (Intent) -> Unit) {
+        viewModelScope.launch {
+            runCatching {
+                val intent = desktopManifestEngine.buildShareManifestIntent()
+                appendTerminalLine("[EXPORT] Shared cybersentry-content-manifest.json", isSuccess = true)
+                onIntent(intent)
+            }
+        }
+    }
+
+    fun exportLastDeltaPatch(onIntent: (Intent) -> Unit) {
+        val patch = _lastDesktopDeltaApply.value?.deltaPatchFile ?: return
+        if (!patch.exists()) return
+        onIntent(desktopManifestEngine.buildShareDeltaPatchIntent(patch))
     }
 
     fun selectFindMyDevice(deviceId: String) {
@@ -2672,9 +2954,9 @@ class CyberSentryViewModel(
             _membershipKey.value = membershipKeyGenerated
             _pendingRegistrationPaidTier.value = null
 
-            // Automatically activate Premium / Ultimate security modules (respecting country legal restrictions)
-            if (tier == SubscriptionTier.PREMIUM || tier == SubscriptionTier.ULTIMATE) {
-                val allowOnion = tier == SubscriptionTier.ULTIMATE && !countryLaw.onionObfuscatedRestricted
+            // Automatically activate paid security modules (respecting country legal restrictions)
+            if (tier.isPaid()) {
+                val allowOnion = (tier == SubscriptionTier.ULTIMATE || tier == SubscriptionTier.BUSINESS) && !countryLaw.onionObfuscatedRestricted
                 val updatedVpn = _vpnConfig.value.copy(
                     threatProtectionPro = true,
                     doubleVpnEnabled = !countryLaw.vpnRestricted,
@@ -2806,6 +3088,91 @@ class CyberSentryViewModel(
         }
     }
 
+    fun deleteDevice(device: ProtectedDevice) {
+        viewModelScope.launch {
+            repository.deleteDevice(currentUserId, device.id)
+                .onSuccess {
+                    _statusBanner.value = msg(
+                        "Removed device: ${device.name}",
+                        "Usunięto urządzenie: ${device.name}"
+                    )
+                }
+                .onFailure { err ->
+                    _statusBanner.value = msg(
+                        "Could not remove device: ${err.localizedMessage ?: "error"}",
+                        "Nie udało się usunąć urządzenia: ${err.localizedMessage ?: "błąd"}"
+                    )
+                }
+        }
+    }
+
+    fun deleteIntruderLog(log: IntruderLog) {
+        viewModelScope.launch {
+            repository.deleteIntruderLog(currentUserId, log.id)
+                .onSuccess {
+                    _statusBanner.value = msg(
+                        "Alarm / intruder log removed",
+                        "Wpis z historii alarmu został usunięty"
+                    )
+                }
+        }
+    }
+
+    fun clearAllIntruderLogs(logs: List<IntruderLog>) {
+        viewModelScope.launch {
+            repository.clearAllIntruderLogs(currentUserId, logs.map { it.id })
+                .onSuccess {
+                    _lastIntruderPhotoUri.value = null
+                    _lastFindMyPhotoUri.value = null
+                    _lastFindMyVideoUri.value = null
+                    _statusBanner.value = msg(
+                        "Alarm & photo history cleared",
+                        "Historia alarmów i zdjęć została wyczyszczona"
+                    )
+                }
+        }
+    }
+
+    fun deleteScannedFile(report: FileScanReport) {
+        viewModelScope.launch {
+            repository.deleteScannedFileReport(currentUserId, report.id)
+                .onSuccess {
+                    _statusBanner.value = msg(
+                        "Removed scan report: ${report.fileName}",
+                        "Usunięto raport skanu: ${report.fileName}"
+                    )
+                }
+        }
+    }
+
+    fun clearAllScannedFiles(reports: List<FileScanReport>) {
+        viewModelScope.launch {
+            repository.clearAllScannedFiles(currentUserId, reports.map { it.id })
+                .onSuccess {
+                    _statusBanner.value = msg(
+                        "All scanned file logs cleared",
+                        "Wyczyszczono wszystkie raporty skanowanych plików"
+                    )
+                }
+        }
+    }
+
+    fun deleteInboxMessage(messageId: String) {
+        _inboxMessages.value = _inboxMessages.value.filterNot { it.id == messageId }
+        _statusBanner.value = msg(
+            "Message / generated file entry deleted",
+            "Usunięto wpis / wygenerowany plik ze skrzynki"
+        )
+    }
+
+    fun clearAllInboxMessages() {
+        _inboxMessages.value = emptyList()
+        _statusBanner.value = msg(
+            "Inbox & generated report history cleared",
+            "Wyczyszczono historię skrzynki i raportów"
+        )
+    }
+
     fun configureAppPinLock(enabled: Boolean, pin: String) {
         if (enabled && pin.length >= 4) {
             appPrefs.edit()
@@ -2896,7 +3263,7 @@ class CyberSentryViewModel(
             val fullEmailBody = buildString {
                 appendLine(cleanBody)
                 appendLine()
-                appendLine("--- CyberSentry SOC v4.2 Account Metadata ---")
+                appendLine("--- CyberSentry SOC v6.0 Account Metadata ---")
                 appendLine("Account Email: ${userEmail.ifBlank { "Guest" }}")
                 appendLine("Plan Tier: ${prof?.planTier ?: SubscriptionTier.FREE.name}")
                 appendLine("Registered Devices: ${devs.size}")
@@ -2942,7 +3309,7 @@ class CyberSentryViewModel(
 
     fun forwardInboxMessageByEmail(message: com.example.data.model.InboxMessage) {
         val emailBody = buildString {
-            appendLine("Forwarded from CyberSentry SOC v4.2 Secure Inbox")
+            appendLine("Forwarded from CyberSentry SOC v6.0 Secure Inbox")
             appendLine("From: ${message.sender}")
             appendLine("To: ${message.recipient}")
             appendLine("Category: ${message.category.name}")
@@ -2970,7 +3337,7 @@ class CyberSentryViewModel(
             "List Weryfikacyjny Konta CyberSentry — $verificationCode"
         )
         val body = msg(
-            "Official CyberSentry SOC v4.2 Account Verification Letter\n" +
+            "Official CyberSentry SOC v6.0 Account Verification Letter\n" +
                 "Verification Reference: $verificationCode\n" +
                 "Account Holder: ${prof?.billingFullName?.ifBlank { userEmail } ?: userEmail}\n" +
                 "Account Email: ${userEmail.ifBlank { "Verified Account" }}\n" +
@@ -2979,7 +3346,7 @@ class CyberSentryViewModel(
                 "Registered Devices: ${devs.size}\n" +
                 "Issued: $nowLabel\n" +
                 "Verification Desk: $CYBERSENTRY_SUPPORT_EMAIL",
-            "Oficjalny List Weryfikacyjny Konta CyberSentry SOC v4.2\n" +
+            "Oficjalny List Weryfikacyjny Konta CyberSentry SOC v6.0\n" +
                 "Numer weryfikacji: $verificationCode\n" +
                 "Właściciel konta: ${prof?.billingFullName?.ifBlank { userEmail } ?: userEmail}\n" +
                 "E-mail konta: ${userEmail.ifBlank { "Zweryfikowane konto" }}\n" +
@@ -3145,8 +3512,9 @@ class CyberSentryViewModel(
         }
         val amountDue = when (activeTier) {
             SubscriptionTier.FREE -> 0.0
-            SubscriptionTier.PREMIUM -> if (cycle == "YEARLY") activeTier.yearlyUsd else activeTier.monthlyUsd
-            SubscriptionTier.ULTIMATE -> if (cycle == "YEARLY") activeTier.yearlyUsd else activeTier.monthlyUsd
+            SubscriptionTier.PRO, SubscriptionTier.PREMIUM -> if (cycle == "YEARLY") activeTier.yearlyGbp else activeTier.monthlyGbp
+            SubscriptionTier.ULTIMATE -> if (cycle == "YEARLY") activeTier.yearlyGbp else activeTier.monthlyGbp
+            SubscriptionTier.BUSINESS -> if (cycle == "YEARLY") activeTier.yearlyGbp else activeTier.monthlyGbp
         }
 
         val missingBilling = activeTier != SubscriptionTier.FREE &&
@@ -3656,7 +4024,7 @@ class CyberSentryViewModel(
 
         if (activeSubAccountSession != null) {
             return buildString {
-                appendLine("App Version: CyberSentry SOC v4.2 (SyncPower Dev&IT Solutions)")
+                appendLine("App Version: CyberSentry SOC v6.0 (SyncPower Dev&IT Solutions)")
                 appendLine("Session Mode: SUB-ACCOUNT (MEMBER) — Isolated 1-Device Scope")
                 appendLine("Member Name: ${activeSubAccountSession.memberName} | Linked Main Account Administrator: ${activeSubAccountSession.mainOwnerName}")
                 appendLine("Assigned Single Device: ${activeSubAccountSession.boundDeviceName.ifBlank { "${tel.manufacturer} ${tel.model}" }} | OS: ${tel.osVersion} | Security Patch: ${tel.securityPatch} | Rooted=${tel.rootDetected}, ADB=${tel.adbEnabled}, ScreenLockSecure=${tel.screenLockSecure}, OriginalOS=${tel.originalSoftwarePassed}")
@@ -3668,10 +4036,10 @@ class CyberSentryViewModel(
         }
 
         return buildString {
-            appendLine("App Version: CyberSentry SOC v4.2 (SyncPower Dev&IT Solutions)")
+            appendLine("App Version: CyberSentry SOC v6.0 (SyncPower Dev&IT Solutions)")
             appendLine("Account Email: ${userEmail.ifBlank { "guest" }} | User ID: $currentUserId | GuestMode: $isGuestAccount")
             appendLine("Owner Name: ${prof?.billingFullName?.ifBlank { "Account Owner" } ?: "Account Owner"}")
-            appendLine("Subscription Plan: ${prof?.planTier ?: SubscriptionTier.FREE.name} | Definition DB: ${prof?.definitionVersion ?: "2026.12.08-v4.2"} | Audit Score: ${prof?.lastAuditScore?.toInt() ?: 0}/100")
+            appendLine("Subscription Plan: ${prof?.planTier ?: SubscriptionTier.FREE.name} | Definition DB: ${prof?.definitionVersion ?: "2026.12.18-v6.0"} | Audit Score: ${prof?.lastAuditScore?.toInt() ?: 0}/100")
             appendLine("Active Protection Flags: Guard24h=${prof?.guard24hEnabled ?: true}, AutoUpdates=${prof?.autoUpdatesEnabled ?: true}, AppPinLock=${_appPinEnabled.value}")
             appendLine("Current Device: ${tel.manufacturer} ${tel.model} | OS: ${tel.osVersion} | Security Patch: ${tel.securityPatch} | Rooted=${tel.rootDetected}, ADB=${tel.adbEnabled}, ScreenLockSecure=${tel.screenLockSecure}, OriginalOS=${tel.originalSoftwarePassed}")
             appendLine("VPN & Network: Connected=${vpnConnected.value} (${vpnConnectedCity.value ?: "Disconnected"}), KillSwitch=${_vpnConfig.value.killSwitchEnabled}, ThreatProtectionPro=${_vpnConfig.value.threatProtectionPro}, SmartFirewall=${_vpnConfig.value.smartFirewallEnabled}, DarkWebMonitor=${_vpnConfig.value.darkWebMonitorEnabled}")
@@ -3834,7 +4202,7 @@ class CyberSentryViewModel(
             AiAgentActionType.RUN_SYSTEM_UPDATE -> {
                 runSystemDefinitionUpdate()
                 appendAgentExecutionNote(
-                    msg("CyberSentry SOC v4.2 threat signature update started.", "Rozpoczęto aktualizację definicji CyberSentry SOC v4.2."),
+                    msg("CyberSentry SOC v6.0 threat signature update started.", "Rozpoczęto aktualizację definicji CyberSentry SOC v6.0."),
                     stamp
                 )
             }
@@ -3911,7 +4279,7 @@ class CyberSentryViewModel(
     fun generateAiRepairPdfReport(onReady: (Intent) -> Unit) {
         val nowStamp = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(Date())
         _fixToolHistory.value = listOf(
-            "[$nowStamp] CyberSentry AI Agent Repair & Verification Certificate (SOC v4.2)"
+            "[$nowStamp] CyberSentry AI Agent Repair & Verification Certificate (SOC v6.0)"
         ) + _fixToolHistory.value.take(15)
         generateAuditPdfReport { intent ->
             val shortStamp = SimpleDateFormat("HH:mm", Locale.US).format(Date())
@@ -4007,9 +4375,9 @@ class CyberSentryViewModel(
         _selectedPlatformHubOs.value = os
         _selectedDestination.value = CyberNavDestination.AI_ADVISOR
         val prompt = if (isPl()) {
-            "Pomóż mi skonfigurować pełną ochronę CyberSentry SOC v4.2 dla systemu ${os.displayName} (${os.defaultOsVersion}) na moim koncie, sprawdź potrzebne ustawienia i wskaż ewentualne zagrożenia."
+            "Pomóż mi skonfigurować pełną ochronę CyberSentry SOC v6.0 dla systemu ${os.displayName} (${os.defaultOsVersion}) na moim koncie, sprawdź potrzebne ustawienia i wskaż ewentualne zagrożenia."
         } else {
-            "Help me configure full CyberSentry SOC v4.2 protection for ${os.displayName} (${os.defaultOsVersion}) on my account, verify required settings, and flag any risks."
+            "Help me configure full CyberSentry SOC v6.0 protection for ${os.displayName} (${os.defaultOsVersion}) on my account, verify required settings, and flag any risks."
         }
         sendAiSecurityPrompt(prompt)
     }

@@ -109,7 +109,8 @@ fun CyberSentryPrivateBrowserDialog(
         val trimmed = raw.trim()
         val target = when {
             trimmed.isBlank() -> "https://duckduckgo.com"
-            trimmed.startsWith("https://", true) || trimmed.startsWith("http://", true) -> trimmed
+            trimmed.startsWith("https://", true) -> trimmed
+            trimmed.startsWith("http://", true) -> "https://" + trimmed.removePrefix("http://").removePrefix("HTTP://")
             trimmed.contains(".") && !trimmed.contains(" ") -> "https://$trimmed"
             else -> "https://duckduckgo.com/?q=${java.net.URLEncoder.encode(trimmed, "UTF-8")}"
         }
@@ -336,6 +337,8 @@ fun CyberSentryPrivateBrowserDialog(
                             settings.apply {
                                 javaScriptEnabled = true
                                 domStorageEnabled = true
+                                allowFileAccess = false
+                                allowContentAccess = false
                                 setGeolocationEnabled(false)
                                 databaseEnabled = false
                                 cacheMode = WebSettings.LOAD_NO_CACHE
@@ -359,6 +362,19 @@ fun CyberSentryPrivateBrowserDialog(
                                 }
                             }
                             webViewClient = object : WebViewClient() {
+                                override fun shouldOverrideUrlLoading(
+                                    view: WebView?,
+                                    request: WebResourceRequest?
+                                ): Boolean {
+                                    val scheme = request?.url?.scheme?.lowercase().orEmpty()
+                                    if (scheme != "https") {
+                                        // Block cleartext HTTP, file://, content://, and javascript: navigation
+                                        return true
+                                    }
+                                    val host = request?.url?.host.orEmpty()
+                                    return CyberSentryVpnService.isBlockedHost(host)
+                                }
+
                                 override fun shouldInterceptRequest(
                                     view: WebView?,
                                     request: WebResourceRequest?

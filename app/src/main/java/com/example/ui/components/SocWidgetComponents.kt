@@ -496,7 +496,7 @@ fun InvoicePreviewDialog(
                         verticalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
                         Text(
-                            text = "CYBERSENTRY SOC • SyncPower Dev&It Solutions",
+                            text = "CYBERSENTRY SOC v6.0 • SyncPower Dev&IT Solutions",
                             style = MaterialTheme.typography.labelLarge,
                             color = CyberCyan,
                             fontWeight = FontWeight.Bold
@@ -924,7 +924,7 @@ fun CyberTerminalCard(
                 Spacer(Modifier.width(8.dp))
                 Column {
                     Text(strings.terminalTitle, style = MaterialTheme.typography.titleLarge, color = CyberTextPrimary)
-                    Text("SyncPower Dev&It Solutions • CLI", style = MaterialTheme.typography.labelSmall, color = CyberCyan)
+                    Text("SyncPower Dev&IT Solutions • CLI", style = MaterialTheme.typography.labelSmall, color = CyberCyan)
                 }
             }
             StatusPill(
@@ -989,7 +989,31 @@ fun CyberTerminalCard(
                 enabled = !busy,
                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
             ) {
-                Text("scan --av", style = MaterialTheme.typography.labelSmall, color = CyberAmber)
+                Text("scan --av", style = MaterialTheme.typography.labelSmall, color = CyberTextPrimary)
+            }
+            OutlinedButton(
+                onClick = { onRunCommand("check-update") },
+                enabled = !busy,
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                modifier = Modifier.testTag("terminal_quick_check_update")
+            ) {
+                Text("check-update", style = MaterialTheme.typography.labelSmall, color = CyberAmber)
+            }
+            OutlinedButton(
+                onClick = { onRunCommand("pull-delta") },
+                enabled = !busy,
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                modifier = Modifier.testTag("terminal_quick_pull_delta")
+            ) {
+                Text("pull-delta", style = MaterialTheme.typography.labelSmall, color = CyberCyan)
+            }
+            OutlinedButton(
+                onClick = { onRunCommand("admin-sync") },
+                enabled = !busy,
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                modifier = Modifier.testTag("terminal_quick_admin_sync")
+            ) {
+                Text("admin-sync", style = MaterialTheme.typography.labelSmall, color = CyberEmerald)
             }
             OutlinedButton(
                 onClick = { onRunCommand("net --ports") },

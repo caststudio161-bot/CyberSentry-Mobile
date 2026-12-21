@@ -2,15 +2,17 @@
 export const PACKAGES = {
   free: {
     id: "free",
+    tierCode: "FREE",
     name: "Free",
     price: 0,
+    yearlyPrice: 0,
     currency: "GBP",
     color: "from-slate-600 to-slate-800",
     accent: "text-slate-300",
     maxDevices: 2,
     features: [
       "Basic antivirus scanning",
-      "2 device protection",
+      "2 device protection (Android & Web)",
       "Manual security scans",
       "Basic VPN (limited servers)",
       "WiFi security check",
@@ -25,8 +27,10 @@ export const PACKAGES = {
   },
   pro: {
     id: "pro",
+    tierCode: "PRO",
     name: "Pro",
     price: 9.99,
+    yearlyPrice: 89.99,
     currency: "GBP",
     color: "from-cyan-500 to-blue-600",
     accent: "text-cyan-400",
@@ -34,7 +38,7 @@ export const PACKAGES = {
     popular: true,
     features: [
       "Real-time antivirus protection",
-      "5 device protection",
+      "5 device protection (Android, Web & PC)",
       "Auto-scan (2h / 6h / 12h / 24h)",
       "Full VPN with 50+ servers",
       "DNS & spam protection",
@@ -49,15 +53,17 @@ export const PACKAGES = {
   },
   ultimate: {
     id: "ultimate",
+    tierCode: "ULTIMATE",
     name: "Ultimate",
     price: 19.99,
+    yearlyPrice: 179.99,
     currency: "GBP",
     color: "from-violet-500 to-fuchsia-600",
     accent: "text-violet-400",
     maxDevices: 10,
     features: [
       "Everything in Pro, plus:",
-      "10 device protection",
+      "10 device protection (Mobile, Family & PC)",
       "Dedicated personal IP address",
       "Interactive global VPN map",
       "Advanced anti-theft (photo on wrong PIN)",
@@ -73,15 +79,17 @@ export const PACKAGES = {
   },
   business: {
     id: "business",
+    tierCode: "BUSINESS",
     name: "Business",
     price: 49.99,
+    yearlyPrice: 449.99,
     currency: "GBP",
     color: "from-amber-500 to-orange-600",
     accent: "text-amber-400",
     maxDevices: 50,
     features: [
       "Everything in Ultimate, plus:",
-      "Up to 50 company devices",
+      "Up to 50 company devices (Fleet MDM)",
       "IT Account dashboard",
       "Company device audit & authorization",
       "Remote fleet management",
@@ -110,8 +118,16 @@ export const CAPABILITIES = {
   business:  { lostPhoneLocate: true,  lostPhoneRing: true,  lostPhoneLock: true,  remoteWipe: true,  remoteCamera: true,  remoteMic: true,  autoScan: true,  vpnServers: "full",    certificate: true,  unlockKey: true,  maxDevices: 50, mdm: true, adBlock: true },
 };
 
+export function normalizePackageKey(raw) {
+  const v = String(raw || "").trim().toLowerCase();
+  if (v === "premium" || v === "pro") return "pro";
+  if (v === "ultimate" || v === "pro ultimate") return "ultimate";
+  if (v === "business" || v === "enterprise") return "business";
+  return "free";
+}
+
 export function getCapabilities(profile) {
-  const tier = profile?.package_tier || "free";
+  const tier = normalizePackageKey(profile?.package_tier);
   return CAPABILITIES[tier] || CAPABILITIES.free;
 }
 export function hasCapability(profile, key) {
@@ -120,11 +136,12 @@ export function hasCapability(profile, key) {
 
 export const PACKAGE_LIST = Object.values(PACKAGES);
 
-export const APP_VERSION = "SPC 2026.12.3044-907";
-export const VERSION_CHECK_CODE = "SPC 2026123044-907";
-export const ADMIN_PIN = "6913102";
+export const APP_VERSION = "SOC v6.0 · 2026.12.18";
+export const VERSION_CHECK_CODE = "SOC-20261218-V60";
 export const ADMIN_LOGIN_EMAIL = "skolawa8@gmail.com";
-export const ADMIN_LOGIN_PASSWORD = "Admin00221@12App";
+export const WEB_APP_URL = "https://cybersentry.ai.studio";
+export const WEB_DEV_URL = "https://ais-dev-eifado5ojf6k7kvdw3r3ek-70835068607.europe-west2.run.app";
+export const ANDROID_PACKAGE_ID = "com.aistudio.cybersentry.kxvqpm";
 export const SERVER_IP = "212.227.208.188";
 export const SERVER_DOMAIN = "cybersentry.syncpowerhost.com";
 export const ISSUER_NAME = "SyncPower Dev&IT Solutions";

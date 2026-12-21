@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Shield, Mail, Lock, Loader2, ChevronRight } from "lucide-react";
+import { Mail, Lock, Loader2, ChevronRight } from "lucide-react";
 import { useLanguage } from "@/lib/LanguageContext";
 import { ISSUER_NAME, APP_VERSION } from "@/lib/packages";
 import { base44 } from "@/api/base44Client";
@@ -28,16 +28,17 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-[#080c14] text-slate-100 flex flex-col items-center justify-center p-6 relative overflow-hidden">
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[500px] h-[500px] bg-cyan-500/10 rounded-full blur-[120px] pointer-events-none" />
+    <div className="min-h-screen bg-[#050A14] text-slate-100 flex flex-col items-center justify-center p-6 relative overflow-hidden">
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[520px] h-[520px] bg-cyan-500/8 rounded-full blur-[130px] pointer-events-none" />
 
       <div className="relative z-10 max-w-sm w-full">
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-400 to-blue-600 shadow-lg shadow-cyan-500/30 mb-4">
-            <Shield className="w-9 h-9 text-white" />
-          </div>
-          <h1 className="text-2xl font-bold">SyncPower CyberSentry</h1>
-          <p className="text-cyan-400 text-xs mt-1">{ISSUER_NAME}</p>
+          <img
+            src="/assets/cybersentry_login_logo_dark.jpg"
+            alt="CyberSentry Real-Time Digital Protection & Threat Defense"
+            className="w-full max-w-[340px] mx-auto h-auto object-contain mb-3"
+          />
+          <p className="text-cyan-400 text-xs">{ISSUER_NAME}</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">

@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate, useNavigationType, Outlet } from "react-router-dom";
 import { useLanguage } from "@/lib/LanguageContext";
-import {   Shield, LayoutDashboard, Wifi, Bug, Smartphone, User, Users, Radio, PhoneForwarded, Settings, CreditCard, Mail, FileText, Lock, LogOut, Menu, ChevronRight, PhoneCall, ShoppingBag, ClipboardList, Stethoscope, Bot, Eye, Router, Newspaper, HelpCircle, UploadCloud, KeyRound, Radar, Signal, Monitor, ShieldCheck, Globe, Cloud } from "lucide-react";
+import {   Shield, LayoutDashboard, Wifi, Bug, Smartphone, User, Users, Radio, PhoneForwarded, Settings, CreditCard, Mail, FileText, Lock, LogOut, Menu, ChevronRight, PhoneCall, ShoppingBag, Store, ClipboardList, Stethoscope, Bot, Eye, Router, Newspaper, HelpCircle, UploadCloud, KeyRound, Radar, Signal, Monitor, ShieldCheck, Globe, Cloud } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { APP_VERSION } from "@/lib/packages";
+import { isUnifiedAdminEmail } from "@/lib/unifiedBridge";
 import { showNotification } from "@/lib/notify";
 import AppNotifier from "@/components/AppNotifier";
 import StealthMode from "@/components/StealthMode";
@@ -13,7 +14,6 @@ import BackButton from "@/components/BackButton";
 import PullToRefresh from "@/components/PullToRefresh";
 import CallOverlay from "@/components/telecom/CallOverlay";
 import { RefreshProvider } from "@/lib/refreshContext";
-import SupportInboxModal from "@/components/SupportInboxModal";
 
 export default function AppLayout({ children }) {
   const { t } = useLanguage();
@@ -25,11 +25,9 @@ export default function AppLayout({ children }) {
   const [desktopVisible, setDesktopVisible] = useState(true);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarVisible, setSidebarVisible] = useState(true);
-  const [showAdminUnlock, setShowAdminUnlock] = useState(false);
-  const [pinInput, setPinInput] = useState("");
-  const [pinError, setPinError] = useState(false);
   const [accountRole, setAccountRole] = useState("home_user");
   const [adminPanelUnlocked, setAdminPanelUnlocked] = useState(false);
+  const [currentUserEmail, setCurrentUserEmail] = useState("");
   const [activeCall, setActiveCall] = useState({ contactName: "SyncPower Support", phoneNumber: "+44 20 7946 0999", status: "idle", duration: "00:00" });
 
   useEffect(() => {
@@ -37,6 +35,7 @@ export default function AppLayout({ children }) {
     (async () => {
       try {
         const me = await base44.auth.me();
+        setCurrentUserEmail(me?.email || "");
         const profiles = await base44.entities.UserProfile.filter({ email: me.email });
         if (profiles.length > 0) {
           const p = profiles[0];
@@ -107,6 +106,7 @@ export default function AppLayout({ children }) {
       { to: "/second-line", label: t("navSecondLine"), icon: PhoneForwarded },
       { to: "/syncpower", label: t("navSyncPower"), icon: Radio },
       { to: "/webshop", label: t("navWebShop"), icon: ShoppingBag },
+      { to: "/market", label: "CyberSentry Market", icon: Store },
       { to: "/orders", label: t("navOrders"), icon: ClipboardList },
     ]},
     { title: t("navFamilyGroup"), items: [
@@ -128,7 +128,6 @@ export default function AppLayout({ children }) {
       { to: "/settings", label: t("settings"), icon: Settings },
       { to: "/contact", label: t("contact"), icon: Mail },
       { to: "/terms", label: t("terms"), icon: FileText },
-      { to: "/legal", label: "Legal & Compliance Hub", icon: ShieldCheck },
     ]},
   ];
 
@@ -138,21 +137,11 @@ export default function AppLayout({ children }) {
     business_admin: null,
     employee: ["/dashboard", "/mobile", "/profile", "/contact", "/news", "/faq", "/updates"],
     child: ["/dashboard", "/mobile", "/profile", "/news", "/faq"],
-    home_user: ["/dashboard", "/vpn", "/antivirus", "/discover", "/device", "/telecom", "/webshop", "/orders", "/diagnostics", "/assistant", "/mobile", "/second-line", "/profile", "/pricing", "/settings", "/contact", "/terms", "/legal", "/family", "/parent", "/home-network", "/news", "/faq", "/codes", "/lost-phone", "/remote", "/cloud-protection", "/protected-lock", "/syncpower", "/updates", "/business-admin", "/family-admin"],
+    home_user: ["/dashboard", "/vpn", "/antivirus", "/discover", "/device", "/telecom", "/webshop", "/market", "/orders", "/diagnostics", "/assistant", "/mobile", "/second-line", "/profile", "/pricing", "/settings", "/contact", "/terms", "/family", "/parent", "/home-network", "/news", "/faq", "/codes", "/lost-phone", "/remote", "/cloud-protection", "/protected-lock", "/syncpower", "/updates", "/business-admin", "/family-admin"],
   };
   const allowed = ROLE_NAV[accountRole] ?? ROLE_NAV.home_user;
 
-  const handleAdminUnlock = () => {
-    // Secret: typing the admin PIN in the "App Version" area opens admin
-    if (pinInput === "6913102") {
-      setPinError(false);
-      setPinInput("");
-      setShowAdminUnlock(false);
-      navigate("/admin");
-    } else {
-      setPinError(true);
-    }
-  };
+  const isSingleAdmin = isUnifiedAdminEmail(currentUserEmail);
 
   const handleLogout = async () => {
     // Alert wylogowania — zanim sesja zgaśnie.
@@ -248,15 +237,17 @@ export default function AppLayout({ children }) {
             );
           })}
 
-          {/* Hidden admin trigger */}
-          <button
-            onClick={() => setShowAdminUnlock(true)}
-            className={`w-full flex items-center ${desktopExpanded ? 'gap-3 px-3' : 'justify-center'} py-2.5 rounded-lg text-sm text-slate-600 hover:text-slate-400 hover:bg-slate-800/40 transition-all mt-4`}
-            title={!desktopExpanded ? t("appVersion") : undefined}
-          >
-            <Lock className="w-4.5 h-4.5 shrink-0" style={{ width: 18, height: 18 }} />
-            {desktopExpanded && <span>{t("appVersion")}</span>}
-          </button>
+          {/* Unified Single-Account Admin Panel Link */}
+          {isSingleAdmin && (
+            <button
+              onClick={() => navigate("/admin")}
+              className={`w-full flex items-center ${desktopExpanded ? 'gap-3 px-3' : 'justify-center'} py-2.5 rounded-lg text-sm text-violet-400 hover:text-violet-300 hover:bg-violet-500/10 border border-violet-500/20 transition-all mt-4`}
+              title={!desktopExpanded ? "Admin Panel" : undefined}
+            >
+              <ShieldCheck className="w-4.5 h-4.5 shrink-0" style={{ width: 18, height: 18 }} />
+              {desktopExpanded && <span>Admin Panel</span>}
+            </button>
+          )}
         </nav>
 
         {/* Footer */}
@@ -267,14 +258,6 @@ export default function AppLayout({ children }) {
               <p className="text-xs text-cyan-400 font-mono">{APP_VERSION}</p>
             </div>
           )}
-          <button
-            onClick={() => setShowSupportModal(true)}
-            className={`w-full flex items-center ${desktopExpanded ? 'gap-3 px-3' : 'justify-center'} py-2.5 rounded-lg text-sm text-cyan-400 hover:bg-cyan-500/10 transition-all`}
-            title={!desktopExpanded ? "Support & Inbox" : undefined}
-          >
-            <Mail className="w-4.5 h-4.5 shrink-0" style={{ width: 18, height: 18 }} />
-            {desktopExpanded && <span>Support & Inbox</span>}
-          </button>
           <button
             onClick={handleLogout}
             className={`w-full flex items-center ${desktopExpanded ? 'gap-3 px-3' : 'justify-center'} py-2.5 rounded-lg text-sm text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition-all`}
@@ -339,41 +322,6 @@ export default function AppLayout({ children }) {
 
       <ScrollAssistant />
       <BottomNav />
-
-      {/* Admin unlock modal */}
-      {showAdminUnlock && (
-        <div className="fixed inset-0 bg-black/80 z-[60] flex items-center justify-center p-4" onClick={() => setShowAdminUnlock(false)}>
-          <div className="bg-[#0a0f1c] border border-slate-800 rounded-2xl p-6 max-w-sm w-full" onClick={(e) => e.stopPropagation()}>
-            <div className="text-center mb-4">
-              <Lock className="w-10 h-10 text-cyan-400 mx-auto mb-2" />
-              <h3 className="font-bold text-lg">{t("enterAdminPin")}</h3>
-              <p className="text-xs text-slate-500 mt-1">{t("appVersion")}</p>
-            </div>
-            <input
-              type="password"
-              value={pinInput}
-              onChange={(e) => { setPinInput(e.target.value); setPinError(false); }}
-              onKeyDown={(e) => e.key === "Enter" && handleAdminUnlock()}
-              placeholder={t("enterCode")}
-              className={`w-full bg-slate-900 border rounded-lg px-4 py-3 text-center text-lg font-mono tracking-widest focus:outline-none transition-colors ${
-                pinError ? "border-red-500" : "border-slate-700 focus:border-cyan-500"
-              }`}
-              autoFocus
-            />
-            {pinError && <p className="text-red-400 text-xs mt-2 text-center">{t("wrongPin")}</p>}
-            <div className="flex gap-3 mt-4">
-              <button onClick={() => setShowAdminUnlock(false)} className="flex-1 py-2.5 rounded-lg border border-slate-700 text-slate-400 text-sm hover:bg-slate-800">
-                {t("cancel")}
-              </button>
-              <button onClick={handleAdminUnlock} className="flex-1 py-2.5 rounded-lg bg-cyan-500 text-white text-sm font-medium hover:bg-cyan-400">
-                {t("unlock")}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      <SupportInboxModal isOpen={showSupportModal} onClose={() => setShowSupportModal(false)} />
     </div>
     </RefreshProvider>
   );

@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.GpsFixed
@@ -49,6 +50,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -132,6 +134,8 @@ fun AntiTheftScreen(
     onRefreshPermissions: () -> Unit,
     onVerifyAttempt: (IntruderAuthMethod, String, LifecycleOwner?, Boolean) -> Unit,
     onSaveCredentials: (String, String, String, String, String, Boolean) -> Unit,
+    onDeleteIntruderLog: (IntruderLog) -> Unit = {},
+    onClearAllIntruderLogs: (List<IntruderLog>) -> Unit = {},
     audioAlertsEnabled: Boolean = true
 ) {
     val context = LocalContext.current
@@ -780,11 +784,28 @@ fun AntiTheftScreen(
 
         // Intruder Incident Logs from Firestore
         item {
-            Text(
-                text = "${strings.intruderLogTitle} (${intruderLogs.size})",
-                style = MaterialTheme.typography.titleMedium,
-                color = CyberTextPrimary
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "${strings.intruderLogTitle} (${intruderLogs.size})",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = CyberTextPrimary,
+                    modifier = Modifier.weight(1f)
+                )
+                if (intruderLogs.isNotEmpty()) {
+                    TextButton(
+                        onClick = { onClearAllIntruderLogs(intruderLogs) },
+                        modifier = Modifier.testTag("clear_all_intruder_logs_btn")
+                    ) {
+                        Icon(Icons.Filled.Delete, contentDescription = null, tint = CyberCrimson, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text(if (isPl) "Wyczyść historię" else "Clear History", color = CyberCrimson, style = MaterialTheme.typography.labelMedium)
+                    }
+                }
+            }
         }
 
         items(intruderLogs, key = { it.id }) { log ->
@@ -823,14 +844,27 @@ fun AntiTheftScreen(
                             )
                         }
                     }
-                    StatusPill(
-                        text = when {
-                            log.disarmedWithEmergencyPin -> if (isPl) "ROZBROJONY" else "DISARMED"
-                            log.flashAlarmTriggered -> "FLASH ALARM"
-                            else -> if (isPl) "FOTO + MAIL" else "PHOTO + MAIL"
-                        },
-                        color = if (log.disarmedWithEmergencyPin) CyberEmerald else CyberCrimson
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        StatusPill(
+                            text = when {
+                                log.disarmedWithEmergencyPin -> if (isPl) "ROZBROJONY" else "DISARMED"
+                                log.flashAlarmTriggered -> "FLASH ALARM"
+                                else -> if (isPl) "FOTO + MAIL" else "PHOTO + MAIL"
+                            },
+                            color = if (log.disarmedWithEmergencyPin) CyberEmerald else CyberCrimson
+                        )
+                        IconButton(
+                            onClick = { onDeleteIntruderLog(log) },
+                            modifier = Modifier.testTag("delete_intruder_log_${log.id}")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Delete,
+                                contentDescription = if (isPl) "Usuń wpis alarmu" else "Delete alarm history entry",
+                                tint = CyberCrimson,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                    }
                 }
             }
         }

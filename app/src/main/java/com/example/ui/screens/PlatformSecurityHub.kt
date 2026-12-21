@@ -73,10 +73,10 @@ enum class TargetOsPlatform(
     val defaultOsVersion: String,
     val firestorePlatform: DevicePlatform
 ) {
-    ANDROID("Android", "Android Shield Phone", "Android 15 • CyberSentry SOC v4.2", DevicePlatform.MOBILE),
+    ANDROID("Android", "Android Shield Phone", "Android 15 • CyberSentry SOC v6.0", DevicePlatform.MOBILE),
     IOS("iOS", "iPhone / iPad Shield", "iOS 18.2 • Apple Secure Enclave", DevicePlatform.MOBILE),
-    WINDOWS("Windows", "Windows Workstation", "Windows 11 Pro 24H2 • Defender + SOC", DevicePlatform.PC),
-    UBUNTU("Linux Ubuntu", "Ubuntu Security Node", "Ubuntu 24.04 LTS • Kernel 6.8 + UFW", DevicePlatform.PC)
+    WINDOWS("Windows", "Windows Workstation", "Windows 11 Pro 24H2 • Defender + SOC v6.0", DevicePlatform.PC),
+    UBUNTU("Linux Ubuntu", "Linux Ubuntu Node", "Linux Ubuntu 24.04 LTS • Kernel 6.8 + UFW", DevicePlatform.PC)
 }
 
 private data class OsSuiteContent(
@@ -127,14 +127,14 @@ private fun suiteFor(os: TargetOsPlatform): OsSuiteContent = when (os) {
         <key>DNSProtocol</key><string>HTTPS</string>
         <key>ServerURL</key><string>https://security.cloudflare-dns.com/dns-query</string>
       </dict>
-      <key>PayloadDisplayName</key><string>CyberSentry SOC v4.2 Encrypted DNS</string>
-      <key>PayloadIdentifier</key><string>com.cybersentry.ios.dns.v42</string>
+      <key>PayloadDisplayName</key><string>CyberSentry SOC v6.0 Encrypted DNS</string>
+      <key>PayloadIdentifier</key><string>com.cybersentry.ios.dns.v60</string>
       <key>PayloadType</key><string>com.apple.dnsSettings.managed</string>
       <key>PayloadUUID</key><string>84F60ACB-3455-438F-995A-1F7F1BD19693</string>
       <key>PayloadVersion</key><integer>1</integer>
     </dict>
   </array>
-  <key>PayloadDisplayName</key><string>CyberSentry iOS Shield v4.2</string>
+  <key>PayloadDisplayName</key><string>CyberSentry iOS Shield v6.0</string>
   <key>PayloadIdentifier</key><string>com.cybersentry.ios.profile</string>
   <key>PayloadType</key><string>Configuration</string>
   <key>PayloadUUID</key><string>A29E1C71-41B2-4F88-9F02-22A8F9B30420</string>
@@ -164,14 +164,14 @@ private fun suiteFor(os: TargetOsPlatform): OsSuiteContent = when (os) {
         artifactMimeType = "text/plain",
         scriptLabelPl = "Skrypt PowerShell (Uruchom jako Administrator)",
         scriptLabelEn = "PowerShell Hardening Script (Run as Admin)",
-        scriptPayload = """# CyberSentry SOC v4.2 - Windows 10/11 Hardening & Repair Script
+        scriptPayload = """# CyberSentry SOC v6.0 - Windows 10/11 Hardening & Repair Script
 Set-MpPreference -DisableRealtimeMonitoring ${'$'}false -PUAProtection Enabled -MAPSReporting Advanced
 Set-NetFirewallProfile -Profile Domain,Public,Private -Enabled True
 Disable-WindowsOptionalFeature -Online -FeatureName SMB1Protocol -NoRestart -ErrorAction SilentlyContinue
 Get-BitLockerVolume | Select-Object MountPoint, ProtectionStatus, EncryptionPercentage
 DISM /Online /Cleanup-Image /RestoreHealth
 sfc /scannow
-Write-Host "[CyberSentry SOC v4.2] Windows hardening & system integrity check complete." -ForegroundColor Green"""
+Write-Host "[CyberSentry SOC v6.0] Windows hardening & system integrity check complete." -ForegroundColor Green"""
     )
 
     TargetOsPlatform.UBUNTU -> OsSuiteContent(
@@ -193,10 +193,10 @@ Write-Host "[CyberSentry SOC v4.2] Windows hardening & system integrity check co
         ),
         artifactFileName = "cybersentry_ubuntu_hardening.sh",
         artifactMimeType = "text/x-shellscript",
-        scriptLabelPl = "Skrypt Bash dla Ubuntu (sudo bash ...)",
-        scriptLabelEn = "Ubuntu Bash Hardening Script (sudo bash ...)",
+        scriptLabelPl = "Skrypt Bash dla Linux Ubuntu (sudo bash ...)",
+        scriptLabelEn = "Linux Ubuntu Bash Hardening Script (sudo bash ...)",
         scriptPayload = """#!/usr/bin/env bash
-# CyberSentry SOC v4.2 - Ubuntu 22.04/24.04 LTS Security Hardening
+# CyberSentry SOC v6.0 - Linux Ubuntu 22.04/24.04 LTS Security Hardening
 set -euo pipefail
 sudo apt-get update && sudo apt-get install -y ufw fail2ban unattended-upgrades apparmor-utils
 sudo ufw default deny incoming
@@ -207,7 +207,7 @@ sudo systemctl enable --now fail2ban
 sudo dpkg-reconfigure -f noninteractive unattended-upgrades
 sudo sed -i 's/^#*PermitRootLogin.*/PermitRootLogin no/' /etc/ssh/sshd_config
 sudo systemctl reload ssh || sudo systemctl reload sshd || true
-sudo aa-status --enabled && echo "[CyberSentry SOC v4.2] Ubuntu hardened: UFW, Fail2Ban, AppArmor & CVE Auto-Patch active." """
+sudo aa-status --enabled && echo "[CyberSentry SOC v6.0] Linux Ubuntu hardened: UFW, Fail2Ban, AppArmor & CVE Auto-Patch active." """
     )
 
     TargetOsPlatform.ANDROID -> OsSuiteContent(
@@ -231,7 +231,7 @@ sudo aa-status --enabled && echo "[CyberSentry SOC v4.2] Ubuntu hardened: UFW, F
         artifactMimeType = "text/plain",
         scriptLabelPl = "Komendy audytu Android (ADB / Terminal)",
         scriptLabelEn = "Android Audit Commands (Terminal)",
-        scriptPayload = """# CyberSentry SOC v4.2 - Android Security Audit Checklist
+        scriptPayload = """# CyberSentry SOC v6.0 - Android Security Audit Checklist
 1. Verify Google Play Protect & Verified Boot status
 2. Disable USB Debugging (ADB) when not actively developing
 3. Enable 24/7 Guard + VPN Kill Switch inside CyberSentry
@@ -248,7 +248,7 @@ private fun sharePlatformArtifact(context: Context, fileName: String, mimeType: 
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = mimeType
             putExtra(Intent.EXTRA_STREAM, uri)
-            putExtra(Intent.EXTRA_SUBJECT, "CyberSentry SOC v4.2 — $fileName")
+            putExtra(Intent.EXTRA_SUBJECT, "CyberSentry SOC v6.0 — $fileName")
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         context.startActivity(Intent.createChooser(intent, "Export $fileName"))
@@ -297,7 +297,7 @@ fun MultiOsProtectionHubCard(
                     Spacer(Modifier.width(10.dp))
                     Column {
                         Text(
-                            text = if (isPl) "Centrum Wieloplatformowe (iOS • Windows • Ubuntu)" else "Multi-OS Security Suite (iOS • Windows • Ubuntu)",
+                            text = if (isPl) "Centrum Wieloplatformowe (iOS • Windows • Linux Ubuntu)" else "Multi-OS Security Suite (iOS • Windows • Linux Ubuntu)",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.ExtraBold,
                             color = CyberTextPrimary

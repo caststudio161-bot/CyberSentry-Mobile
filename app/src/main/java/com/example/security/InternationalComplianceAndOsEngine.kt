@@ -498,7 +498,7 @@ object InternationalComplianceAndOsEngine {
             • Wykryte urządzenie: ${getDetectedHostLabel()}
             • Kraj / Jurysdykcja: ${country.countryNamePl} (${country.isoCode})
             • Funkcja: $featureName
-            • Wersja aplikacji: CyberSentry SOC v4.2 (${context.packageName})
+            • Wersja aplikacji: CyberSentry SOC v6.0 (${context.packageName})
             
             Opis występującego problemu:
             """.trimIndent()
@@ -509,7 +509,7 @@ object InternationalComplianceAndOsEngine {
             • Detected Host Device: ${getDetectedHostLabel()}
             • Country / Jurisdiction: ${country.countryNameEn} (${country.isoCode})
             • Feature: $featureName
-            • App Version: CyberSentry SOC v4.2 (${context.packageName})
+            • App Version: CyberSentry SOC v6.0 (${context.packageName})
             
             Description of the issue:
             """.trimIndent()

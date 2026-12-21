@@ -1,6 +1,9 @@
 package com.example.security
 
 import android.Manifest
+import android.app.KeyguardManager
+import android.app.admin.DevicePolicyManager
+import android.bluetooth.BluetoothManager
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -9,6 +12,7 @@ import android.content.IntentFilter
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.net.ConnectivityManager
+import android.nfc.NfcAdapter
 import android.os.BatteryManager
 import android.os.Build
 import android.provider.Settings
@@ -36,8 +40,20 @@ data class AdvancedSecuritySnapshot(
     val activeAccessibilityCount: Int = 0,
     val activeAccessibilityNames: List<String> = emptyList(),
     val overlayCapableUserApps: Int = 0,
+    // 6. Sideloaded / Unknown-Source App Integrity Audit
+    val sideloadedUserAppsCount: Int = 0,
+    val sideloadedAppNames: List<String> = emptyList(),
+    // 7. Bluetooth & NFC Wireless Radio Exposure Audit
+    val bluetoothEnabled: Boolean = false,
+    val nfcEnabled: Boolean = false,
+    val wirelessCheckRestricted: Boolean = false,
+    // 8. Device Encryption, Lock-Screen & Verified Boot Integrity
+    val deviceLockSecure: Boolean = false,
+    val storageEncrypted: Boolean = false,
+    val releaseKeysSigned: Boolean = true,
     // Aggregate Shield Score
     val overallRiskCount: Int = 0,
+    val totalShields: Int = 8,
     val scannedAtMillis: Long = System.currentTimeMillis()
 )
 
@@ -155,12 +171,82 @@ class AdvancedDeviceSecurityEngine(private val context: Context) {
                 .map { it.substringAfterLast("/").substringBefore("$") }
         }.getOrDefault(emptyList())
 
+        // 6. Sideloaded / Unknown-Source App Integrity Audit
+        val trustedStores = setOf(
+            "com.android.vending",
+            "com.google.android.feedback",
+            "com.sec.android.app.samsungapps",
+            "com.amazon.venezuela",
+            "com.amazon.venezia",
+            "com.huawei.appmarket"
+        )
+        var sideloadedCount = 0
+        val sideloadedNames = mutableListOf<String>()
+        runCatching {
+            val pm = context.packageManager
+            val packages = pm.getInstalledPackages(0)
+            for (pkg in packages) {
+                val appInfo = pkg.applicationInfo ?: continue
+                val isSystem = (appInfo.flags and ApplicationInfo.FLAG_SYSTEM) != 0
+                if (isSystem || pkg.packageName == context.packageName) continue
+                val installer = runCatching {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                        pm.getInstallSourceInfo(pkg.packageName).installingPackageName
+                    } else {
+                        @Suppress("DEPRECATION")
+                        pm.getInstallerPackageName(pkg.packageName)
+                    }
+                }.getOrNull()
+                if (installer.isNullOrBlank() || installer !in trustedStores) {
+                    sideloadedCount++
+                    if (sideloadedNames.size < 5) {
+                        val label = runCatching { pm.getApplicationLabel(appInfo).toString() }
+                            .getOrDefault(pkg.packageName)
+                        sideloadedNames.add(label)
+                    }
+                }
+            }
+        }
+
+        // 7. Bluetooth & NFC Wireless Radio Exposure Audit
+        var bluetoothEnabled = false
+        var wirelessRestricted = false
+        runCatching {
+            val btManager = context.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager
+            val adapter = btManager?.adapter
+            if (adapter != null) {
+                bluetoothEnabled = adapter.isEnabled
+            }
+        }.onFailure {
+            wirelessRestricted = true
+        }
+        val nfcEnabled = runCatching {
+            NfcAdapter.getDefaultAdapter(context)?.isEnabled == true
+        }.getOrDefault(false)
+
+        // 8. Device Encryption, Lock-Screen & Verified Boot Integrity
+        val deviceLockSecure = runCatching {
+            val km = context.getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
+            km?.isDeviceSecure == true
+        }.getOrDefault(false)
+        val storageEncrypted = runCatching {
+            val dpm = context.getSystemService(Context.DEVICE_POLICY_SERVICE) as? DevicePolicyManager
+            val status = dpm?.storageEncryptionStatus ?: DevicePolicyManager.ENCRYPTION_STATUS_UNSUPPORTED
+            status == DevicePolicyManager.ENCRYPTION_STATUS_ACTIVE ||
+                status == DevicePolicyManager.ENCRYPTION_STATUS_ACTIVE_PER_USER ||
+                status == DevicePolicyManager.ENCRYPTION_STATUS_ACTIVE_DEFAULT_KEY
+        }.getOrDefault(false)
+        val releaseKeysSigned = Build.TAGS?.contains("release-keys") == true
+
         var risks = 0
         if (clipSensitive != null) risks++
         if (adbEnabled) risks++
         if (!httpProxyHost.isNullOrBlank()) risks++
         if (userCaCount > 0) risks++
         if (accNames.isNotEmpty()) risks++
+        if (sideloadedCount > 0) risks++
+        if (!deviceLockSecure) risks++
+        if (!releaseKeysSigned) risks++
 
         return AdvancedSecuritySnapshot(
             clipboardHasContent = clipHasContent,
@@ -179,7 +265,16 @@ class AdvancedDeviceSecurityEngine(private val context: Context) {
             activeAccessibilityCount = accNames.size,
             activeAccessibilityNames = accNames,
             overlayCapableUserApps = overlayApps,
+            sideloadedUserAppsCount = sideloadedCount,
+            sideloadedAppNames = sideloadedNames,
+            bluetoothEnabled = bluetoothEnabled,
+            nfcEnabled = nfcEnabled,
+            wirelessCheckRestricted = wirelessRestricted,
+            deviceLockSecure = deviceLockSecure,
+            storageEncrypted = storageEncrypted,
+            releaseKeysSigned = releaseKeysSigned,
             overallRiskCount = risks,
+            totalShields = 8,
             scannedAtMillis = System.currentTimeMillis()
         )
     }
@@ -248,6 +343,39 @@ class AdvancedDeviceSecurityEngine(private val context: Context) {
         runCatching {
             context.startActivity(
                 Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+        }
+    }
+
+    fun openSecuritySettings() {
+        runCatching {
+            context.startActivity(
+                Intent(Settings.ACTION_SECURITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+        }.onFailure {
+            runCatching {
+                context.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }
+        }
+    }
+
+    fun openUnknownSourcesSettings() {
+        runCatching {
+            val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES)
+            } else {
+                Intent(Settings.ACTION_SECURITY_SETTINGS)
+            }.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            context.startActivity(intent)
+        }.onFailure {
+            openSecuritySettings()
+        }
+    }
+
+    fun openBluetoothSettings() {
+        runCatching {
+            context.startActivity(
+                Intent(Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             )
         }
     }

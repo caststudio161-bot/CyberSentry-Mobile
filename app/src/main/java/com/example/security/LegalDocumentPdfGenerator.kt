@@ -122,7 +122,7 @@ class LegalDocumentPdfGenerator(private val context: Context) {
             subtitlePl = "Kryptografia Zero-Trust, Izolacja Chmury i Prawa Podmiotu Danych",
             bodyEn = """
                 1. DATA CONTROLLER & CONTACT
-                SyncPower Dev&IT Solutions, Llanelli, Swansea, Wales, United Kingdom (Post Only) acts as the Data Controller for account metadata processed through CyberSentry. Privacy inquiries may be submitted via the In-App Support Inbox or cybersentry-it@outlook.com.
+                SyncPower Dev&IT Solutions, Llanelli, Swansea, Wales, United Kingdom (Post Only) acts as the Data Controller for account metadata processed through CyberSentry. Privacy inquiries may be submitted via the In-App Support Inbox or skolawa8@gmail.com.
 
                 2. ZERO-TRUST LOCAL ENCRYPTION (AES-256-GCM)
                 All files, photos, and credentials encrypted inside the CyberSentry Vault are processed exclusively on your local hardware using AES-256-GCM authenticated encryption with PBKDF2WithHmacSHA256 derived keys and unique 96-bit initialization vectors. Plaintext files and passphrases are never transmitted to SyncPower or third-party servers.
@@ -138,7 +138,7 @@ class LegalDocumentPdfGenerator(private val context: Context) {
             """.trimIndent(),
             bodyPl = """
                 1. ADMINISTRATOR DANYCH I KONTAKT
-                Administratorem metadanych konta przetwarzanych w aplikacji CyberSentry jest SyncPower Dev&IT Solutions, Llanelli, Swansea, Wales, United Kingdom (Post Only). Wnioski dotyczące prywatności można składać przez Skrzynkę Wsparcia w aplikacji lub adres cybersentry-it@outlook.com.
+                Administratorem metadanych konta przetwarzanych w aplikacji CyberSentry jest SyncPower Dev&IT Solutions, Llanelli, Swansea, Wales, United Kingdom (Post Only). Wnioski dotyczące prywatności można składać przez Skrzynkę Wsparcia w aplikacji lub adres skolawa8@gmail.com.
 
                 2. LOKALNE SZYFROWANIE ZERO-TRUST (AES-256-GCM)
                 Wszystkie pliki, dokumenty oraz hasła umieszczone w Sejfie CyberSentry są szyfrowane wyłącznie lokalnie na Twoim urządzeniu algorytmem AES-256-GCM z derywacją klucza PBKDF2WithHmacSHA256 i losowymi wektorami 96-bit. Dane jawne nigdy nie opuszczają urządzenia.
@@ -164,9 +164,10 @@ class LegalDocumentPdfGenerator(private val context: Context) {
                 This Subscription Contract is concluded electronically between SyncPower Dev & IT Solutions (Licensor) and the verified primary Key Holder account owner (Licensee).
 
                 2. LICENSE TIERS & FEATURE ENTITLEMENTS
-                • Free Shield: Core antivirus package auditing, diagnostics, AES-256 local vault, and up to 10 registered endpoints.
-                • Premium Shield: Expanded multi-device protection (up to 25 devices), priority cloud sync, advanced VPN routing, automated invoice & compliance PDF generation, and Sub-Account Member management.
-                • Pro Ultimate SOC: Unlimited mobile and PC Workstation endpoints, obfuscated VPN modes, full multi-page forensic PDF reporting, priority support inbox, and full family/enterprise Sub-Account orchestration.
+                • Free Shield: Core antivirus package auditing, diagnostics, AES-256 local vault, and up to 2 registered endpoints.
+                • Pro Shield: Expanded multi-device protection (up to 5 devices), priority cloud sync, full VPN (50+ servers), automated invoice & compliance PDF generation, and Sub-Account Member management.
+                • Ultimate SOC: Up to 10 mobile and PC Workstation endpoints, dedicated IP, obfuscated VPN modes, full multi-page forensic PDF reporting, and remote Lock/Wipe orchestration.
+                • Business Fleet MDM: Up to 50 company devices, unified IT Admin dashboard, compliance auditing, and OTA update deployment.
 
                 3. AUTOMATED ACTIVATION & MEMBERSHIP KEY
                 Upon verified checkout confirmation via PayPal QR, Stripe, Google Pay, or Apple Pay, CyberSentry immediately upgrades the account profile, activates tier-specific protection modules, generates a unique Membership Key (CS-MEM-XXX-XXXX-XXXX), and archives both the tax invoice PDF and license confirmation in your Account panel and In-App Inbox.
@@ -179,9 +180,10 @@ class LegalDocumentPdfGenerator(private val context: Context) {
                 Niniejsza Umowa zostaje zawarta elektronicznie pomiędzy SyncPower Dev & IT Solutions (Licencjodawcą) a zweryfikowanym właścicielem konta głównego Key Holder (Licencjobiorcą).
 
                 2. PAKIETY LICENCYJNE I ZAKRES FUNKCJI
-                • Free Shield: Podstawowy audyt pakietów, diagnostyka urządzenia, lokalny Sejf AES-256 oraz ochrona do 10 urządzeń.
-                • Premium Shield: Ochrona do 25 urządzeń, priorytetowa synchronizacja chmurowa, zaawansowany VPN, automatyczne faktury PDF oraz zarządzanie subkontami członków.
-                • Pro Ultimate SOC: Nielimitowana liczba telefonów i stacji roboczych PC, tryby maskowania VPN, pełne raporty wielostronicowe PDF oraz priorytetowa obsługa w Skrzynce.
+                • Free Shield: Podstawowy audyt pakietów, diagnostyka urządzenia, lokalny Sejf AES-256 oraz ochrona do 2 urządzeń.
+                • Pro Shield: Ochrona do 5 urządzeń, priorytetowa synchronizacja chmurowa, pełny VPN (50+ serwerów), automatyczne faktury PDF oraz zarządzanie subkontami członków.
+                • Ultimate SOC: Do 10 telefonów i stacji roboczych PC, dedykowane IP, tryby maskowania VPN, pełne raporty wielostronicowe PDF oraz zdalny Lock/Wipe.
+                • Business Fleet MDM: Do 50 urządzeń firmowych, panel IT Admin, audyty zgodności oraz zdalne wdrażanie aktualizacji OTA.
 
                 3. AUTOMATYCZNA AKTYWACJA I KLUCZ CZŁONKOWSKI
                 Po potwierdzeniu płatności (PayPal QR, Stripe, Google Pay, Apple Pay) aplikacja natychmiast aktywuje wybrane funkcje pakietu, generuje unikalny Klucz Członkowski (CS-MEM-XXX-XXXX-XXXX) oraz zapisuje fakturę PDF i potwierdzenie w zakładce Konto i Skrzynce.
@@ -368,7 +370,7 @@ class LegalDocumentPdfGenerator(private val context: Context) {
                 • Application Name: CyberSentry — Security & Network Suite
                 • Official Publisher: SyncPower Dev&IT Solutions, Llanelli, Swansea, Wales, United Kingdom (Post Only)
                 • Android Package ID: com.aistudio.cybersentry.kxvqpm
-                • Release Edition: Production v4.2 Zero-Trust Build
+                • Release Edition: Production v6.0 Zero-Trust Build
 
                 2. RUNTIME INTEGRITY & ANTI-TAMPER CONTROLS
                 • 60-Second Rotating Protection Code verifying active anti-tamper guard session.
@@ -767,7 +769,7 @@ class LegalDocumentPdfGenerator(private val context: Context) {
             putExtra(Intent.EXTRA_SUBJECT, "CyberSentry Official Document & Contract: $title")
             putExtra(
                 Intent.EXTRA_TEXT,
-                "Attached is the official CyberSentry SOC v4.2 holographic PDF document ($title).\n" +
+                "Attached is the official CyberSentry SOC v6.0 holographic PDF document ($title).\n" +
                     "Account: ${accountEmail.ifBlank { "Verified Account" }}\n" +
                     "Support & Compliance Desk: ${com.example.data.model.CYBERSENTRY_SUPPORT_EMAIL}"
             )

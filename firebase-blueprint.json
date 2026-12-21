@@ -13,7 +13,7 @@
         "definitionVersion": { "type": "string", "description": "Current malware and phishing signature database version" },
         "protectionCodeHash": { "type": "string", "description": "Latest rotated anti-tamper integrity code prefix" },
         "lastAuditScore": { "type": "integer", "description": "Latest device security score 0..100" },
-        "planTier": { "type": "string", "enum": ["FREE", "PREMIUM", "ULTIMATE"] },
+        "planTier": { "type": "string", "enum": ["FREE", "PRO", "PREMIUM", "ULTIMATE", "BUSINESS"] },
         "billingFullName": { "type": "string" },
         "billingCompany": { "type": "string" },
         "billingTaxId": { "type": "string" },
@@ -90,7 +90,7 @@
       "properties": {
         "userId": { "type": "string" },
         "invoiceNumber": { "type": "string" },
-        "planTier": { "type": "string", "enum": ["FREE", "PREMIUM", "ULTIMATE"] },
+        "planTier": { "type": "string", "enum": ["FREE", "PRO", "PREMIUM", "ULTIMATE", "BUSINESS"] },
         "billingCycle": { "type": "string", "enum": ["MONTHLY", "YEARLY"] },
         "amountUsd": { "type": "number" },
         "taxUsd": { "type": "number" },

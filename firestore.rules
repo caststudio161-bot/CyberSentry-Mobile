@@ -54,7 +54,7 @@ service cloud.firestore {
              data.definitionVersion is string && data.definitionVersion.size() >= 1 && data.definitionVersion.size() <= 64 &&
              data.protectionCodeHash is string && data.protectionCodeHash.size() >= 4 && data.protectionCodeHash.size() <= 128 &&
              data.lastAuditScore is int && data.lastAuditScore >= 0 && data.lastAuditScore <= 100 &&
-             (!('planTier' in data) || data.planTier in ['FREE', 'PREMIUM', 'ULTIMATE']) &&
+             (!('planTier' in data) || data.planTier in ['FREE', 'PRO', 'PREMIUM', 'ULTIMATE', 'BUSINESS']) &&
              (!('billingFullName' in data) || (data.billingFullName is string && data.billingFullName.size() <= 120)) &&
              (!('billingCompany' in data) || (data.billingCompany is string && data.billingCompany.size() <= 120)) &&
              (!('billingTaxId' in data) || (data.billingTaxId is string && data.billingTaxId.size() <= 64)) &&
@@ -93,7 +93,7 @@ service cloud.firestore {
     function isValidBillingInvoice(data, userId) {
       return data.userId == userId &&
              data.invoiceNumber is string && data.invoiceNumber.size() >= 4 && data.invoiceNumber.size() <= 64 &&
-             data.planTier in ['FREE', 'PREMIUM', 'ULTIMATE'] &&
+             data.planTier in ['FREE', 'PRO', 'PREMIUM', 'ULTIMATE', 'BUSINESS'] &&
              data.billingCycle in ['MONTHLY', 'YEARLY'] &&
              data.amountUsd is number && data.amountUsd >= 0 && data.amountUsd <= 100000 &&
              data.taxUsd is number && data.taxUsd >= 0 && data.taxUsd <= 50000 &&

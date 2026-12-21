@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CYBERSENTRY MARKET</title>
+    <meta name="description" content="CYBERSENTRY MARKET - Premium digital solutions for your business">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            font-family: 'Inter', ui-sans-serif, system-ui, sans-serif; 
+        }
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+        }
+        @keyframes fade-up {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fade-in {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes slide-up {
+            from { opacity: 0; transform: translateY(50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(139, 92, 246, 0.3); }
+            50% { box-shadow: 0 0 40px rgba(139, 92, 246, 0.6); }
+        }
+        .animate-fade-up {
+            animation: fade-up 0.6s ease-out forwards;
+            opacity: 0;
+        }
+        .animate-fade-in {
+            animation: fade-in 0.6s ease-out forwards;
+            opacity: 0;
+        }
+        .animate-slide-up {
+            animation: slide-up 0.8s ease-out forwards;
+            opacity: 0;
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+        .animate-glow {
+            animation: glow 2s ease-in-out infinite;
+        }
+        .scroll-animate {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+        .scroll-animate.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, { threshold: 0.1 });
+            document.querySelectorAll('.scroll-animate').forEach(el => observer.observe(el));
+        });
+    </script>
+</head>
+<body class="antialiased"><nav class="bg-slate-950 border-slate-700 border-b sticky top-0 z-50 backdrop-blur-lg bg-opacity-95">
+    <div class="max-w-7xl mx-auto px-6 py-4">
+        <div class="flex items-center justify-between">
+            <a href="#" class="flex items-center gap-3">
+                <img src="https://panel.resellportal.com/wp-content/uploads/2026/10/1000374184.png" alt="CYBERSENTRY MARKET" class="h-8 w-auto">
+            </a>
+            <div class="hidden md:flex items-center gap-8">
+                <a href="#features" class="text-slate-400 hover:text-white text-sm font-medium transition-colors">Features</a>
+                <a href="#pricing" class="text-slate-400 hover:text-white text-sm font-medium transition-colors">Pricing</a>
+                <a href="#faq" class="text-slate-400 hover:text-white text-sm font-medium transition-colors">FAQ</a>
+            </div>
+            <a href="https://webshop.net-syncpower.com" class="bg-gradient-to-r from-[#dc2626] to-purple-600 hover:opacity-90 text-white shadow-lg shadow-purple-500/25 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200">
+                Get Started
+            </a>
+        </div>
+    </div>
+</nav><section class="bg-slate-950 relative overflow-hidden">
+    <div class="absolute inset-0 overflow-hidden">
+        <div class="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-[#dc2626] via-purple-500 to-pink-500 rounded-full opacity-20 blur-3xl"></div>
+        <div class="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-tr from-[#dc2626] via-purple-500 to-pink-500 rounded-full opacity-10 blur-3xl"></div>
+    </div>
+    <div class="max-w-7xl mx-auto px-6 py-24 lg:py-36 relative">
+        <div class="max-w-4xl mx-auto text-center animate-fade-up">
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-[#dc2626] via-purple-500 to-pink-500 text-white text-sm font-medium mb-8 shadow-lg">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                </svg>
+                <span>Trusted by 10,000+ customers</span>
+            </div>
+            <h1 class="text-4xl sm:text-5xl lg:text-7xl font-bold tracking-tight text-white mb-8 leading-[1.1]">
+                Empower Your Business Now
+            </h1>
+            <p class="text-lg sm:text-xl lg:text-2xl text-slate-400 mb-12 max-w-2xl mx-auto leading-relaxed font-light">
+                Explore essential tools for growth and security in one marketplace.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                <a href="https://webshop.net-syncpower.com" class="bg-gradient-to-r from-[#dc2626] to-purple-600 hover:opacity-90 text-white shadow-lg shadow-purple-500/25 px-8 py-4 rounded-xl text-lg font-semibold transition-all duration-200 flex items-center gap-2 group">
+                    Get Started
+                    <svg class="w-5 h-5 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                    </svg>
+                </a>
+                <a href="#features" class="bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 px-8 py-4 rounded-xl text-lg font-semibold transition-all duration-200">
+                    Learn More
+                </a>
+            </div>
+            <div class="mt-16 flex flex-wrap justify-center items-center gap-8 opacity-60">
+                <span class="text-slate-400 text-sm">Trusted by teams at</span>
+                <div class="flex items-center gap-8">
+                    <div class="text-slate-500 font-semibold text-lg">Acme Inc</div>
+                    <div class="text-slate-500 font-semibold text-lg">GlobalTech</div>
+                    <div class="text-slate-500 font-semibold text-lg">StartupXYZ</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section><section class="bg-black py-10 lg:py-12">
+    <div class="max-w-7xl mx-auto px-6">
+        <div class="flex flex-wrap justify-center gap-8 lg:gap-16">
+                    <div class="text-center px-6">
+            <div class="text-2xl sm:text-3xl font-bold text-white">10K+</div>
+            <div class="text-sm text-slate-400 mt-1">Happy Customers</div>
+        </div>        <div class="text-center px-6">
+            <div class="text-2xl sm:text-3xl font-bold text-white">99.9%</div>
+            <div class="text-sm text-slate-400 mt-1">Uptime</div>
+        </div>        <div class="text-center px-6">
+            <div class="text-2xl sm:text-3xl font-bold text-white">24/7</div>
+            <div class="text-sm text-slate-400 mt-1">Support</div>
+        </div>        <div class="text-center px-6">
+            <div class="text-2xl sm:text-3xl font-bold text-white">50+</div>
+            <div class="text-sm text-slate-400 mt-1">Countries</div>
+        </div>
+        </div>
+    </div>
+</section><section id="features" class="bg-slate-900 py-24 lg:py-32">
+    <div class="max-w-7xl mx-auto px-6">
+        <div class="text-center mb-16 animate-fade-up">
+            <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white mb-6">
+                Powerful Features
+            </h2>
+            <p class="text-slate-400 text-lg lg:text-xl max-w-2xl mx-auto">
+                Everything you need to succeed
+            </p>
+        </div>
+                <div class="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center py-12 lg:py-20 border-slate-700 border-b last:border-b-0">
+            <div class="lg:order-1 animate-fade-up">
+                <div class="w-12 h-12 bg-gradient-to-br from-[#dc2626] via-purple-500 to-pink-500 rounded-lg flex items-center justify-center mb-6">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                    </svg>
+                </div>
+                <h3 class="text-2xl lg:text-3xl font-bold text-white mb-4">Secure Solutions</h3>
+                <p class="text-slate-400 text-lg leading-relaxed mb-6">Protect data with top security features.</p>
+                <ul class="space-y-3">
+                    <li class="flex items-center gap-3 text-slate-400">
+                        <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                        </svg>
+                        Easy to set up and use
+                    </li>
+                    <li class="flex items-center gap-3 text-slate-400">
+                        <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                        </svg>
+                        Works on all devices
+                    </li>
+                </ul>
+            </div>
+            <div class="lg:order-2 animate-fade-up" style="animation-delay: 0.2s">
+                <div class="bg-slate-900/80 border border-slate-700/50 backdrop-blur-xl rounded-xl aspect-video flex items-center justify-center">
+                    <div class="w-20 h-20 bg-gradient-to-br from-[#dc2626] via-purple-500 to-pink-500 rounded-xl flex items-center justify-center opacity-50">
+                        <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>        <div class="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center py-12 lg:py-20 border-slate-700 border-b last:border-b-0">
+            <div class="lg:order-2 animate-fade-up">
+                <div class="w-12 h-12 bg-gradient-to-br from-[#dc2626] via-purple-500 to-pink-500 rounded-lg flex items-center justify-center mb-6">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                    </svg>
+                </div>
+                <h3 class="text-2xl lg:text-3xl font-bold text-white mb-4">Fast Setup</h3>
+                <p class="text-slate-400 text-lg leading-relaxed mb-6">Deploy tools swiftly and efficiently.</p>
+                <ul class="space-y-3">
+                    <li class="flex items-center gap-3 text-slate-400">
+                        <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                        </svg>
+                        Easy to set up and use
+                    </li>
+                    <li class="flex items-center gap-3 text-slate-400">
+                        <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                        </svg>
+                        Works on all devices
+                    </li>
+                </ul>
+            </div>
+            <div class="lg:order-1 animate-fade-up" style="animation-delay: 0.2s">
+                <div class="bg-slate-900/80 border border-slate-700/50 backdrop-blur-xl rounded-xl aspect-video flex items-center justify-center">
+                    <div class="w-20 h-20 bg-gradient-to-br from-[#dc2626] via-purple-500 to-pink-500 rounded-xl flex items-center justify-center opacity-50">
+                        <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>        <div class="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center py-12 lg:py-20 border-slate-700 border-b last:border-b-0">
+            <div class="lg:order-1 animate-fade-up">
+                <div class="w-12 h-12 bg-gradient-to-br from-[#dc2626] via-purple-500 to-pink-500 rounded-lg flex items-center justify-center mb-6">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                    </svg>
+                </div>
+                <h3 class="text-2xl lg:text-3xl font-bold text-white mb-4">Boost Performance</h3>
+                <p class="text-slate-400 text-lg leading-relaxed mb-6">Enhance your business&#039;s productivity.</p>
+                <ul class="space-y-3">
+                    <li class="flex items-center gap-3 text-slate-400">
+                        <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                        </svg>
+                        Easy to set up and use
+                    </li>
+                    <li class="flex items-center gap-3 text-slate-400">
+                        <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                        </svg>
+                        Works on all devices
+                    </li>
+                </ul>
+            </div>
+            <div class="lg:order-2 animate-fade-up" style="animation-delay: 0.2s">
+                <div class="bg-slate-900/80 border border-slate-700/50 backdrop-blur-xl rounded-xl aspect-video flex items-center justify-center">
+                    <div class="w-20 h-20 bg-gradient-to-br from-[#dc2626] via-purple-500 to-pink-500 rounded-xl flex items-center justify-center opacity-50">
+                        <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>        <div class="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center py-12 lg:py-20 border-slate-700 border-b last:border-b-0">
+            <div class="lg:order-2 animate-fade-up">
+                <div class="w-12 h-12 bg-gradient-to-br from-[#dc2626] via-purple-500 to-pink-500 rounded-lg flex items-center justify-center mb-6">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/>
+                    </svg>
+                </div>
+                <h3 class="text-2xl lg:text-3xl font-bold text-white mb-4">Global Access</h3>
+                <p class="text-slate-400 text-lg leading-relaxed mb-6">Reach customers worldwide effortlessly.</p>
+                <ul class="space-y-3">
+                    <li class="flex items-center gap-3 text-slate-400">
+                        <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                        </svg>
+                        Easy to set up and use
+                    </li>
+                    <li class="flex items-center gap-3 text-slate-400">
+                        <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                        </svg>
+                        Works on all devices
+                    </li>
+                </ul>
+            </div>
+            <div class="lg:order-1 animate-fade-up" style="animation-delay: 0.2s">
+                <div class="bg-slate-900/80 border border-slate-700/50 backdrop-blur-xl rounded-xl aspect-video flex items-center justify-center">
+                    <div class="w-20 h-20 bg-gradient-to-br from-[#dc2626] via-purple-500 to-pink-500 rounded-xl flex items-center justify-center opacity-50">
+                        <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section><section id="pricing" class="bg-slate-950 py-24 lg:py-32">
+    <div class="max-w-7xl mx-auto px-6">
+        <div class="text-center mb-16 animate-fade-up">
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-900/80 border border-slate-700/50 backdrop-blur-xl text-sm text-slate-400 mb-6">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                Pricing
+            </div>
+            <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white mb-6">
+                Simple, transparent pricing
+            </h2>
+            <p class="text-slate-400 text-lg lg:text-xl max-w-2xl mx-auto">
+                Choose the plan that works best for you. All plans include our core features.
+            </p>
+        </div>
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-5xl mx-auto items-start">
+                    <div class="bg-slate-900/80 border border-slate-700/50 backdrop-blur-xl rounded-xl p-8 relative hover:border-[{$brand_color}]/50 hover:shadow-lg hover:shadow-[{$brand_color}]/10 transition-all duration-300">
+            
+            <div class="text-center mb-6">
+                <h3 class="text-xl font-bold text-white mb-2">AI Content Engine</h3>
+                <p class="text-slate-400 text-sm">Generate effective content quickly.</p>
+            </div>
+            <ul class="space-y-1 mb-8 border-slate-700 border-t pt-6">
+                            <li class="flex items-start gap-3 py-2">
+                <svg class="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                </svg>
+                <span class="text-slate-400">Content Automation</span>
+            </li>            <li class="flex items-start gap-3 py-2">
+                <svg class="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                </svg>
+                <span class="text-slate-400">SEO Optimization</span>
+            </li>            <li class="flex items-start gap-3 py-2">
+                <svg class="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                </svg>
+                <span class="text-slate-400">Plagiarism Detection</span>
+            </li>            <li class="flex items-start gap-3 py-2">
+                <svg class="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                </svg>
+                <span class="text-slate-400">Multi-language Support</span>
+            </li>
+            </ul>
+            <a href="https://webshop.net-syncpower.com" class="block text-center bg-gradient-to-r from-[#dc2626] to-purple-600 hover:opacity-90 text-white shadow-lg shadow-purple-500/25 px-6 py-3.5 rounded-xl font-semibold transition-all duration-200">
+                Get Started
+            </a>
+        </div>        <div class="bg-slate-900/80 border border-slate-700/50 backdrop-blur-xl rounded-xl p-8 relative ring-2 ring-[#dc2626] scale-105 shadow-xl">
+                        <div class="absolute -top-4 left-1/2 -translate-x-1/2">
+                <span class="bg-gradient-to-r from-[#dc2626] via-purple-500 to-pink-500 text-white text-xs font-bold px-4 py-1.5 rounded-full shadow-lg">
+                    MOST POPULAR
+                </span>
+            </div>
+            <div class="text-center mb-6">
+                <h3 class="text-xl font-bold text-white mb-2">Social Media Growth</h3>
+                <p class="text-slate-400 text-sm">Expand your brand effortlessly.</p>
+            </div>
+            <ul class="space-y-1 mb-8 border-slate-700 border-t pt-6">
+                            <li class="flex items-start gap-3 py-2">
+                <svg class="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                </svg>
+                <span class="text-slate-400">Targeted Campaigns</span>
+            </li>            <li class="flex items-start gap-3 py-2">
+                <svg class="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                </svg>
+                <span class="text-slate-400">Engagement Analytics</span>
+            </li>            <li class="flex items-start gap-3 py-2">
+                <svg class="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                </svg>
+                <span class="text-slate-400">Growth Strategies</span>
+            </li>            <li class="flex items-start gap-3 py-2">
+                <svg class="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                </svg>
+                <span class="text-slate-400">Influencer Connections</span>
+            </li>            <li class="flex items-start gap-3 py-2">
+                <svg class="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                </svg>
+                <span class="text-slate-400">Automated Posting</span>
+            </li>
+            </ul>
+            <a href="https://webshop.net-syncpower.com" class="block text-center bg-gradient-to-r from-[#dc2626] to-purple-600 hover:opacity-90 text-white shadow-lg shadow-purple-500/25 px-6 py-3.5 rounded-xl font-semibold transition-all duration-200">
+                Get Started
+            </a>
+        </div>        <div class="bg-slate-900/80 border border-slate-700/50 backdrop-blur-xl rounded-xl p-8 relative hover:border-[{$brand_color}]/50 hover:shadow-lg hover:shadow-[{$brand_color}]/10 transition-all duration-300">
+            
+            <div class="text-center mb-6">
+                <h3 class="text-xl font-bold text-white mb-2">Cloud Storage</h3>
+                <p class="text-slate-400 text-sm">Reliable, secure data storage.</p>
+            </div>
+            <ul class="space-y-1 mb-8 border-slate-700 border-t pt-6">
+                            <li class="flex items-start gap-3 py-2">
+                <svg class="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                </svg>
+                <span class="text-slate-400">Large Capacity</span>
+            </li>            <li class="flex items-start gap-3 py-2">
+                <svg class="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                </svg>
+                <span class="text-slate-400">Data Encryption</span>
+            </li>            <li class="flex items-start gap-3 py-2">
+                <svg class="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                </svg>
+                <span class="text-slate-400">Easy Sharing</span>
+            </li>            <li class="flex items-start gap-3 py-2">
+                <svg class="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                </svg>
+                <span class="text-slate-400">Remote Access</span>
+            </li>            <li class="flex items-start gap-3 py-2">
+                <svg class="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                </svg>
+                <span class="text-slate-400">File Synchronization</span>
+            </li>            <li class="flex items-start gap-3 py-2">
+                <svg class="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                </svg>
+                <span class="text-slate-400">Advanced Security</span>
+            </li>
+            </ul>
+            <a href="https://webshop.net-syncpower.com" class="block text-center bg-gradient-to-r from-[#dc2626] to-purple-600 hover:opacity-90 text-white shadow-lg shadow-purple-500/25 px-6 py-3.5 rounded-xl font-semibold transition-all duration-200">
+                Get Started
+            </a>
+        </div>
+        </div>
+    </div>
+</section><section class="bg-slate-950 py-24 lg:py-32">
+    <div class="max-w-7xl mx-auto px-6">
+        <div class="text-center mb-16 animate-fade-up">
+            <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white mb-6">
+                Loved by thousands
+            </h2>
+            <p class="text-slate-400 text-lg lg:text-xl max-w-2xl mx-auto">
+                See what our customers have to say
+            </p>
+        </div>
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+                    <div class="bg-slate-900/80 border border-slate-700/50 backdrop-blur-xl rounded-xl p-8 hover:border-[{$brand_color}]/50 hover:shadow-lg hover:shadow-[{$brand_color}]/10 transition-all duration-300 animate-fade-up" style="animation-delay: 0s">
+            <div class="flex gap-1 mb-6"><svg class="w-5 h-5 text-yellow-400 fill-current" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/></svg><svg class="w-5 h-5 text-yellow-400 fill-current" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/></svg><svg class="w-5 h-5 text-yellow-400 fill-current" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/></svg><svg class="w-5 h-5 text-yellow-400 fill-current" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/></svg><svg class="w-5 h-5 text-yellow-400 fill-current" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/></svg></div>
+            <blockquote class="text-white text-lg mb-8 leading-relaxed">"Using AI Content Engine, our content production doubled with improved quality."</blockquote>
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 bg-gradient-to-br from-[#dc2626] via-purple-500 to-pink-500 rounded-full flex items-center justify-center text-white font-bold text-lg">
+                    J
+                </div>
+                <div>
+                    <div class="font-semibold text-white">John D.</div>
+                    <div class="text-sm text-slate-500">Content Manager</div>
+                </div>
+            </div>
+        </div>        <div class="bg-slate-900/80 border border-slate-700/50 backdrop-blur-xl rounded-xl p-8 hover:border-[{$brand_color}]/50 hover:shadow-lg hover:shadow-[{$brand_color}]/10 transition-all duration-300 animate-fade-up" style="animation-delay: 0.1s">
+            <div class="flex gap-1 mb-6"><svg class="w-5 h-5 text-yellow-400 fill-current" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/></svg><svg class="w-5 h-5 text-yellow-400 fill-current" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/></svg><svg class="w-5 h-5 text-yellow-400 fill-current" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/></svg><svg class="w-5 h-5 text-yellow-400 fill-current" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/></svg><svg class="w-5 h-5 text-yellow-400 fill-current" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/></svg></div>
+            <blockquote class="text-white text-lg mb-8 leading-relaxed">"Social Media Growth tools helped us significantly increase our online presence."</blockquote>
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 bg-gradient-to-br from-[#dc2626] via-purple-500 to-pink-500 rounded-full flex items-center justify-center text-white font-bold text-lg">
+                    S
+                </div>
+                <div>
+                    <div class="font-semibold text-white">Sarah P.</div>
+                    <div class="text-sm text-slate-500">Marketing Director</div>
+                </div>
+            </div>
+        </div>        <div class="bg-slate-900/80 border border-slate-700/50 backdrop-blur-xl rounded-xl p-8 hover:border-[{$brand_color}]/50 hover:shadow-lg hover:shadow-[{$brand_color}]/10 transition-all duration-300 animate-fade-up" style="animation-delay: 0.2s">
+            <div class="flex gap-1 mb-6"><svg class="w-5 h-5 text-yellow-400 fill-current" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/></svg><svg class="w-5 h-5 text-yellow-400 fill-current" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/></svg><svg class="w-5 h-5 text-yellow-400 fill-current" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/></svg><svg class="w-5 h-5 text-yellow-400 fill-current" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/></svg><svg class="w-5 h-5 text-yellow-400 fill-current" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/></svg></div>
+            <blockquote class="text-white text-lg mb-8 leading-relaxed">"Cloud Storage keeps our data secure and accessible anywhere."</blockquote>
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 bg-gradient-to-br from-[#dc2626] via-purple-500 to-pink-500 rounded-full flex items-center justify-center text-white font-bold text-lg">
+                    M
+                </div>
+                <div>
+                    <div class="font-semibold text-white">Mike W.</div>
+                    <div class="text-sm text-slate-500">IT Specialist</div>
+                </div>
+            </div>
+        </div>
+        </div>
+    </div>
+</section><section id="faq" class="bg-slate-900 py-24 lg:py-32">
+    <div class="max-w-3xl mx-auto px-6">
+        <div class="text-center mb-16 animate-fade-up">
+            <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-white mb-6">
+                Frequently Asked Questions
+            </h2>
+            <p class="text-slate-400 text-lg">
+                Everything you need to know about our products and services
+            </p>
+        </div>
+        <div class="space-y-4">
+                    <div class="bg-slate-900/80 border border-slate-700/50 backdrop-blur-xl rounded-xl overflow-hidden">
+            <button 
+                onclick="toggleFaq('faq-item-0')" 
+                class="w-full px-6 py-5 text-left flex items-center justify-between gap-4 text-white font-medium hover:bg-opacity-50 transition-colors"
+            >
+                <span class="text-left">How secure is the cloud storage?</span>
+                <svg id="faq-item-0-icon" class="w-5 h-5 flex-shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                </svg>
+            </button>
+            <div id="faq-item-0" class="hidden px-6 pb-5">
+                <p class="text-slate-400 leading-relaxed">Our cloud storage uses advanced encryption and security protocols to protect your data.</p>
+            </div>
+        </div>        <div class="bg-slate-900/80 border border-slate-700/50 backdrop-blur-xl rounded-xl overflow-hidden">
+            <button 
+                onclick="toggleFaq('faq-item-1')" 
+                class="w-full px-6 py-5 text-left flex items-center justify-between gap-4 text-white font-medium hover:bg-opacity-50 transition-colors"
+            >
+                <span class="text-left">Can AI Content Engine integrate with my CMS?</span>
+                <svg id="faq-item-1-icon" class="w-5 h-5 flex-shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                </svg>
+            </button>
+            <div id="faq-item-1" class="hidden px-6 pb-5">
+                <p class="text-slate-400 leading-relaxed">Yes, it seamlessly integrates with popular CMS platforms for smooth operation.</p>
+            </div>
+        </div>        <div class="bg-slate-900/80 border border-slate-700/50 backdrop-blur-xl rounded-xl overflow-hidden">
+            <button 
+                onclick="toggleFaq('faq-item-2')" 
+                class="w-full px-6 py-5 text-left flex items-center justify-between gap-4 text-white font-medium hover:bg-opacity-50 transition-colors"
+            >
+                <span class="text-left">How often are the AI tools updated?</span>
+                <svg id="faq-item-2-icon" class="w-5 h-5 flex-shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                </svg>
+            </button>
+            <div id="faq-item-2" class="hidden px-6 pb-5">
+                <p class="text-slate-400 leading-relaxed">Our AI tools receive regular updates to incorporate the latest technological advancements.</p>
+            </div>
+        </div>        <div class="bg-slate-900/80 border border-slate-700/50 backdrop-blur-xl rounded-xl overflow-hidden">
+            <button 
+                onclick="toggleFaq('faq-item-3')" 
+                class="w-full px-6 py-5 text-left flex items-center justify-between gap-4 text-white font-medium hover:bg-opacity-50 transition-colors"
+            >
+                <span class="text-left">What support is available?</span>
+                <svg id="faq-item-3-icon" class="w-5 h-5 flex-shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                </svg>
+            </button>
+            <div id="faq-item-3" class="hidden px-6 pb-5">
+                <p class="text-slate-400 leading-relaxed">We offer 24/7 support to assist you with any queries or issues.</p>
+            </div>
+        </div>
+        </div>
+    </div>
+</section>
+<script>
+function toggleFaq(id) {
+    const content = document.getElementById(id);
+    const icon = document.getElementById(id + '-icon');
+    if (content.classList.contains('hidden')) {
+        content.classList.remove('hidden');
+        icon.style.transform = 'rotate(180deg)';
+    } else {
+        content.classList.add('hidden');
+        icon.style.transform = 'rotate(0deg)';
+    }
+}
+</script><section class="bg-black py-24 lg:py-32 relative overflow-hidden">
+    <div class="absolute inset-0">
+        <div class="absolute inset-0 bg-gradient-to-br from-[#dc2626] via-purple-500 to-pink-500 opacity-20"></div>
+        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[800px] bg-gradient-to-b from-[#dc2626] via-purple-500 to-pink-500 rounded-full opacity-10 blur-3xl"></div>
+    </div>
+    <div class="max-w-4xl mx-auto px-6 text-center relative animate-fade-up">
+        <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-6 leading-tight">
+            Transform Your Business Today
+        </h2>
+        <p class="text-lg lg:text-xl text-slate-300 mb-10 max-w-2xl mx-auto">
+            Join thousands of satisfied customers worldwide.
+        </p>
+        <a href="https://webshop.net-syncpower.com" class="inline-flex items-center gap-3 bg-white text-slate-900 px-8 py-4 rounded-xl text-lg font-semibold hover:bg-slate-100 transition-all duration-200 shadow-xl group">
+            Start Now
+            <svg class="w-5 h-5 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+            </svg>
+        </a>
+    </div>
+</section><footer class="bg-black border-slate-700 border-t py-12">
+    <div class="max-w-7xl mx-auto px-6">
+        <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="flex items-center gap-3">
+                <span class="text-lg font-semibold text-white">CYBERSENTRY MARKET</span>
+            </div>
+            <div class="flex items-center gap-8">
+                <a href="https://webshop.net-syncpower.com" class="text-slate-400 hover:text-white text-sm transition-colors">Products</a>
+                <a href="#features" class="text-slate-400 hover:text-white text-sm transition-colors">Features</a>
+                <a href="#pricing" class="text-slate-400 hover:text-white text-sm transition-colors">Pricing</a>
+                <a href="#faq" class="text-slate-400 hover:text-white text-sm transition-colors">FAQ</a>
+            </div>
+            <p class="text-slate-500 text-sm">
+                © 2026 CYBERSENTRY MARKET. All rights reserved.
+            </p>
+        </div>
+    </div>
+</footer></body></html>

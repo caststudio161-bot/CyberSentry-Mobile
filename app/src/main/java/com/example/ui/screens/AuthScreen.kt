@@ -84,8 +84,11 @@ import androidx.compose.ui.unit.sp
 import androidx.credentials.CredentialManager
 import com.example.R
 import com.example.data.firebase.attemptAutoSignIn
+import com.example.data.firebase.onEmailPasswordRegisterClicked
+import com.example.data.firebase.onEmailPasswordSignInClicked
 import com.example.data.firebase.onGoogleSignInClicked
 import com.example.data.firebase.onOAuthProviderSignInClicked
+import com.example.data.firebase.onPasswordResetEmailClicked
 import com.example.data.model.ActiveSubAccountSession
 import com.example.data.model.PaymentProvider
 import com.example.data.model.SubscriptionTier
@@ -115,6 +118,7 @@ fun AuthScreen(
     skipAutoSignIn: Boolean = false,
     onAuthSuccess: () -> Unit,
     onSubAccountAuthSuccess: (ActiveSubAccountSession) -> Unit = {},
+    onOptionalRegistrationPassword: (String) -> Unit = {},
     onContinueGuest: () -> Unit,
     onToggleLanguage: () -> Unit
 ) {
@@ -127,11 +131,19 @@ fun AuthScreen(
     var isLoading by remember { mutableStateOf(false) }
     var autoChecking by remember { mutableStateOf(!skipAutoSignIn) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
+    var infoMessage by remember { mutableStateOf<String?>(null) }
+
+    // Email/Password Login fields
+    var loginPassword by remember { mutableStateOf("") }
+    var loginPasswordVisible by remember { mutableStateOf(false) }
 
     // Registration / Plan Selection draft fields (stored locally and applied upon verified Sign-In)
     var regFullName by remember { mutableStateOf("") }
     var regContactEmail by remember { mutableStateOf("") }
     var regOrganization by remember { mutableStateOf("") }
+    var regOptionalPassword by remember { mutableStateOf("") }
+    var regConfirmPassword by remember { mutableStateOf("") }
+    var regPasswordVisible by remember { mutableStateOf(false) }
     var selectedPlan by remember { mutableStateOf(SubscriptionTier.FREE) }
     var selectedRegPaymentProvider by remember { mutableStateOf(PaymentProvider.PAYPAL) }
 
@@ -172,6 +184,12 @@ fun AuthScreen(
             .putString("pending_payment_provider", selectedRegPaymentProvider.name)
             .putBoolean("pending_requires_payment", requiresPayment)
             .apply()
+        val trimmedPwd = regOptionalPassword.trim()
+        if (trimmedPwd.length >= 8) {
+            onOptionalRegistrationPassword(trimmedPwd)
+        } else {
+            onOptionalRegistrationPassword("")
+        }
     }
 
     fun launchGoogleAuth() {
@@ -217,6 +235,80 @@ fun AuthScreen(
             onAuthCancelled = {
                 isLoading = false
             }
+        )
+    }
+
+    fun launchEmailLogin() {
+        errorMessage = null
+        infoMessage = null
+        isLoading = true
+        onEmailPasswordSignInClicked(
+            email = regContactEmail,
+            password = loginPassword,
+            isPl = isPl,
+            onAuthSuccess = {
+                isLoading = false
+                loginPassword = ""
+                onAuthSuccess()
+            },
+            onAuthError = { err ->
+                isLoading = false
+                errorMessage = err
+            },
+            scope = scope
+        )
+    }
+
+    fun launchPasswordReset() {
+        errorMessage = null
+        infoMessage = null
+        isLoading = true
+        onPasswordResetEmailClicked(
+            email = regContactEmail,
+            isPl = isPl,
+            onSuccess = { msg ->
+                isLoading = false
+                infoMessage = msg
+            },
+            onError = { err ->
+                isLoading = false
+                errorMessage = err
+            },
+            scope = scope
+        )
+    }
+
+    fun launchEmailRegister() {
+        errorMessage = null
+        infoMessage = null
+        if (regOptionalPassword.length < 8) {
+            errorMessage = if (isPl) "Hasło musi mieć co najmniej 8 znaków." else "Password must be at least 8 characters."
+            return
+        }
+        if (regConfirmPassword.isNotBlank() && regOptionalPassword != regConfirmPassword) {
+            errorMessage = if (isPl) "Hasła nie są identyczne." else "Passwords do not match."
+            return
+        }
+        saveRegistrationDraft()
+        // Password is already used directly for account creation — no need to double-link
+        onOptionalRegistrationPassword("")
+        isLoading = true
+        onEmailPasswordRegisterClicked(
+            email = regContactEmail,
+            password = regOptionalPassword,
+            displayName = regFullName,
+            isPl = isPl,
+            onAuthSuccess = {
+                isLoading = false
+                regOptionalPassword = ""
+                regConfirmPassword = ""
+                onAuthSuccess()
+            },
+            onAuthError = { err ->
+                isLoading = false
+                errorMessage = err
+            },
+            scope = scope
         )
     }
 
@@ -309,43 +401,22 @@ fun AuthScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                // Frameless enlarged transparent CyberSentry Logo blending directly into HUD background
+                // Frameless dark-matched CyberSentry logo blending seamlessly into #050A14 background
                 Box(
                     modifier = Modifier
-                        .fillMaxWidth(0.92f)
-                        .widthIn(max = 330.dp)
-                        .height(186.dp)
-                        .background(
-                            Brush.radialGradient(
-                                colors = listOf(
-                                    CyberCyan.copy(alpha = 0.24f),
-                                    CyberTextPrimary.copy(alpha = 0.06f),
-                                    Color.Transparent
-                                )
-                            )
-                        )
+                        .fillMaxWidth(0.98f)
+                        .widthIn(max = 380.dp)
+                        .height(185.dp)
                         .testTag("auth_hero_logo"),
                     contentAlignment = Alignment.Center
                 ) {
                     Image(
-                        painter = painterResource(id = R.drawable.cybersentry_logo),
-                        contentDescription = "CyberSentry Security & Network Logo",
+                        painter = painterResource(id = R.drawable.cybersentry_login_logo_dark_1797855928267),
+                        contentDescription = "CyberSentry Real-Time Digital Protection & Threat Defense Logo",
                         contentScale = ContentScale.Fit,
                         modifier = Modifier.fillMaxSize()
                     )
                 }
-
-                Text(
-                    text = "CYBERSENTRY",
-                    style = MaterialTheme.typography.headlineMedium.copy(
-                        fontFamily = BrandHudFontFamily,
-                        fontSize = 25.sp,
-                        letterSpacing = 3.0.sp
-                    ),
-                    color = CyberTextPrimary,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center
-                )
                 Surface(
                     color = CyberMidnight.copy(alpha = 0.78f),
                     shape = RoundedCornerShape(8.dp),
@@ -448,6 +519,21 @@ fun AuthScreen(
                         )
                     }
                 }
+                if (infoMessage != null) {
+                    Surface(
+                        color = CyberEmerald.copy(alpha = 0.14f),
+                        shape = RoundedCornerShape(10.dp),
+                        border = BorderStroke(1.dp, CyberEmerald),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = infoMessage!!,
+                            color = CyberEmerald,
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(10.dp)
+                        )
+                    }
+                }
 
                 when (activeTab) {
                     0 -> {
@@ -483,8 +569,13 @@ fun AuthScreen(
                                 OutlinedTextField(
                                     value = regContactEmail,
                                     onValueChange = { regContactEmail = it },
-                                    label = { Text(if (isPl) "Adres e-mail konta (opcjonalnie)" else "Account email (optional)") },
+                                    label = { Text(if (isPl) "Adres e-mail konta" else "Account email") },
                                     singleLine = true,
+                                    keyboardOptions = KeyboardOptions(
+                                        keyboardType = KeyboardType.Email,
+                                        autoCorrectEnabled = false,
+                                        capitalization = KeyboardCapitalization.None
+                                    ),
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .testTag("auth_login_email_input"),
@@ -495,6 +586,109 @@ fun AuthScreen(
                                         unfocusedTextColor = CyberTextPrimary
                                     )
                                 )
+
+                                OutlinedTextField(
+                                    value = loginPassword,
+                                    onValueChange = { loginPassword = it },
+                                    label = { Text(if (isPl) "Hasło" else "Password") },
+                                    singleLine = true,
+                                    visualTransformation = if (loginPasswordVisible) {
+                                        VisualTransformation.None
+                                    } else {
+                                        PasswordVisualTransformation()
+                                    },
+                                    keyboardOptions = KeyboardOptions(
+                                        keyboardType = KeyboardType.Password,
+                                        autoCorrectEnabled = false,
+                                        capitalization = KeyboardCapitalization.None
+                                    ),
+                                    trailingIcon = {
+                                        IconButton(
+                                            onClick = { loginPasswordVisible = !loginPasswordVisible },
+                                            modifier = Modifier.testTag("auth_login_password_toggle")
+                                        ) {
+                                            Icon(
+                                                imageVector = if (loginPasswordVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                                                contentDescription = if (loginPasswordVisible) "Hide password" else "Show password",
+                                                tint = CyberCyan
+                                            )
+                                        }
+                                    },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .testTag("auth_login_password_input"),
+                                    colors = OutlinedTextFieldDefaults.colors(
+                                        focusedBorderColor = CyberCyan,
+                                        unfocusedBorderColor = CyberBorder,
+                                        focusedTextColor = CyberTextPrimary,
+                                        unfocusedTextColor = CyberTextPrimary
+                                    )
+                                )
+
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.End
+                                ) {
+                                    TextButton(
+                                        onClick = { launchPasswordReset() },
+                                        enabled = !isLoading,
+                                        modifier = Modifier.testTag("auth_forgot_password_button")
+                                    ) {
+                                        Text(
+                                            text = if (isPl) "Zapomniałeś hasła?" else "Forgot password?",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = CyberCyan
+                                        )
+                                    }
+                                }
+
+                                Button(
+                                    onClick = { launchEmailLogin() },
+                                    enabled = !isLoading && !autoChecking,
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = CyberEmerald,
+                                        contentColor = CyberObsidian
+                                    ),
+                                    shape = RoundedCornerShape(12.dp),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(52.dp)
+                                        .testTag("auth_email_login_button")
+                                ) {
+                                    if (isLoading && !autoChecking) {
+                                        CircularProgressIndicator(
+                                            modifier = Modifier.size(20.dp),
+                                            color = CyberObsidian,
+                                            strokeWidth = 2.dp
+                                        )
+                                        Spacer(Modifier.width(10.dp))
+                                        Text(
+                                            text = if (isPl) "Logowanie..." else "Signing in...",
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    } else {
+                                        Icon(Icons.Filled.Key, contentDescription = null, modifier = Modifier.size(20.dp))
+                                        Spacer(Modifier.width(8.dp))
+                                        Text(
+                                            text = if (isPl) "Zaloguj przez E-mail i Hasło" else "Sign in with Email & Password",
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                }
+
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    HorizontalDivider(modifier = Modifier.weight(1f), color = CyberBorder.copy(alpha = 0.5f))
+                                    Text(
+                                        text = if (isPl) "lub" else "or",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = CyberTextSecondary
+                                    )
+                                    HorizontalDivider(modifier = Modifier.weight(1f), color = CyberBorder.copy(alpha = 0.5f))
+                                }
 
                                 Button(
                                     onClick = { launchGoogleAuth() },
@@ -654,6 +848,84 @@ fun AuthScreen(
                                         unfocusedTextColor = CyberTextPrimary
                                     )
                                 )
+                                OutlinedTextField(
+                                    value = regOptionalPassword,
+                                    onValueChange = { regOptionalPassword = it },
+                                    label = {
+                                        Text(
+                                            if (isPl) "Hasło (aplikacja i cybersentry.syncpowerhost.com)"
+                                            else "Password (app & cybersentry.syncpowerhost.com)"
+                                        )
+                                    },
+                                    supportingText = {
+                                        Text(
+                                            text = if (isPl) {
+                                                "Min. 8 znaków. Bezpieczna autoryzacja Firebase Auth (wspólne logowanie z cybersentry.syncpowerhost.com)."
+                                            } else {
+                                                "Min. 8 chars. Secure Firebase Auth (shared login with cybersentry.syncpowerhost.com)."
+                                            },
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = CyberTextSecondary
+                                        )
+                                    },
+                                    singleLine = true,
+                                    visualTransformation = if (regPasswordVisible) {
+                                        VisualTransformation.None
+                                    } else {
+                                        PasswordVisualTransformation()
+                                    },
+                                    keyboardOptions = KeyboardOptions(
+                                        keyboardType = KeyboardType.Password,
+                                        autoCorrectEnabled = false,
+                                        capitalization = KeyboardCapitalization.None
+                                    ),
+                                    trailingIcon = {
+                                        IconButton(
+                                            onClick = { regPasswordVisible = !regPasswordVisible },
+                                            modifier = Modifier.testTag("auth_reg_password_toggle")
+                                        ) {
+                                            Icon(
+                                                imageVector = if (regPasswordVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                                                contentDescription = if (regPasswordVisible) "Hide password" else "Show password",
+                                                tint = CyberEmerald
+                                            )
+                                        }
+                                    },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .testTag("auth_reg_password_input"),
+                                    colors = OutlinedTextFieldDefaults.colors(
+                                        focusedBorderColor = CyberEmerald,
+                                        unfocusedBorderColor = CyberBorder,
+                                        focusedTextColor = CyberTextPrimary,
+                                        unfocusedTextColor = CyberTextPrimary
+                                    )
+                                )
+                                OutlinedTextField(
+                                    value = regConfirmPassword,
+                                    onValueChange = { regConfirmPassword = it },
+                                    label = { Text(if (isPl) "Powtórz hasło" else "Confirm password") },
+                                    singleLine = true,
+                                    visualTransformation = if (regPasswordVisible) {
+                                        VisualTransformation.None
+                                    } else {
+                                        PasswordVisualTransformation()
+                                    },
+                                    keyboardOptions = KeyboardOptions(
+                                        keyboardType = KeyboardType.Password,
+                                        autoCorrectEnabled = false,
+                                        capitalization = KeyboardCapitalization.None
+                                    ),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .testTag("auth_reg_confirm_password_input"),
+                                    colors = OutlinedTextFieldDefaults.colors(
+                                        focusedBorderColor = CyberEmerald,
+                                        unfocusedBorderColor = CyberBorder,
+                                        focusedTextColor = CyberTextPrimary,
+                                        unfocusedTextColor = CyberTextPrimary
+                                    )
+                                )
 
                                 Text(
                                     text = if (isPl) "Wybierz pakiet startowy:" else "Select initial subscription plan:",
@@ -667,9 +939,10 @@ fun AuthScreen(
                                     verticalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
                                     listOf(
-                                        SubscriptionTier.FREE to (if (isPl) "Free ($0)" else "Free ($0)"),
-                                        SubscriptionTier.PREMIUM to "Pro ($9.99/m)",
-                                        SubscriptionTier.ULTIMATE to "Ultimate ($19.99/m)"
+                                        SubscriptionTier.FREE to "Free (£0)",
+                                        SubscriptionTier.PRO to "Pro (£9.99/m)",
+                                        SubscriptionTier.ULTIMATE to "Ultimate (£19.99/m)",
+                                        SubscriptionTier.BUSINESS to "Business (£49.99/m)"
                                     ).forEach { (tier, label) ->
                                         FilterChip(
                                             selected = selectedPlan == tier,
@@ -738,7 +1011,7 @@ fun AuthScreen(
                                 }
 
                                 Button(
-                                    onClick = { launchGoogleAuth() },
+                                    onClick = { launchEmailRegister() },
                                     enabled = !isLoading,
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = CyberEmerald,
@@ -748,12 +1021,31 @@ fun AuthScreen(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .height(52.dp)
-                                        .testTag("auth_register_submit_btn")
+                                        .testTag("auth_email_register_button")
                                 ) {
                                     Icon(Icons.Filled.PersonAdd, contentDescription = null, modifier = Modifier.size(20.dp))
                                     Spacer(Modifier.width(8.dp))
                                     Text(
+                                        text = if (isPl) "Utwórz konto (E-mail i Hasło)" else "Create Account (Email & Password)",
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+
+                                OutlinedButton(
+                                    onClick = { launchGoogleAuth() },
+                                    enabled = !isLoading,
+                                    border = BorderStroke(1.dp, CyberCyan.copy(alpha = 0.75f)),
+                                    shape = RoundedCornerShape(12.dp),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(50.dp)
+                                        .testTag("auth_register_submit_btn")
+                                ) {
+                                    Icon(Icons.Filled.Login, contentDescription = null, tint = CyberCyan, modifier = Modifier.size(20.dp))
+                                    Spacer(Modifier.width(8.dp))
+                                    Text(
                                         text = if (isPl) "Zarejestruj i Zweryfikuj przez Google" else "Register & Verify with Google",
+                                        color = CyberCyan,
                                         fontWeight = FontWeight.Bold
                                     )
                                 }
@@ -962,22 +1254,22 @@ fun AuthScreen(
                     }
 
                     else -> {
-                        // PLAN COMPARISON PANEL (FREE vs PRO vs ULTIMATE)
+                        // PLAN COMPARISON PANEL (FREE vs PRO vs ULTIMATE vs BUSINESS)
                         PlanBreakdownCard(
                             title = if (isPl) "FREE — Podstawowa Ochrona" else "FREE — Essential Protection",
-                            price = "$0 / mo",
+                            price = "£0 / mo",
                             accent = CyberCyan,
                             selected = selectedPlan == SubscriptionTier.FREE,
                             features = if (isPl) listOf(
                                 "Antywirus: skanowanie zainstalowanych aplikacji",
                                 "Podstawowy tunel CyberSentry VPN",
                                 "Lokalny Sejf AES-256 i diagnostyka podstawowa",
-                                "Do 10 urządzeń na koncie Key Holder"
+                                "Do 2 urządzeń (Android & Web)"
                             ) else listOf(
                                 "Antivirus: installed package security scan",
                                 "Standard CyberSentry VPN encrypted tunnel",
                                 "Local AES-256 Vault & basic device diagnostics",
-                                "Up to 10 devices on Key Holder account"
+                                "Up to 2 devices (Android & Web)"
                             ),
                             onSelect = {
                                 selectedPlan = SubscriptionTier.FREE
@@ -987,48 +1279,71 @@ fun AuthScreen(
                         )
 
                         PlanBreakdownCard(
-                            title = if (isPl) "PRO PREMIUM — Pełna Ochrona Mobile & Rodzina" else "PRO PREMIUM — Complete Protection",
-                            price = "$9.99 / mo",
+                            title = if (isPl) "PRO — Pełna Ochrona Mobile & Rodzina" else "PRO — Complete Protection",
+                            price = "£9.99 / mo",
                             accent = CyberEmerald,
-                            selected = selectedPlan == SubscriptionTier.PREMIUM,
+                            selected = selectedPlan == SubscriptionTier.PRO || selectedPlan == SubscriptionTier.PREMIUM,
                             features = if (isPl) listOf(
-                                "Wszystko z planu Free + do 25 urządzeń",
+                                "Wszystko z planu Free + do 5 urządzeń",
                                 "Zapora aplikacji (App Firewall) i monitor sieci",
                                 "Anti-Theft: alarm na zdalnym urządzeniu, kamera intruza, Device Admin",
                                 "Doradca CyberSentry AI + 4-stronicowe raporty PDF z wykresami",
                                 "Subkonta Członków (Members) i faktury VAT PDF"
                             ) else listOf(
-                                "Everything in Free + up to 25 devices",
+                                "Everything in Free + up to 5 devices",
                                 "Per-App Firewall & live TrafficStats monitor",
                                 "Anti-Theft: remote target siren, intruder photo, Device Admin",
                                 "CyberSentry AI Advisor + 4-page diagnostic PDF charts",
                                 "Sub-Account Member dashboards & VAT PDF invoices"
                             ),
                             onSelect = {
-                                selectedPlan = SubscriptionTier.PREMIUM
+                                selectedPlan = SubscriptionTier.PRO
                                 activeTab = 1
                             },
                             isPl = isPl
                         )
 
                         PlanBreakdownCard(
-                            title = if (isPl) "PRO ULTIMATE — SOC Mobile + PC Workstation" else "PRO ULTIMATE — Mobile & PC SOC",
-                            price = "$19.99 / mo",
+                            title = if (isPl) "ULTIMATE — SOC Mobile + PC Workstation" else "ULTIMATE — Mobile & PC SOC",
+                            price = "£19.99 / mo",
                             accent = CyberAmber,
                             selected = selectedPlan == SubscriptionTier.ULTIMATE,
                             features = if (isPl) listOf(
-                                "Nielimitowana liczba telefonów i stacji roboczych PC",
+                                "Do 10 urządzeń mobilnych i stacji roboczych PC",
                                 "VPN z serwerami maskowanymi (Obfuscated) + Kill Switch",
                                 "Priorytetowa Skrzynka Wsparcia z ochroną anty-XSS i dokumentami PDF",
                                 "Pełny pakiet CyberSentry Fix Tools 🔧 + klucz członkowski Ultimate"
                             ) else listOf(
-                                "Unlimited mobile phones & PC Workstation SOC nodes",
+                                "Up to 10 mobile phones & PC Workstation SOC nodes",
                                 "Obfuscated VPN servers + strict Kill Switch",
                                 "Priority Anti-Spam Support Inbox & holographic legal PDF library",
                                 "Full CyberSentry Fix Tools 🔧 + Ultimate Membership Key"
                             ),
                             onSelect = {
                                 selectedPlan = SubscriptionTier.ULTIMATE
+                                activeTab = 1
+                            },
+                            isPl = isPl
+                        )
+
+                        PlanBreakdownCard(
+                            title = if (isPl) "BUSINESS — Flota Firmowa MDM" else "BUSINESS — Fleet MDM",
+                            price = "£49.99 / mo",
+                            accent = CyberViolet,
+                            selected = selectedPlan == SubscriptionTier.BUSINESS,
+                            features = if (isPl) listOf(
+                                "Do 50 urządzeń firmowych (Mobile, Web & PC)",
+                                "Panel IT Admin, audyty zgodności i zdalne wdrożenia OTA",
+                                "Centralny Anti-Theft floty i zarządzanie subkontami",
+                                "Priorytetowe faktury VAT PDF i opiekun konta"
+                            ) else listOf(
+                                "Up to 50 company devices (Mobile, Web & PC)",
+                                "IT Admin dashboard, compliance audits & OTA deployment",
+                                "Fleet Anti-Theft & sub-account orchestration",
+                                "Priority VAT PDF invoices & dedicated account manager"
+                            ),
+                            onSelect = {
+                                selectedPlan = SubscriptionTier.BUSINESS
                                 activeTab = 1
                             },
                             isPl = isPl
@@ -1075,7 +1390,7 @@ fun AuthScreen(
                     textAlign = TextAlign.Center
                 )
 
-                // Centered Bottom Version Badge: CyberSentry SOC v4.2
+                // Centered Bottom Version Badge: CyberSentry SOC v6.0
                 Surface(
                     color = CyberMidnight.copy(alpha = 0.88f),
                     shape = RoundedCornerShape(10.dp),
@@ -1083,7 +1398,7 @@ fun AuthScreen(
                     modifier = Modifier.testTag("auth_bottom_version_badge")
                 ) {
                     Text(
-                        text = "CYBERSENTRY SOC v4.2",
+                        text = "CYBERSENTRY SOC v11.0",
                         style = MaterialTheme.typography.labelMedium.copy(
                             fontFamily = BrandHudFontFamily,
                             letterSpacing = 1.6.sp

@@ -147,7 +147,7 @@ class DeviceOriginalityCertificateGenerator(private val context: Context) {
         return OriginalityCertificateData(
             certificateSerial = serialCode,
             appDisplayName = CYBERSENTRY_PRODUCT_BRAND,
-            appVersionLabel = "CyberSentry SOC v4.2 (Build $appVersionName)",
+            appVersionLabel = "CyberSentry SOC v6.0 (Build $appVersionName)",
             packageName = packageName,
             targetOs = targetOs,
             detectedHostOs = detectedHostOs,
@@ -476,9 +476,9 @@ class DeviceOriginalityCertificateGenerator(private val context: Context) {
             "CyberSentry Device Protection Support ($deviceSerial)"
         }
         val body = if (isPl) {
-            "Dzień dobry,\n\nKontakt z aplikacji CyberSentry SOC v4.2 (ID certyfikatu: $deviceSerial).\n\nOpis pytania lub problemu:\n"
+            "Dzień dobry,\n\nKontakt z aplikacji CyberSentry SOC v6.0 (ID certyfikatu: $deviceSerial).\n\nOpis pytania lub problemu:\n"
         } else {
-            "Hello SyncPower Dev&IT Solutions Support,\n\nContacting from CyberSentry SOC v4.2 (Certificate ID: $deviceSerial).\n\nInquiry or issue details:\n"
+            "Hello SyncPower Dev&IT Solutions Support,\n\nContacting from CyberSentry SOC v6.0 (Certificate ID: $deviceSerial).\n\nInquiry or issue details:\n"
         }
         return Intent(Intent.ACTION_SENDTO).apply {
             data = Uri.parse("mailto:$CYBERSENTRY_SUPPORT_EMAIL")

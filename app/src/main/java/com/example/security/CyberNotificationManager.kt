@@ -153,7 +153,7 @@ class CyberNotificationManager(private val context: Context) {
     }
 
     fun notifyUpdateSuccessful(version: String) {
-        val title = "UPDATE SUCCESSFUL • SyncPower Dev&It Solutions"
+        val title = "UPDATE SUCCESSFUL • SyncPower Dev&IT Solutions"
         val body = if (isPl()) {
             "Zaktualizowano bazę zagrożeń i moduły PC/Mobile do $version. Protected by CyberSentry Security & Network."
         } else {

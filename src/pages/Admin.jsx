@@ -1,9 +1,11 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useLanguage } from "@/lib/LanguageContext";
+import { useAuth } from "@/lib/AuthContext";
 import { base44 } from "@/api/base44Client";
-import { ADMIN_LOGIN_EMAIL, ADMIN_LOGIN_PASSWORD, SERVER_IP, SERVER_DOMAIN, APP_VERSION } from "@/lib/packages";
-import { Shield, Users, Smartphone, CreditCard, Lock, Unlock, Mail, Server, Cpu, Loader2, LogOut, Search, Ban, CheckCircle2, AlertTriangle, Bot, Send, Download, Activity, Settings as SettingsIcon, Key, Siren, MapPin, Wrench, Cloud, Image as ImageIcon, Terminal, ShieldAlert, UploadCloud } from "lucide-react";
+import { ADMIN_LOGIN_EMAIL, SERVER_IP, SERVER_DOMAIN, APP_VERSION } from "@/lib/packages";
+import { UNIFIED_ADMIN_EMAIL, isUnifiedAdminEmail } from "@/lib/unifiedBridge";
+import { Shield, Users, Smartphone, CreditCard, Lock, Unlock, Mail, Server, Loader2, CheckCircle2, AlertTriangle, Bot, Download, Activity, Siren, MapPin, Wrench, Cloud, Image as ImageIcon, Terminal, ShieldAlert, UploadCloud } from "lucide-react";
 import DevicesUpdatesPanel from "@/components/admin/DevicesUpdatesPanel";
 import AppBuilderAgent from "@/components/admin/AppBuilderAgent";
 import AdminActivityViz from "@/components/admin/AdminActivityViz";
@@ -15,14 +17,14 @@ import ApkBuilderPanel from "@/components/admin/ApkBuilderPanel";
 import ProgrammingTerminal from "@/components/admin/ProgrammingTerminal";
 import SecurityMonitor24h from "@/components/admin/SecurityMonitor24h";
 import OtaFirmwarePanel from "@/components/admin/OtaFirmwarePanel";
+import UnifiedPayoutPanel from "@/components/admin/UnifiedPayoutPanel";
+import UnifiedSyncCard from "@/components/UnifiedSyncCard";
 
 export default function Admin() {
   const { t } = useLanguage();
+  const { user, isLoadingAuth } = useAuth();
   const navigate = useNavigate();
-  const [authed, setAuthed] = useState(false);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [loginError, setLoginError] = useState("");
+  const isAuthorizedAdmin = isUnifiedAdminEmail(user?.email);
   const [tab, setTab] = useState("dashboard");
   const [profiles, setProfiles] = useState([]);
   const [devices, setDevices] = useState([]);
@@ -36,22 +38,18 @@ export default function Admin() {
   const [alarmEvents, setAlarmEvents] = useState([]);
   const [telemetry, setTelemetry] = useState([]);
   const [banners, setBanners] = useState([]);
+  const [invoices, setInvoices] = useState([]);
 
-  const handleLogin = (e) => {
-    e.preventDefault();
-    if (email === ADMIN_LOGIN_EMAIL && password === ADMIN_LOGIN_PASSWORD) {
-      setAuthed(true);
-      setLoginError("");
+  useEffect(() => {
+    if (isAuthorizedAdmin) {
       loadData();
-    } else {
-      setLoginError("Invalid admin credentials");
     }
-  };
+  }, [isAuthorizedAdmin]);
 
   const loadData = async () => {
     setLoading(true);
     try {
-      const [p, d, tk, ac, ae, tm, bn] = await Promise.all([
+      const [p, d, tk, ac, ae, tm, bn, inv] = await Promise.all([
         base44.entities.UserProfile.list(),
         base44.entities.Device.list(),
         base44.entities.SupportTicket.list(),
@@ -59,6 +57,7 @@ export default function Admin() {
         base44.entities.AlarmEvent.list("-triggered_at", 30),
         base44.entities.TelemetryReport.list("-created_date", 30),
         base44.entities.AdBanner.list("-updated_date", 50),
+        base44.entities.Invoice.list().catch(() => []),
       ]);
       setProfiles(p);
       setDevices(d);
@@ -67,6 +66,7 @@ export default function Admin() {
       setAlarmEvents(ae);
       setTelemetry(tm);
       setBanners(bn);
+      setInvoices(Array.isArray(inv) ? inv : []);
     } catch (e) {}
     setLoading(false);
   };
@@ -142,26 +142,34 @@ export default function Admin() {
     setGeminiLoading(false);
   };
 
-  // Login screen
-  if (!authed) {
+  // Single-account access gate (strictly verified session email == UNIFIED_ADMIN_EMAIL)
+  if (isLoadingAuth) {
     return (
       <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center p-4">
-        <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-8 shadow-2xl">
-          <h1 className="text-2xl font-bold mb-6 text-center">Admin Panel</h1>
-          <p className="text-slate-400 text-sm mb-6 text-center">SyncPower CyberSentry — Restricted Access</p>
-          <form onSubmit={handleLogin} className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium mb-1.5 text-slate-400">Admin Email</label>
-              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-sm focus:border-cyan-500 focus:outline-none" required />
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-1.5 text-slate-400">Password</label>
-              <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-sm focus:border-cyan-500 focus:outline-none" required />
-            </div>
-            {loginError && <p className="text-red-400 text-xs">{loginError}</p>}
-            <button type="submit" className="w-full py-2.5 rounded-lg bg-cyan-600 text-white text-sm font-semibold hover:bg-cyan-500 transition">{t("unlock")}</button>
-          </form>
-          <button onClick={() => navigate("/dashboard")} className="mt-4 text-sm text-slate-500 hover:text-slate-300 block mx-auto">← Back to app</button>
+        <Loader2 className="w-8 h-8 text-cyan-400 animate-spin" />
+      </div>
+    );
+  }
+
+  if (!isAuthorizedAdmin) {
+    return (
+      <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center p-4">
+        <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-8 shadow-2xl text-center space-y-4">
+          <Lock className="w-10 h-10 text-violet-400 mx-auto" />
+          <h1 className="text-2xl font-bold">Unified Admin Panel</h1>
+          <p className="text-slate-400 text-sm">
+            Access is bound exclusively to the single authenticated admin account:{" "}
+            <span className="font-mono text-cyan-400">{UNIFIED_ADMIN_EMAIL}</span>
+          </p>
+          <p className="text-xs text-slate-500">
+            Current session: {user?.email || "Not signed in"}
+          </p>
+          <button
+            onClick={() => navigate("/dashboard")}
+            className="w-full py-2.5 rounded-lg bg-cyan-600 text-white text-sm font-semibold hover:bg-cyan-500 transition"
+          >
+            Back to Dashboard
+          </button>
         </div>
       </div>
     );
@@ -193,10 +201,11 @@ export default function Admin() {
     <div className="min-h-screen bg-slate-950 text-slate-200 p-4 md:p-6">
       {/* Admin header */}
       <div className="flex justify-between items-center mb-6">
-        <h1 className="text-xl font-bold">Admin Panel <span className="text-slate-500 font-normal">| SyncPower CyberSentry</span></h1>
+        <h1 className="text-xl font-bold">
+          Admin Panel <span className="text-slate-500 font-normal">| {UNIFIED_ADMIN_EMAIL}</span>
+        </h1>
         <div className="flex gap-2">
           <button onClick={() => navigate("/dashboard")} className="px-3 py-1.5 rounded-lg border border-slate-700 text-xs text-slate-300 hover:bg-slate-800">Exit to App</button>
-          <button onClick={() => setAuthed(false)} className="px-3 py-1.5 rounded-lg bg-red-500/10 border border-red-500/20 text-xs text-red-400 hover:bg-red-500/20 flex items-center gap-1.5">Logout</button>
         </div>
       </div>
       
@@ -240,9 +249,19 @@ export default function Admin() {
           {!loading && tab === "security_24h" && <SecurityMonitor24h alarmEvents={alarmEvents} devices={devices} />}
           {!loading && tab === "ota_firmware" && <OtaFirmwarePanel />}
           {!loading && tab === "devices" && <DevicesUpdatesPanel />}
-          {!loading && tab === "payments" && <div className="p-6 rounded-xl bg-slate-900/40 border border-slate-800 text-slate-400">Payments Panel (Under Construction: Stripe/PayPal Integration)</div>}
-          {!loading && tab === "security" && <div className="p-6 rounded-xl bg-slate-900/40 border border-slate-800 text-slate-400">Security Panel (Under Construction: IP/VPN/File Scanning)</div>}
-          {!loading && tab === "email" && <div className="p-6 rounded-xl bg-slate-900/40 border border-slate-800 text-slate-400">Email Settings Panel (Under Construction: OAuth/Notifications)</div>}
+          {!loading && tab === "payments" && (
+            <div className="space-y-6">
+              <UnifiedPayoutPanel
+                invoicesTotalGbp={invoices.reduce((sum, inv) => sum + Number(inv?.total || inv?.amount || 0), 0)}
+              />
+              <UnifiedSyncCard
+                profile={profiles.find((p) => isUnifiedAdminEmail(p.email)) || { email: user?.email || UNIFIED_ADMIN_EMAIL, package_tier: "business" }}
+                devicesCount={devices.length}
+              />
+            </div>
+          )}
+          {!loading && tab === "security" && <div className="p-6 rounded-xl bg-slate-900/40 border border-slate-800 text-slate-400">Security Panel (Unified Android &amp; Web SOC active)</div>}
+          {!loading && tab === "email" && <div className="p-6 rounded-xl bg-slate-900/40 border border-slate-800 text-slate-400">Email Dispatch: skolawa8@gmail.com</div>}
           {!loading && tab === "codes" && <HiddenCodesPanel />}
           {!loading && tab === "banners" && <AdBannerManager />}
           {!loading && tab === "users" && (

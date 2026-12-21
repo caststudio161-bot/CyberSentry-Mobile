@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Warning
@@ -29,7 +30,9 @@ import com.example.ui.theme.*
 @Composable
 fun ScannedFilesScreen(
     scannedFiles: List<FileScanReport>,
-    onScanFileUri: (Uri) -> Unit
+    onScanFileUri: (Uri) -> Unit,
+    onDeleteScannedFile: (FileScanReport) -> Unit = {},
+    onClearAllScannedFiles: (List<FileScanReport>) -> Unit = {}
 ) {
     val strings = LocalStrings.current
 
@@ -96,12 +99,28 @@ fun ScannedFilesScreen(
         }
 
         item {
-            Text(
-                text = "Scanned Files Log (${scannedFiles.size})",
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                color = CyberTextPrimary
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Scanned Files Log (${scannedFiles.size})",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = CyberTextPrimary
+                )
+                if (scannedFiles.isNotEmpty()) {
+                    TextButton(
+                        onClick = { onClearAllScannedFiles(scannedFiles) },
+                        modifier = Modifier.testTag("clear_all_scanned_files_btn")
+                    ) {
+                        Icon(Icons.Filled.Delete, contentDescription = null, tint = CyberCrimson, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text("Clear All", color = CyberCrimson, style = MaterialTheme.typography.labelMedium)
+                    }
+                }
+            }
         }
 
         if (scannedFiles.isEmpty()) {
@@ -170,17 +189,30 @@ fun ScannedFilesScreen(
                                 }
                             }
 
-                            Surface(
-                                color = if (report.clean) CyberEmerald.copy(alpha = 0.2f) else CyberCrimson.copy(alpha = 0.2f),
-                                shape = RoundedCornerShape(8.dp)
-                            ) {
-                                Text(
-                                    text = if (report.clean) "CLEAN" else "THREAT",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = if (report.clean) CyberEmerald else CyberCrimson,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                    fontWeight = FontWeight.Bold
-                                )
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Surface(
+                                    color = if (report.clean) CyberEmerald.copy(alpha = 0.2f) else CyberCrimson.copy(alpha = 0.2f),
+                                    shape = RoundedCornerShape(8.dp)
+                                ) {
+                                    Text(
+                                        text = if (report.clean) "CLEAN" else "THREAT",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = if (report.clean) CyberEmerald else CyberCrimson,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                                IconButton(
+                                    onClick = { onDeleteScannedFile(report) },
+                                    modifier = Modifier.testTag("delete_scanned_file_${report.id}")
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Filled.Delete,
+                                        contentDescription = "Delete scanned file report",
+                                        tint = CyberCrimson,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
                             }
                         }
 

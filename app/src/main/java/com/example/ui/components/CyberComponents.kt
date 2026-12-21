@@ -115,7 +115,7 @@ fun CyberCard(
     containerColor: Color = CyberSurface,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val shape = MaterialTheme.shapes.medium
+    val shape = RoundedCornerShape(18.dp)
     Card(
         modifier = modifier,
         shape = shape,
@@ -124,21 +124,23 @@ fun CyberCard(
             width = 1.dp,
             brush = Brush.verticalGradient(
                 colors = listOf(
-                    borderColor.copy(alpha = 0.78f),
-                    borderColor.copy(alpha = 0.34f)
+                    borderColor.copy(alpha = 0.88f),
+                    borderColor.copy(alpha = 0.42f),
+                    CyberBorder.copy(alpha = 0.22f)
                 )
             )
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
         content = {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(
-                        brush = Brush.verticalGradient(
+                        brush = Brush.linearGradient(
                             colors = listOf(
                                 containerColor.copy(alpha = 0.96f),
-                                CyberMidnight.copy(alpha = 0.94f)
+                                CyberMidnight.copy(alpha = 0.95f),
+                                CyberObsidian.copy(alpha = 0.92f)
                             )
                         ),
                         shape = shape
@@ -158,15 +160,17 @@ fun StatusPill(
 ) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(8.dp),
+        shape = RoundedCornerShape(999.dp),
         color = color.copy(alpha = 0.14f),
-        border = BorderStroke(1.dp, color.copy(alpha = 0.58f))
+        border = BorderStroke(1.dp, color.copy(alpha = 0.62f))
     ) {
         Text(
             text = text,
             color = color,
-            style = MaterialTheme.typography.labelMedium,
+            style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
         )
     }

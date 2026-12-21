@@ -229,6 +229,137 @@ fun onOAuthProviderSignInClicked(
     }
 }
 
+fun onEmailPasswordSignInClicked(
+    email: String,
+    password: String,
+    isPl: Boolean,
+    onAuthSuccess: () -> Unit,
+    onAuthError: (String) -> Unit,
+    scope: CoroutineScope
+) {
+    val cleanEmail = email.trim()
+    if (!android.util.Patterns.EMAIL_ADDRESS.matcher(cleanEmail).matches()) {
+        onAuthError(if (isPl) "Podaj poprawny adres e-mail." else "Please enter a valid email address.")
+        return
+    }
+    if (password.length < 6) {
+        onAuthError(if (isPl) "Hasło musi mieć co najmniej 6 znaków." else "Password must be at least 6 characters.")
+        return
+    }
+    scope.launch {
+        try {
+            Firebase.auth.signInWithEmailAndPassword(cleanEmail, password).await()
+            onAuthSuccess()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w("Auth", "Email sign-in failed", e)
+            onAuthError(mapFirebaseEmailAuthError(e, isPl, isRegister = false))
+        }
+    }
+}
+
+fun onEmailPasswordRegisterClicked(
+    email: String,
+    password: String,
+    displayName: String,
+    isPl: Boolean,
+    onAuthSuccess: () -> Unit,
+    onAuthError: (String) -> Unit,
+    scope: CoroutineScope
+) {
+    val cleanEmail = email.trim()
+    if (!android.util.Patterns.EMAIL_ADDRESS.matcher(cleanEmail).matches()) {
+        onAuthError(if (isPl) "Podaj poprawny adres e-mail." else "Please enter a valid email address.")
+        return
+    }
+    if (password.length < 8) {
+        onAuthError(if (isPl) "Hasło musi mieć co najmniej 8 znaków." else "Password must be at least 8 characters.")
+        return
+    }
+    scope.launch {
+        try {
+            val result = Firebase.auth.createUserWithEmailAndPassword(cleanEmail, password).await()
+            val cleanName = displayName.trim()
+            if (cleanName.isNotBlank()) {
+                val req = com.google.firebase.auth.UserProfileChangeRequest.Builder()
+                    .setDisplayName(cleanName)
+                    .build()
+                runCatching { result.user?.updateProfile(req)?.await() }
+            }
+            onAuthSuccess()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w("Auth", "Email registration failed", e)
+            onAuthError(mapFirebaseEmailAuthError(e, isPl, isRegister = true))
+        }
+    }
+}
+
+fun onPasswordResetEmailClicked(
+    email: String,
+    isPl: Boolean,
+    onSuccess: (String) -> Unit,
+    onError: (String) -> Unit,
+    scope: CoroutineScope
+) {
+    val cleanEmail = email.trim()
+    if (!android.util.Patterns.EMAIL_ADDRESS.matcher(cleanEmail).matches()) {
+        onError(
+            if (isPl) "Wpisz swój adres e-mail powyżej, aby wysłać link resetu hasła."
+            else "Enter your email address above to receive a password reset link."
+        )
+        return
+    }
+    scope.launch {
+        try {
+            Firebase.auth.sendPasswordResetEmail(cleanEmail).await()
+            onSuccess(
+                if (isPl) "Link do zresetowania hasła został wysłany na $cleanEmail."
+                else "Password reset link sent to $cleanEmail."
+            )
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w("Auth", "Password reset failed", e)
+            onError(mapFirebaseEmailAuthError(e, isPl, isRegister = false))
+        }
+    }
+}
+
+private fun mapFirebaseEmailAuthError(e: Exception, isPl: Boolean, isRegister: Boolean): String {
+    val code = (e as? FirebaseAuthException)?.errorCode.orEmpty()
+    val raw = e.localizedMessage.orEmpty()
+    return when {
+        code == "ERROR_OPERATION_NOT_ALLOWED" || raw.contains("OPERATION_NOT_ALLOWED", ignoreCase = true) ->
+            if (isPl) "Logowanie e-mail/hasło wymaga włączenia metody 'Email/Password' w konsoli Firebase Authentication. Możesz też zalogować się kontem Google."
+            else "Email/password sign-in requires enabling the 'Email/Password' provider in Firebase Authentication Console. You can also sign in with Google."
+        code == "ERROR_EMAIL_ALREADY_IN_USE" || raw.contains("already in use", ignoreCase = true) ->
+            if (isPl) "Ten adres e-mail jest już zarejestrowany. Użyj zakładki Logowanie."
+            else "This email address is already registered. Please use the Sign In tab."
+        code == "ERROR_WEAK_PASSWORD" ->
+            if (isPl) "Hasło jest zbyt słabe — użyj min. 8 znaków."
+            else "Password is too weak — please use at least 8 characters."
+        code == "ERROR_INVALID_EMAIL" ->
+            if (isPl) "Nieprawidłowy format adresu e-mail."
+            else "Invalid email address format."
+        code == "ERROR_USER_NOT_FOUND" || code == "ERROR_WRONG_PASSWORD" || code == "ERROR_INVALID_CREDENTIAL" ->
+            if (isPl) "Nieprawidłowy e-mail lub hasło."
+            else "Invalid email or password."
+        code == "ERROR_TOO_MANY_REQUESTS" ->
+            if (isPl) "Zbyt wiele prób logowania. Spróbuj ponownie za chwilę."
+            else "Too many failed attempts. Please try again shortly."
+        else -> raw.ifBlank {
+            if (isRegister) {
+                if (isPl) "Nie udało się utworzyć konta." else "Unable to create account."
+            } else {
+                if (isPl) "Nie udało się zalogować." else "Unable to sign in."
+            }
+        }
+    }
+}
+
 fun signOut(
     credentialManager: CredentialManager,
     scope: CoroutineScope,

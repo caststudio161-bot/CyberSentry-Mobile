@@ -3,24 +3,25 @@ import { useLanguage } from "@/lib/LanguageContext";
 import { base44 } from "@/api/base44Client";
 import { PACKAGES } from "@/lib/packages";
 import { useRefresh } from "@/lib/refreshContext";
-import { generateEncryptedHistoryReportPdf, generateInvoiceAndContractPdf } from "@/lib/documentGenerator";
-import { User, Mail, Phone, Globe, Calendar, Shield, Key, FileText, Save, Loader2, Download, Trash2, ShieldCheck } from "lucide-react";
+import { User, Mail, Phone, Globe, Calendar, Shield, Key, FileText, Save, Loader2, Download, Trash2, CheckCircle2 } from "lucide-react";
+import { buildCertificateHTML, buildInvoiceHTML } from "@/lib/security";
 import BillingAddressCard from "@/components/profile/BillingAddressCard";
 import CompanyProfile from "@/components/profile/CompanyProfile";
 import DeleteAccountDialog from "@/components/DeleteAccountDialog";
-import toast from "react-hot-toast";
+import { computeAccountSyncCodeAsync } from "@/lib/unifiedBridge";
 
 export default function Profile() {
   const { t } = useLanguage();
   const { setRefreshHandler } = useRefresh();
   const [profile, setProfile] = useState(null);
   const [devices, setDevices] = useState([]);
-  const [scans, setScans] = useState([]);
-  const [invoices, setInvoices] = useState([]);
   const [editing, setEditing] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [showDelete, setShowDelete] = useState(false);
+  const [cert, setCert] = useState(null);
+  const [invoice, setInvoice] = useState(null);
+  const [showDeleteAccount, setShowDeleteAccount] = useState(false);
+  const [autoSyncCode, setAutoSyncCode] = useState("");
 
   useEffect(() => {
     loadProfile();
@@ -36,27 +37,37 @@ export default function Profile() {
       const me = await base44.auth.me();
       const profiles = await base44.entities.UserProfile.filter({ email: me.email });
       if (profiles.length > 0) {
-        const p = profiles[0];
-        setProfile(p);
-        const devs = await base44.entities.Device.filter({ profile_id: p.id });
+        setProfile(profiles[0]);
+        const certs = await base44.entities.Certificate.filter({ profile_id: profiles[0].id });
+        if (certs.length > 0) setCert(certs[0]);
+        const invs = await base44.entities.Invoice.filter({ profile_id: profiles[0].id });
+        if (invs.length > 0) setInvoice(invs[0]);
+        const devs = await base44.entities.Device.filter({ profile_id: profiles[0].id });
         setDevices(devs);
-        const scs = await base44.entities.ScanLog.filter({ profile_id: p.id });
-        setScans(scs);
-
-        // Load invoices from localStorage
-        const savedInvoices = JSON.parse(localStorage.getItem(`cybersentry_invoices_${p.id}`) || "[]");
-        if (savedInvoices.length === 0) {
-          savedInvoices.push({
-            invoice_number: "INV-2026-PAID-9918",
-            amount: "£14.99",
-            date: new Date().toLocaleString(),
-            status: "Paid (PayPal)"
-          });
-        }
-        setInvoices(savedInvoices);
+        computeAccountSyncCodeAsync(profiles[0].id, profiles[0].email)
+          .then((code) => setAutoSyncCode(code))
+          .catch(() => {});
       }
     } catch (e) {}
     setLoading(false);
+  };
+
+  const handleDeleteCertificate = async () => {
+    if (!cert?.id) return;
+    if (!window.confirm("Delete this security certificate?")) return;
+    try {
+      await base44.entities.Certificate.delete(cert.id);
+      setCert(null);
+    } catch (_) {}
+  };
+
+  const handleDeleteInvoice = async () => {
+    if (!invoice?.id) return;
+    if (!window.confirm("Delete this invoice record?")) return;
+    try {
+      await base44.entities.Invoice.delete(invoice.id);
+      setInvoice(null);
+    } catch (_) {}
   };
 
   const handleSave = async () => {
@@ -70,16 +81,18 @@ export default function Profile() {
         tax_id: profile.tax_id,
       });
       setEditing(false);
-      toast.success("Profile updated successfully");
-    } catch (e) {
-      toast.error("Failed to update profile");
-    }
+    } catch (e) {}
     setSaving(false);
   };
 
-  const handleDownloadEncryptedReport = () => {
-    generateEncryptedHistoryReportPdf({ profile, scans, invoices });
-    toast.success("Encrypted security history report PDF downloaded successfully!");
+  const downloadHTML = (html, filename) => {
+    const blob = new Blob([html], { type: "text/html" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   if (loading) {
@@ -90,22 +103,16 @@ export default function Profile() {
     return <div className="p-6 text-center text-slate-400">Please register to view your profile.</div>;
   }
 
+  const pkg = PACKAGES[profile.package_tier];
+
   return (
-    <div className="p-6 max-w-4xl mx-auto space-y-6 text-white">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">{t("profile")}</h1>
-          <p className="text-slate-400 text-sm">{t("accountDetails")} & Membership Hub</p>
-        </div>
-        <button
-          onClick={handleDownloadEncryptedReport}
-          className="px-4 py-2.5 bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 font-bold rounded-xl text-xs hover:opacity-90 flex items-center gap-2 shadow-lg shadow-cyan-500/20"
-        >
-          <Download className="w-4 h-4" /> Export Encrypted PDF Report
-        </button>
+    <div className="p-6 max-w-4xl mx-auto space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold">{t("profile")}</h1>
+        <p className="text-slate-400 text-sm">{t("accountDetails")}</p>
       </div>
 
-      {/* Company profile */}
+      {/* Company profile — business accounts only */}
       <CompanyProfile profile={profile} devices={devices} onProfileChange={setProfile} />
 
       {/* Profile header */}
@@ -118,7 +125,7 @@ export default function Profile() {
             <h2 className="font-bold text-lg">{profile.first_name} {profile.last_name}</h2>
             <p className="text-sm text-slate-400">{profile.email}</p>
             <div className="flex items-center gap-2 mt-2">
-              <span className="text-xs px-2.5 py-1 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 uppercase font-bold">{profile.package_tier}</span>
+              <span className="text-xs px-2.5 py-1 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 uppercase">{profile.package_tier}</span>
               <span className="text-xs text-slate-500">{profile.max_devices} {t("myDevices")}</span>
             </div>
           </div>
@@ -129,6 +136,17 @@ export default function Profile() {
             {editing ? t("cancel") : "Edit"}
           </button>
         </div>
+      </div>
+
+      {/* Automatic Background Account Sync Indicator */}
+      <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/30 px-4 py-2.5 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2 text-xs text-emerald-300 font-semibold">
+          <CheckCircle2 className="w-4 h-4 shrink-0" />
+          <span>Automatic sync active · cybersentry.syncpowerhost.com</span>
+        </div>
+        {autoSyncCode && (
+          <span className="text-[11px] font-mono text-cyan-300">{autoSyncCode}</span>
+        )}
       </div>
 
       {/* Personal info */}
@@ -151,7 +169,7 @@ export default function Profile() {
         )}
       </div>
 
-      {/* Billing & address */}
+      {/* Billing & address — PIN-gated view/change */}
       <BillingAddressCard profile={profile} onProfileChange={setProfile} />
 
       {/* License & keys */}
@@ -159,8 +177,8 @@ export default function Profile() {
         <h3 className="font-semibold mb-4 flex items-center gap-2"><Key className="w-5 h-5 text-cyan-400" />{t("licenseKey")}</h3>
         <div className="space-y-3">
           <div className="p-3 rounded-lg bg-slate-800/30">
-            <p className="text-xs text-slate-500 mb-1">Active Membership Key</p>
-            <p className="font-mono text-cyan-400 text-sm font-bold">{profile.license_key || "SPC-KEY-2026-LIVE"}</p>
+            <p className="text-xs text-slate-500 mb-1">{t("licenseKey")}</p>
+            <p className="font-mono text-cyan-400">{profile.license_key}</p>
           </div>
           <div className="p-3 rounded-lg bg-slate-800/30">
             <p className="text-xs text-slate-500 mb-1">{t("unlockKey")}</p>
@@ -169,46 +187,77 @@ export default function Profile() {
         </div>
       </div>
 
-      {/* Last 5 Invoices */}
-      <div className="rounded-2xl bg-slate-900/40 border border-slate-800 p-6 space-y-4">
-        <div className="flex items-center justify-between">
-          <h3 className="font-semibold flex items-center gap-2"><FileText className="w-5 h-5 text-cyan-400" /> Last 5 Paid Invoices</h3>
-          <span className="text-xs text-slate-500">Official Tax Records</span>
-        </div>
-        <div className="space-y-2">
-          {invoices.slice(0, 5).map((inv, idx) => (
-            <div key={idx} className="bg-slate-950/60 border border-slate-800 rounded-xl p-3 flex items-center justify-between text-xs">
-              <div className="space-y-1">
-                <span className="font-mono font-bold text-cyan-400">{inv.invoice_number}</span>
-                <p className="text-[10px] text-slate-400">{inv.date}</p>
-              </div>
+      {/* Documents */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {/* Certificate */}
+        <div className="rounded-2xl bg-slate-900/40 border border-slate-800 p-6">
+          <h3 className="font-semibold mb-3 flex items-center gap-2"><Shield className="w-5 h-5 text-cyan-400" />{t("certificate")}</h3>
+          {cert ? (
+            <div>
+              <p className="text-xs text-slate-500 mb-1">Certificate ID</p>
+              <p className="font-mono text-sm text-cyan-400 mb-3">{cert.certificate_id}</p>
               <div className="flex items-center gap-4">
-                <span className="text-emerald-400 font-bold">{inv.amount} ({inv.status})</span>
-                <button 
-                  onClick={() => generateInvoiceAndContractPdf({ profile, packageItem: { name: profile.package_tier, price: inv.amount } })}
-                  className="px-3 py-1.5 bg-cyan-500/20 text-cyan-400 rounded-lg border border-cyan-500/30 font-bold hover:bg-cyan-500/30 flex items-center gap-1"
+                <button
+                  onClick={() => downloadHTML(buildCertificateHTML(cert), `certificate-${cert.certificate_id}.html`)}
+                  className="flex items-center gap-2 text-sm text-cyan-400 hover:underline"
                 >
-                  <Download className="w-3.5 h-3.5" /> PDF
+                  <Download className="w-4 h-4" /> {t("download")}
+                </button>
+                <button
+                  onClick={handleDeleteCertificate}
+                  className="flex items-center gap-1.5 text-sm text-red-400 hover:underline"
+                >
+                  <Trash2 className="w-4 h-4" /> Delete
                 </button>
               </div>
             </div>
-          ))}
+          ) : (
+            <p className="text-sm text-slate-500">No certificate available</p>
+          )}
+        </div>
+
+        {/* Invoice */}
+        <div className="rounded-2xl bg-slate-900/40 border border-slate-800 p-6">
+          <h3 className="font-semibold mb-3 flex items-center gap-2"><FileText className="w-5 h-5 text-cyan-400" />{t("invoice")}</h3>
+          {invoice ? (
+            <div>
+              <p className="text-xs text-slate-500 mb-1">Invoice Number</p>
+              <p className="font-mono text-sm text-cyan-400 mb-3">{invoice.invoice_number}</p>
+              <div className="flex items-center gap-4">
+                <button
+                  onClick={() => downloadHTML(buildInvoiceHTML(invoice), `invoice-${invoice.invoice_number}.html`)}
+                  className="flex items-center gap-2 text-sm text-cyan-400 hover:underline"
+                >
+                  <Download className="w-4 h-4" /> {t("download")}
+                </button>
+                <button
+                  onClick={handleDeleteInvoice}
+                  className="flex items-center gap-1.5 text-sm text-red-400 hover:underline"
+                >
+                  <Trash2 className="w-4 h-4" /> Delete
+                </button>
+              </div>
+            </div>
+          ) : (
+            <p className="text-sm text-slate-500">No invoice available (Free plan)</p>
+          )}
         </div>
       </div>
 
-      {/* Delete Account */}
-      <div className="rounded-2xl bg-red-500/5 border border-red-500/20 p-6 space-y-3">
-        <h3 className="font-semibold flex items-center gap-2 text-red-400"><Trash2 className="w-5 h-5" /> Account Deletion</h3>
-        <p className="text-sm text-slate-400">Permanently delete your profile, subscription keys, invoices, and app history.</p>
+      {/* Base44 Account Deletion */}
+      <div className="rounded-2xl bg-red-500/5 border border-red-500/20 p-5 flex items-center justify-between gap-4">
+        <div>
+          <h3 className="font-semibold text-sm text-red-300">Delete Account &amp; Data</h3>
+          <p className="text-xs text-slate-400">Permanently remove your CyberSentry account, devices, certificates, and logs.</p>
+        </div>
         <button
-          onClick={() => setShowDelete(true)}
-          className="px-5 py-2.5 rounded-lg bg-red-600 text-white text-sm font-medium hover:bg-red-500 flex items-center gap-2"
+          onClick={() => setShowDeleteAccount(true)}
+          className="px-4 py-2 rounded-lg border border-red-500/40 text-red-300 text-xs font-semibold hover:bg-red-500/15 shrink-0 flex items-center gap-1.5"
         >
-          <Trash2 className="w-4 h-4" /> Delete Account
+          <Trash2 className="w-3.5 h-3.5" /> Delete Account
         </button>
       </div>
-
-      <DeleteAccountDialog open={showDelete} onClose={() => setShowDelete(false)} />
+      <DeleteAccountDialog open={showDeleteAccount} onClose={() => setShowDeleteAccount(false)} />
     </div>
   );
 }

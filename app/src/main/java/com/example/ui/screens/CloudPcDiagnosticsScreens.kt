@@ -29,6 +29,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.CloudSync
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.Language
@@ -118,6 +119,7 @@ fun CloudPcSyncScreen(
     devices: List<ProtectedDevice>,
     accounts: List<SyncedAccount>,
     onRegisterDevice: (String, DevicePlatform, String, String, String) -> Unit,
+    onDeleteDevice: (ProtectedDevice) -> Unit = {},
     onTriggerRemoteWipe: (ProtectedDevice) -> Unit,
     onAddSyncedAccount: (String, AccountProviderType, Boolean, Boolean) -> Unit,
     onToggleAccountProtection: (SyncedAccount) -> Unit,
@@ -131,6 +133,40 @@ fun CloudPcSyncScreen(
     var showAddDeviceDialog by remember { mutableStateOf(false) }
     var showAddAccountDialog by remember { mutableStateOf(false) }
     var wipeConfirmDevice by remember { mutableStateOf<ProtectedDevice?>(null) }
+    var deleteConfirmDevice by remember { mutableStateOf<ProtectedDevice?>(null) }
+
+    if (deleteConfirmDevice != null) {
+        val dev = deleteConfirmDevice!!
+        AlertDialog(
+            onDismissRequest = { deleteConfirmDevice = null },
+            title = { Text(if (isPl) "Usuń urządzenie" else "Remove Device", color = CyberCrimson) },
+            text = {
+                Text(
+                    if (isPl) {
+                        "Czy na pewno usunąć urządzenie ${dev.name} z Twojego konta?"
+                    } else {
+                        "Are you sure you want to remove ${dev.name} from your account?"
+                    }
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        deleteConfirmDevice = null
+                        onDeleteDevice(dev)
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = CyberCrimson, contentColor = CyberTextPrimary)
+                ) {
+                    Text(if (isPl) "Usuń" else "Remove")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { deleteConfirmDevice = null }) {
+                    Text(strings.cancelBtn)
+                }
+            }
+        )
+    }
 
     if (wipeConfirmDevice != null) {
         val dev = wipeConfirmDevice!!
@@ -196,7 +232,7 @@ fun CloudPcSyncScreen(
                             Triple("Android 15", DevicePlatform.MOBILE, "Android 15"),
                             Triple("iOS 18.2", DevicePlatform.MOBILE, "iOS 18.2 (iPhone / iPad)"),
                             Triple("Windows 11", DevicePlatform.PC, "Windows 11 Pro 24H2"),
-                            Triple("Ubuntu 24.04", DevicePlatform.PC, "Ubuntu 24.04 LTS Linux")
+                            Triple("Linux Ubuntu", DevicePlatform.PC, "Linux Ubuntu 24.04 LTS")
                         ).forEach { (chipLabel, targetPlatform, osString) ->
                             FilterChip(
                                 selected = devOs == osString,
@@ -511,9 +547,9 @@ fun CloudPcSyncScreen(
                         )
                         Text(
                             text = if (isPl) {
-                                "Pakiet ${activeTier.name} (Free limit: 10 urządzeń rodziny)"
+                                "Pakiet ${activeTier.canonicalTier().name} (limit Free: 2 urządzenia)"
                             } else {
-                                "Plan ${activeTier.name} (Free tier max: 10 family devices)"
+                                "Plan ${activeTier.canonicalTier().name} (Free tier max: 2 devices)"
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = CyberTextSecondary
@@ -583,17 +619,32 @@ fun CloudPcSyncScreen(
                     )
                 }
                 Spacer(Modifier.height(10.dp))
-                OutlinedButton(
-                    onClick = { wipeConfirmDevice = device },
-                    enabled = !device.wiped,
-                    modifier = Modifier.fillMaxWidth()
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Icon(Icons.Filled.DeleteForever, contentDescription = null, tint = CyberCrimson, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        text = if (device.wiped) strings.remoteWipeDoneLabel else strings.remoteWipeActionLabel,
-                        color = CyberCrimson
-                    )
+                    OutlinedButton(
+                        onClick = { wipeConfirmDevice = device },
+                        enabled = !device.wiped,
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(Icons.Filled.DeleteForever, contentDescription = null, tint = CyberCrimson, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            text = if (device.wiped) strings.remoteWipeDoneLabel else strings.remoteWipeActionLabel,
+                            color = CyberCrimson,
+                            maxLines = 1
+                        )
+                    }
+                    OutlinedButton(
+                        onClick = { deleteConfirmDevice = device },
+                        border = BorderStroke(1.dp, CyberCrimson.copy(alpha = 0.7f)),
+                        modifier = Modifier.testTag("delete_device_btn_${device.id}")
+                    ) {
+                        Icon(Icons.Filled.Delete, contentDescription = if (isPl) "Usuń urządzenie" else "Remove device", tint = CyberCrimson, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text(if (isPl) "Usuń" else "Remove", color = CyberCrimson, maxLines = 1)
+                    }
                 }
             }
         }
@@ -1180,7 +1231,7 @@ fun DiagnosticsScreen(
             }
         }
 
-        // SyncPower Dev&It Solutions Branding & About Card
+        // SyncPower Dev&IT Solutions Branding & About Card
         item {
             CyberCard(
                 modifier = Modifier

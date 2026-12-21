@@ -28,9 +28,6 @@ import QuarantineVault from "@/components/dashboard/QuarantineVault";
 import SecurityReportCard from "@/components/dashboard/SecurityReportCard";
 import SecurityHub from "@/components/dashboard/SecurityHub";
 import VulnerabilityScannerPanel from "@/components/dashboard/VulnerabilityScannerPanel";
-import RealtimeRadarWidget from "@/components/dashboard/RealtimeRadarWidget";
-import CyberSentryTvPlayer from "@/components/dashboard/CyberSentryTvPlayer";
-import CloudVaultSyncCard from "@/components/dashboard/CloudVaultSyncCard";
 
 export default function Dashboard() {
   const { t } = useLanguage();
@@ -163,13 +160,6 @@ export default function Dashboard() {
 
       {/* Security & Data Protection — all features in one place */}
       <SecurityHub />
-
-      {/* Real-Time Threat Detection Radar & CyberSentry TV Stream */}
-      <div className="grid grid-cols-1 gap-4">
-        <RealtimeRadarWidget />
-        <CyberSentryTvPlayer />
-        <CloudVaultSyncCard />
-      </div>
 
       {/* Real-Time System Vulnerability Scanner for Mobile & PC connected devices */}
       <VulnerabilityScannerPanel profile={profile} devices={devices} />

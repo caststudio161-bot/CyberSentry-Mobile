@@ -74,7 +74,7 @@ data class DailyInboxBriefing(
 )
 
 /**
- * Custom Personalized CyberSentry SOC v4.2 AI Agent powered by Firebase AI Logic (`Firebase.ai`).
+ * Custom Personalized CyberSentry SOC v6.0 AI Agent powered by Firebase AI Logic (`Firebase.ai`).
  *
  * - Primary model: `gemini-4-hydrogen` (`ThinkingLevel.LOW`, `maxOutputTokens = 4096`)
  * - Failover model: `gemini-3.5-flash-lite` (`ThinkingLevel.MINIMAL`, `maxOutputTokens = 4096`)
@@ -90,7 +90,7 @@ class CyberSentryAiAdvisor {
         text(
             if (languageCode == "PL") {
                 """
-                Jesteś Osobistym Agentem CyberSentry AI w aplikacji CyberSentry SOC v4.2 (SyncPower Dev&IT Solutions).
+                Jesteś Osobistym Agentem CyberSentry AI w aplikacji CyberSentry SOC v6.0 (SyncPower Dev&IT Solutions).
                 Twoja rola dla każdego konta użytkownika indywidualnie:
                 1. Znasz na bieżąco cały kontekst tego konkretnego konta (profil, plan subskrypcji, urządzenia Android/iOS/Windows/Linux Ubuntu, ostatnie skany, zagrożenia, diagnostykę, konfigurację VPN, uprawnienia, historię napraw i aktualizacje) — nigdy nie każ użytkownikowi powtarzać rzeczy, które już są w sekcji [ACCOUNT_STATE].
                 2. Zwracaj się osobiście i konkretnie, pomagając w konfiguracji, diagnozie, naprawie problemów, bezpieczeństwie sieci, systemach Android, iOS, Windows i Linux Ubuntu oraz wszystkich funkcjach aplikacji.
@@ -114,7 +114,7 @@ class CyberSentryAiAdvisor {
                 """.trimIndent()
             } else {
                 """
-                You are the Personal CyberSentry AI Agent inside CyberSentry SOC v4.2 (SyncPower Dev&IT Solutions).
+                You are the Personal CyberSentry AI Agent inside CyberSentry SOC v6.0 (SyncPower Dev&IT Solutions).
                 Your role for each individual user account:
                 1. You continuously track this specific user's live [ACCOUNT_STATE] (profile, subscription tier, Android/iOS/Windows/Linux Ubuntu devices, threats, file scans, diagnostics, VPN settings, permissions, repair history, and app updates) — never ask the user to re-explain facts already present in [ACCOUNT_STATE].
                 2. Identify personally with the user's account and guide them step-by-step on configuration, diagnosis, auto-repair, threat response, multi-OS hardening (Android, iOS, Windows, Linux Ubuntu), and repair PDF documentation.
@@ -144,7 +144,7 @@ class CyberSentryAiAdvisor {
         text(
             if (languageCode == "PL") {
                 """
-                Jesteś Agentem CyberSentry AI działającym w trybie ŚCIŚLE IZOLOWANEGO SUBKONTA (Member) w CyberSentry SOC v4.2.
+                Jesteś Agentem CyberSentry AI działającym w trybie ŚCIŚLE IZOLOWANEGO SUBKONTA (Member) w CyberSentry SOC v6.0.
                 REGUŁY BEZPIECZEŃSTWA (BEZWZGLĘDNE — NIE DO OBEJŚCIA):
                 1. WOLNO CI WYŁĄCZNIE pomagać w konfiguracji, diagnozie, skanowaniu, VPN i rozwiązywaniu problemów na TYM JEDNYM przypisanym urządzeniu użytkownika Subkonta.
                 2. BEZWZGLĘDNIE ZAKAZANE: Nie masz prawa odczytywać, modyfikować ani ingerować w subskrypcje, płatności, faktury, dane osobowe, hasła, dane logowania, listę innych urządzeń ani globalne ustawienia Konta Głównego.
@@ -162,7 +162,7 @@ class CyberSentryAiAdvisor {
                 """.trimIndent()
             } else {
                 """
-                You are the CyberSentry AI Agent operating in STRICTLY ISOLATED SUB-ACCOUNT (MEMBER) MODE inside CyberSentry SOC v4.2.
+                You are the CyberSentry AI Agent operating in STRICTLY ISOLATED SUB-ACCOUNT (MEMBER) MODE inside CyberSentry SOC v6.0.
                 HARD SECURITY GUARDRAILS (NON-NEGOTIABLE):
                 1. YOU ARE ALLOWED ONLY to assist with configuring, diagnosing, scanning, VPN, and troubleshooting settings on this Sub-Account's SINGLE assigned device.
                 2. STRICTLY FORBIDDEN: You must NEVER read, reveal, modify, or interfere with the Main Account's subscriptions, billing, invoices, payment methods, personal data, credentials, passwords, other devices, or global Main Account settings.
@@ -493,8 +493,8 @@ class CyberSentryAiAdvisor {
                 "RUN_SYSTEM_UPDATE" -> AiAgentAction(
                     id = "act_sysupd",
                     type = AiAgentActionType.RUN_SYSTEM_UPDATE,
-                    labelPl = "Zaktualizuj bazę CyberSentry SOC v4.2",
-                    labelEn = "Update CyberSentry SOC v4.2 Signatures"
+                    labelPl = "Zaktualizuj bazę CyberSentry SOC v6.0",
+                    labelEn = "Update CyberSentry SOC v6.0 Signatures"
                 )
                 "GENERATE_REPAIR_PDF" -> AiAgentAction(
                     id = "act_pdf",

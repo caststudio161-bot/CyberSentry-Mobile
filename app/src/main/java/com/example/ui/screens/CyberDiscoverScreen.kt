@@ -836,7 +836,11 @@ fun CyberDiscoverScreen(
                             IconButton(
                                 onClick = {
                                     val normalized = activeInputUrl.trim().let { raw ->
-                                        if (raw.startsWith("http://") || raw.startsWith("https://")) raw else "https://$raw"
+                                        when {
+                                            raw.startsWith("https://", ignoreCase = true) -> raw
+                                            raw.startsWith("http://", ignoreCase = true) -> "https://" + raw.substring(7)
+                                            else -> "https://$raw"
+                                        }
                                     }
                                     activeInputUrl = normalized
                                     browseUrl = normalized

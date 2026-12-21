@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useLanguage } from "@/lib/LanguageContext";
-import { Shield, Check, ChevronRight, ChevronLeft, Mail, Phone, User, Globe, Calendar, MapPin, Building2, Loader2, Lock, KeyRound } from "lucide-react";
+import { Check, ChevronRight, ChevronLeft, Mail, Phone, User, Globe, Calendar, MapPin, Building2, Loader2, Lock, KeyRound } from "lucide-react";
 import { PACKAGES, PACKAGE_LIST, ISSUER_NAME } from "@/lib/packages";
 import { base44 } from "@/api/base44Client";
 import { generateLicenseKey, generateCertificateId, generateInvoiceNumber, generateUnlockKey, buildRegistrationEmail } from "@/lib/security";
@@ -226,17 +226,15 @@ export default function Register() {
   };
 
   return (
-    <div className="min-h-screen bg-[#080c14] text-slate-100 flex flex-col">
+    <div className="min-h-screen bg-[#050A14] text-slate-100 flex flex-col">
       {/* Header */}
-      <div className="border-b border-slate-800/60 bg-[#0a0f1c]/80 backdrop-blur sticky top-0 z-30">
-        <div className="max-w-2xl mx-auto px-6 py-4 flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center">
-            <Shield className="w-5 h-5 text-white" />
-          </div>
-          <div>
-            <h1 className="font-bold text-sm">SyncPower CyberSentry</h1>
-            <p className="text-xs text-slate-500">{ISSUER_NAME}</p>
-          </div>
+      <div className="border-b border-slate-800/60 bg-[#050A14]/90 backdrop-blur sticky top-0 z-30">
+        <div className="max-w-2xl mx-auto px-6 py-3 flex items-center gap-3">
+          <img
+            src="/assets/cybersentry_login_logo_dark.jpg"
+            alt="SyncPower CyberSentry Mobile Security & VPN"
+            className="h-10 w-auto object-contain"
+          />
           <div className="ml-auto flex items-center gap-2">
             {[1, 2, 3, 4, 5].map((s) => (
               <div

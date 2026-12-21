@@ -33,6 +33,7 @@ import SyncPower from '@/pages/SyncPower';
 import SecondLine from '@/pages/SecondLine';
 import Telecom from '@/pages/Telecom';
 import WebShop from '@/pages/WebShop';
+import CyberSentryMarket from '@/pages/CyberSentryMarket';
 import Orders from '@/pages/Orders';
 import Diagnostics from '@/pages/Diagnostics';
 import Assistant from '@/pages/Assistant';
@@ -58,7 +59,6 @@ import DiscoverLegal from '@/pages/DiscoverLegal';
 import DiscoverHistory from '@/pages/DiscoverHistory';
 import DiscoverBookmarks from '@/pages/DiscoverBookmarks';
 import DiscoverDownloads from '@/pages/DiscoverDownloads';
-import LegalHub from '@/pages/LegalHub';
 import GeminiFab from '@/components/GeminiFab';
 import SplashScreen from '@/components/SplashScreen';
 
@@ -118,6 +118,7 @@ const AuthenticatedApp = () => {
           <Route path="/second-line" element={<SecondLine />} />
           <Route path="/telecom" element={<Telecom />} />
           <Route path="/webshop" element={<WebShop />} />
+          <Route path="/market" element={<CyberSentryMarket />} />
           <Route path="/orders" element={<Orders />} />
           <Route path="/diagnostics" element={<Diagnostics />} />
           <Route path="/management" element={<ManagementDashboard />} />
@@ -149,7 +150,6 @@ const AuthenticatedApp = () => {
           <Route path="/contact" element={<Contact />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="/privacy" element={<Privacy />} />
-          <Route path="/legal" element={<LegalHub />} />
         </Route>
       </Route>
 

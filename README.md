@@ -41,9 +41,7 @@ SyncPower CyberSentry is a professional mobile security application providing:
 
 ## Admin Access
 
-- **Admin PIN (in-app):** `6913102` — Enter in the "App Version" area in the sidebar
-- **Admin Login Email:** `skolawa8@gmail.com`
-- **Admin Login Password:** `AdminAppS0012@21`
+- **Single Admin Account:** `skolawa8@gmail.com` (authenticated session required on both Web and Android — no hardcoded password or sidebar PIN)
 
 ---
 
@@ -55,13 +53,13 @@ The app is hosted at `cybersentry.syncpowerhost.com` (server IP: 212.227.208.188
 ### APK Build (Admin Only)
 APK build information is available in the Admin Panel → Server & Build tab.
 
-1. Access the Admin Panel by entering PIN `6913102` in the app sidebar
-2. Login with admin credentials
+1. Sign in with the unified admin account (`skolawa8@gmail.com`)
+2. Open the Admin Panel from the sidebar or `/admin`
 3. Navigate to "Server & Build" tab
 4. Click "Build APK" to generate the production APK
 
 ### Version Verification
-Enter code `SPC 2026123044-907` in Settings → Verify App Authenticity to confirm this is an official CyberSentry app.
+Current unified release: `SOC v6.0 · 2026.12.18` (code `SOC-20261218-V60`).
 
 ---
 

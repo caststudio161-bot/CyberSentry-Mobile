@@ -50,6 +50,7 @@ import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.Dashboard
+import androidx.compose.material.icons.filled.DesktopWindows
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.FamilyRestroom
 import androidx.compose.material.icons.filled.Info
@@ -70,6 +71,8 @@ import androidx.compose.material.icons.filled.Phishing
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.filled.Storefront
+import androidx.compose.material.icons.filled.Usb
 import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material.icons.filled.VpnLock
 import androidx.compose.material.icons.filled.Wifi
@@ -160,13 +163,16 @@ import com.example.ui.screens.AuthScreen
 import com.example.ui.screens.CloudPcSyncScreen
 import com.example.ui.screens.CredentialBreachScreen
 import com.example.ui.screens.CyberDiscoverScreen
+import com.example.ui.screens.CyberSentryMarketScreen
 import com.example.ui.screens.DashboardScreen
+import com.example.ui.screens.DesktopProtectionScreen
 import com.example.ui.screens.PcWorkstationDashboard
 import com.example.ui.screens.FamilySafetyScreen
 import com.example.ui.screens.GuestBasicDashboard
 import com.example.ui.screens.DiagnosticsScreen
 import com.example.ui.screens.InboxScreen
 import com.example.ui.screens.NetworkMonitorScreen
+import com.example.ui.screens.ObdDiagnosticsScreen
 import com.example.ui.screens.PhishingScannerScreen
 import com.example.ui.screens.ProtectionVpnScreen
 import com.example.ui.screens.ScannedFilesScreen
@@ -239,6 +245,7 @@ fun AppContent(auth: FirebaseAuth = Firebase.auth) {
     }
 
     var showPreloader by rememberSaveable { mutableStateOf(true) }
+    var pendingOptionalRegPassword by remember { mutableStateOf("") }
 
     CompositionLocalProvider(
         LocalAppLanguage provides appLanguage,
@@ -261,6 +268,9 @@ fun AppContent(auth: FirebaseAuth = Firebase.auth) {
                         activeSubAccountSession = session
                         refreshTrigger++
                     },
+                    onOptionalRegistrationPassword = { pwd ->
+                        pendingOptionalRegPassword = pwd
+                    },
                     onContinueGuest = { forceGuestMode = true },
                     onToggleLanguage = {
                         onChangeLanguage(if (appLanguage == AppLanguage.PL) AppLanguage.EN else AppLanguage.PL)
@@ -276,7 +286,10 @@ fun AppContent(auth: FirebaseAuth = Firebase.auth) {
                         userEmail = email,
                         isGuestMode = (user == null && subSession == null),
                         activeSubAccountSession = subSession,
+                        pendingOptionalRegistrationPassword = if (subSession == null && user != null) pendingOptionalRegPassword else "",
+                        onConsumePendingRegistrationPassword = { pendingOptionalRegPassword = "" },
                         onOpenAuth = {
+                            pendingOptionalRegPassword = ""
                             if (subSession != null) {
                                 SubAccountSecurityEngine.clearActiveSession(context)
                                 activeSubAccountSession = null
@@ -285,6 +298,7 @@ fun AppContent(auth: FirebaseAuth = Firebase.auth) {
                             forceGuestMode = false
                         },
                         onSignOutDone = {
+                            pendingOptionalRegPassword = ""
                             if (subSession != null) {
                                 SubAccountSecurityEngine.clearActiveSession(context)
                                 activeSubAccountSession = null
@@ -293,6 +307,7 @@ fun AppContent(auth: FirebaseAuth = Firebase.auth) {
                             forceGuestMode = false
                         },
                         onSubAccountLogout = {
+                            pendingOptionalRegPassword = ""
                             SubAccountSecurityEngine.clearActiveSession(context)
                             activeSubAccountSession = null
                             userExplicitlySignedOut = true
@@ -328,6 +343,8 @@ fun CyberSentryShell(
     userEmail: String,
     isGuestMode: Boolean,
     activeSubAccountSession: ActiveSubAccountSession? = null,
+    pendingOptionalRegistrationPassword: String = "",
+    onConsumePendingRegistrationPassword: () -> Unit = {},
     onOpenAuth: () -> Unit,
     onSignOutDone: () -> Unit,
     onSubAccountLogout: () -> Unit = {},
@@ -363,6 +380,15 @@ fun CyberSentryShell(
             }
         }
     )
+
+    LaunchedEffect(currentUserId, pendingOptionalRegistrationPassword) {
+        if (!isSubAccountMode && !isGuestMode && pendingOptionalRegistrationPassword.isNotBlank()) {
+            val pwd = pendingOptionalRegistrationPassword
+            onConsumePendingRegistrationPassword()
+            viewModel.setPendingRegistrationPassword(pwd)
+            viewModel.applyPendingRegistrationPasswordIfNeeded()
+        }
+    }
 
     val selectedDest by viewModel.selectedDestination.collectAsStateWithLifecycle()
     val formFactorOverride by viewModel.formFactorOverride.collectAsStateWithLifecycle()
@@ -456,6 +482,9 @@ fun CyberSentryShell(
     val memberMessages by viewModel.memberMessages.collectAsStateWithLifecycle()
     val unreadMemberRequestsCount by viewModel.unreadMemberRequestsCount.collectAsStateWithLifecycle()
     val inboxEmailAlertsEnabled by viewModel.inboxEmailAlertsEnabled.collectAsStateWithLifecycle()
+    val desktopManifest by viewModel.desktopManifest.collectAsStateWithLifecycle()
+    val desktopDeltaReport by viewModel.desktopDeltaReport.collectAsStateWithLifecycle()
+    val lastDesktopDeltaApply by viewModel.lastDesktopDeltaApply.collectAsStateWithLifecycle()
 
     BackHandler(enabled = selectedDest != CyberNavDestination.DASHBOARD) {
         viewModel.selectDestination(CyberNavDestination.DASHBOARD)
@@ -565,10 +594,13 @@ fun CyberSentryShell(
         NavTabItem(CyberNavDestination.VAULT_AES256, strings.navVault, strings.navVault, Icons.Filled.EnhancedEncryption),
         NavTabItem(CyberNavDestination.ANTI_THEFT, strings.navAntiTheft, strings.navAntiTheft, Icons.Filled.LockPerson),
         NavTabItem(CyberNavDestination.CLOUD_PC_SYNC, strings.navCloudPc, strings.navCloudPc, Icons.Filled.CloudSync),
+        NavTabItem(CyberNavDestination.DESKTOP_PROTECTION, if (currentLanguage == AppLanguage.PL) "Desktop Protection (PC)" else "Desktop Protection", "Desktop", Icons.Filled.DesktopWindows),
+        NavTabItem(CyberNavDestination.OBD_DIAGNOSTICS, if (currentLanguage == AppLanguage.PL) "Diagnostyka OBD Base" else "OBD Diagnostics", "OBD Base", Icons.Filled.Usb),
         NavTabItem(CyberNavDestination.DIAGNOSTICS, strings.navDiagnostics, strings.navDiagnostics, Icons.Filled.Build),
         NavTabItem(CyberNavDestination.ACCOUNT_BILLING, strings.navAccountBilling, strings.navAccountBilling, Icons.Filled.AccountCircle),
         NavTabItem(CyberNavDestination.INBOX, if (currentLanguage == AppLanguage.PL) "Skrzynka" else "Inbox", if (currentLanguage == AppLanguage.PL) "Skrzynka" else "Inbox", Icons.Filled.Email),
         NavTabItem(CyberNavDestination.CYBER_DISCOVER, if (currentLanguage == AppLanguage.PL) "CyberSentry TV" else "CyberSentry TV", "TV", Icons.Filled.Info),
+        NavTabItem(CyberNavDestination.CYBERSENTRY_MARKET, "CyberSentry Market", "Market", Icons.Filled.Storefront),
         NavTabItem(CyberNavDestination.FAMILY_SAFETY, if (currentLanguage == AppLanguage.PL) "Członkowie i Sub-konta" else "Members & Sub-Accounts", if (currentLanguage == AppLanguage.PL) "Członkowie" else "Members", Icons.Filled.FamilyRestroom)
     )
     // Strictly hide billing/subscriptions/main account profile and member management for Sub-Accounts
@@ -643,11 +675,11 @@ fun CyberSentryShell(
                                         text = if (activeSubAccountSession != null) {
                                             "MEMBERS (SUB-ACCOUNT) • ${activeSubAccountSession.mainOwnerName}"
                                         } else if (isDesktopLayout) {
-                                            "DESKTOP CONSOLE • SOC v4.2"
+                                            "DESKTOP CONSOLE • SOC v6.0"
                                         } else if (isTabletLayout) {
-                                            "TABLET CONTROL CENTER • v4.2"
+                                            "TABLET CONTROL CENTER • v6.0"
                                         } else {
-                                            "MOBILE SHIELD • SOC v4.2"
+                                            "MOBILE SHIELD • SOC v6.0"
                                         },
                                         style = MaterialTheme.typography.labelSmall.copy(
                                             fontFamily = MonoFontFamily,
@@ -807,11 +839,11 @@ fun CyberSentryShell(
                                         text = if (activeSubAccountSession != null) {
                                             "SUB-ACCOUNT • ${activeSubAccountSession.mainOwnerName}"
                                         } else if (isDesktopLayout) {
-                                            "DESKTOP CONSOLE • SOC v4.2"
+                                            "DESKTOP CONSOLE • SOC v6.0"
                                         } else if (isTabletLayout) {
-                                            "TABLET CONTROL CENTER • v4.2"
+                                            "TABLET CONTROL CENTER • v6.0"
                                         } else {
-                                            "MOBILE SHIELD • SOC v4.2"
+                                            "MOBILE SHIELD • SOC v6.0"
                                         },
                                         style = MaterialTheme.typography.labelSmall.copy(
                                             fontFamily = MonoFontFamily,
@@ -1092,7 +1124,7 @@ fun CyberSentryShell(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "CYBERSENTRY SOC v4.2 // SYNCPOWER DEV&IT SOLUTIONS",
+                            text = "CYBERSENTRY SOC v6.0 // SYNCPOWER DEV&IT SOLUTIONS",
                             style = MaterialTheme.typography.labelSmall.copy(
                                 fontFamily = MonoFontFamily,
                                 letterSpacing = 0.9.sp
@@ -1428,7 +1460,9 @@ fun CyberSentryShell(
 
                         CyberNavDestination.SCANNED_FILES -> ScannedFilesScreen(
                             scannedFiles = scannedFiles,
-                            onScanFileUri = viewModel::scanPickedFile
+                            onScanFileUri = viewModel::scanPickedFile,
+                            onDeleteScannedFile = viewModel::deleteScannedFile,
+                            onClearAllScannedFiles = viewModel::clearAllScannedFiles
                         )
 
                         CyberNavDestination.VAULT_AES256 -> VaultScreen(
@@ -1473,6 +1507,8 @@ fun CyberSentryShell(
                             onRefreshPermissions = viewModel::refreshPermissionsAndSystemChanges,
                             onVerifyAttempt = viewModel::verifyAuthAttempt,
                             onSaveCredentials = viewModel::saveAntiTheftCredentials,
+                            onDeleteIntruderLog = viewModel::deleteIntruderLog,
+                            onClearAllIntruderLogs = viewModel::clearAllIntruderLogs,
                             audioAlertsEnabled = profile?.audioAlertsEnabled ?: true
                         )
 
@@ -1484,6 +1520,7 @@ fun CyberSentryShell(
                             devices = devices,
                             accounts = accounts,
                             onRegisterDevice = viewModel::registerNewDevice,
+                            onDeleteDevice = viewModel::deleteDevice,
                             onTriggerRemoteWipe = viewModel::triggerRemoteWipeOnDevice,
                             onAddSyncedAccount = viewModel::addOrSyncCloudAccount,
                             onToggleAccountProtection = viewModel::toggleAccountProtection,
@@ -1491,6 +1528,26 @@ fun CyberSentryShell(
                             onOpenAuth = onOpenAuth,
                             initialOs = selectedPlatformHubOs,
                             onAskAiForOs = viewModel::askAiAboutPlatform
+                        )
+
+                        CyberNavDestination.DESKTOP_PROTECTION -> DesktopProtectionScreen(
+                            isDesktopLayout = isDesktopLayout,
+                            manifest = desktopManifest,
+                            deltaReport = desktopDeltaReport,
+                            lastDeltaApply = lastDesktopDeltaApply,
+                            terminalLogs = terminalLogs,
+                            terminalBusy = terminalBusy,
+                            onCheckDeltaUpdates = viewModel::checkDesktopDeltaUpdates,
+                            onApplyDeltaUpdate = viewModel::applyDesktopDeltaUpdate,
+                            onRebuildManifest = viewModel::rebuildDesktopManifest,
+                            onExportInstaller = viewModel::exportDesktopInstaller,
+                            onExportManifest = viewModel::exportAppManifestJson,
+                            onExportLastDeltaPatch = viewModel::exportLastDeltaPatch,
+                            onRunTerminalCommand = viewModel::runTerminalCommand
+                        )
+
+                        CyberNavDestination.OBD_DIAGNOSTICS -> ObdDiagnosticsScreen(
+                            onAddDeviceToAccount = viewModel::registerNewDevice
                         )
 
                         CyberNavDestination.DIAGNOSTICS -> DiagnosticsScreen(
@@ -1532,6 +1589,7 @@ fun CyberSentryShell(
                             isGuestMode = isGuestMode,
                             isDesktopLayout = isDesktopLayout,
                             userEmail = userEmail,
+                            userId = profile?.userId.orEmpty(),
                             profile = profile,
                             devices = devices,
                             invoices = invoices,
@@ -1560,7 +1618,13 @@ fun CyberSentryShell(
                             pendingRegistrationTier = pendingRegistrationPaidTier,
                             pendingRegistrationGateway = pendingRegistrationGateway,
                             onDismissPendingRegistrationCheckout = viewModel::clearPendingRegistrationCheckout,
-                            onSaveAdminPayoutConfig = viewModel::saveAdminPayoutSettings
+                            onSaveAdminPayoutConfig = viewModel::saveAdminPayoutSettings,
+                            threats = threats,
+                            scannedFilesCount = scannedFiles.size,
+                            onDeleteDevice = viewModel::deleteDevice,
+                            onDeleteThreat = viewModel::deleteThreat,
+                            onClearAllThreats = viewModel::clearAllThreats,
+                            onRunFullScan = viewModel::runFullAntivirusScan
                         )
 
                         CyberNavDestination.INBOX -> InboxScreen(
@@ -1601,7 +1665,9 @@ fun CyberSentryShell(
                             onForwardInboxItemByEmail = viewModel::forwardInboxMessageByEmail,
                             lastSentVerificationCode = lastSentVerificationCode,
                             emailVerificationConfirmed = emailVerificationConfirmed,
-                            onVerifyEmailCode = viewModel::verifyEmailVerificationCode
+                            onVerifyEmailCode = viewModel::verifyEmailVerificationCode,
+                            onDeleteMessage = viewModel::deleteInboxMessage,
+                            onClearAllMessages = viewModel::clearAllInboxMessages
                         )
 
                         CyberNavDestination.CYBER_DISCOVER -> CyberDiscoverScreen(
@@ -1615,6 +1681,10 @@ fun CyberSentryShell(
                             onMoveStudioItemOrder = viewModel::moveTvStudioItemOrder,
                             onToggleStudioItem = viewModel::toggleTvStudioItem,
                             onDeleteStudioItem = viewModel::deleteTvStudioItem
+                        )
+
+                        CyberNavDestination.CYBERSENTRY_MARKET -> CyberSentryMarketScreen(
+                            isDesktopLayout = isDesktopLayout
                         )
 
                         CyberNavDestination.FAMILY_SAFETY -> FamilySafetyScreen(
@@ -1690,7 +1760,7 @@ fun CyberSentryShell(
             HologramSecurityReportDialog(
                 telemetry = telemetry,
                 protectionToken = protectionToken,
-                definitionVersion = profile?.definitionVersion ?: "2026.12.08-v4.2",
+                definitionVersion = profile?.definitionVersion ?: "2026.12.18-v6.0",
                 score = profile?.lastAuditScore?.toInt() ?: 94,
                 blockedThreats = threats.size,
                 encryptedFilesCount = vaultFiles.size,
