@@ -17,9 +17,13 @@ export default async function(req) {
       return Response.json({ granted: false, balance: prof?.mobile_credits ?? 0 });
     }
 
-    const prof = await base44.entities.UserProfile.get(profile_id);
+    // mobile_credits is write-protected for end users; update via service role after verifying ownership
+    const prof = await base44.asServiceRole.entities.UserProfile.get(profile_id);
+    if (!prof || (prof.email !== user.email && prof.created_by_id !== user.id && user.role !== 'admin')) {
+      return Response.json({ error: 'Forbidden' }, { status: 403 });
+    }
     const newBalance = (prof.mobile_credits || 0) + 10;
-    await base44.entities.UserProfile.update(profile_id, { mobile_credits: newBalance });
+    await base44.asServiceRole.entities.UserProfile.update(profile_id, { mobile_credits: newBalance });
     await base44.entities.WalletTransaction.create({
       profile_id,
       type: 'welcome_bonus',

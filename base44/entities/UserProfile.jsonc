@@ -143,7 +143,14 @@
     "mobile_credits": {
       "type": "number",
       "default": 0,
-      "description": "SyncPower Mobile prepaid balance (credits) for calls and SMS"
+      "description": "SyncPower Mobile prepaid balance (credits) for calls and SMS",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "account_role": {
       "type": "string",
