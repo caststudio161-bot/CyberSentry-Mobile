@@ -17,7 +17,7 @@ android {
     applicationId = "com.aistudio.cybersentry.kxvqpm"
     minSdk = "213
     targetSdktargetSdk3 = "36"
-    versionCode = "13"
+    versionCode = 14
     versionName = "13.0"
 e.l
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
