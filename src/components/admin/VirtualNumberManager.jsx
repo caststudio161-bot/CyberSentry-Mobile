@@ -48,13 +48,27 @@ export default function VirtualNumberManager({ profile }) {
     }
   };
 
+  // Encode a value for safe insertion into an HTML text context.
+  const escapeHtml = (value) =>
+    String(value ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+
   const generateContractPdf = () => {
     if (!reserved) return;
+    const safeContractId = escapeHtml(reserved.contractId);
+    const safeRegId = escapeHtml(reserved.regId);
+    const safeNumber = escapeHtml(reserved.number);
+    const safeClient = `${escapeHtml(profile?.first_name)} ${escapeHtml(profile?.last_name)}`;
     const pdfWindow = window.open("", "_blank");
+    if (!pdfWindow) return;
     pdfWindow.document.write(`
       <html>
         <head>
-          <title>Contract ${reserved.contractId}</title>
+          <title>Contract ${safeContractId}</title>
           <style>
             body { font-family: serif; padding: 50px; color: #333; }
             .header { border-bottom: 2px solid #c00; padding-bottom: 20px; margin-bottom: 30px; }
@@ -66,10 +80,10 @@ export default function VirtualNumberManager({ profile }) {
             <h1 style="color: #c00; margin:0;">SyncPower Mobile Contract</h1>
             <p>SyncPower Dev&IT Solutions | CyberSentry Security Network</p>
           </div>
-          <p><strong>Contract ID:</strong> ${reserved.contractId}</p>
-          <p><strong>Regulatory Reg ID:</strong> ${reserved.regId}</p>
-          <p><strong>Client:</strong> ${profile.first_name} ${profile.last_name}</p>
-          <p><strong>Virtual Number:</strong> ${reserved.number}</p>
+          <p><strong>Contract ID:</strong> ${safeContractId}</p>
+          <p><strong>Regulatory Reg ID:</strong> ${safeRegId}</p>
+          <p><strong>Client:</strong> ${safeClient}</p>
+          <p><strong>Virtual Number:</strong> ${safeNumber}</p>
           <p><strong>Date:</strong> ${new Date().toLocaleDateString()}</p>
           <hr/>
           <p>This number is registered in International/National Telecom Databases and complies with all relevant regulations.</p>
