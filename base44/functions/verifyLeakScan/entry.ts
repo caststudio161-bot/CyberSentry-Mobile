@@ -36,7 +36,9 @@ export default async function(req) {
     if (new Date(rec.expires_at) < new Date()) return Response.json({ error: "Code expired — request a new one" }, { status: 400 });
 
     const hash = await sha256(SALT + code);
-    if (hash !== rec.code_hash) return Response.json({ error: "Invalid authorization code" }, { status: 400 });
+    const actual = crypto.createHash('sha256').update(hash).digest();
+    const expected = crypto.createHash('sha256').update(rec.code_hash).digest();
+    if (!crypto.timingSafeEqual(actual, expected)) return Response.json({ error: "Invalid authorization code" }, { status: 400 });
 
     const label = TYPE_LABELS[rec.target_type] || "identifier";
     const prompt = `You are a data-leak analyst. Search the public internet for exposures of the following ${label}: "${rec.target_value}". Identify every public portal, service, breach database, paste site, people-search database or indexed page where this value appears or was leaked. For each, give the source name, the URL if known, the type of exposure (e.g. data breach, paste, public profile, indexed page, people-search site), and a risk level (low, medium or high). Also list the names of services and portals where this value is known to be registered or shared. Be factual and concise; if nothing is found, return empty arrays and say so in the summary. Return JSON only.`;
