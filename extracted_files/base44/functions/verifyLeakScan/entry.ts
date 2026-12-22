@@ -37,8 +37,8 @@ export default async function(req) {
     if (new Date(rec.expires_at) < new Date()) return Response.json({ error: "Code expired — request a new one" }, { status: 400 });
 
     const hash = await sha256(SALT + code);
-    const actual = crypto.createHash('sha256').update(hash).digest();
-    const expected = crypto.createHash('sha256').update(rec.code_hash).digest();
+    const actual = crypto.createHash('sha256').update(hash || '').digest();
+    const expected = crypto.createHash('sha256').update(rec.code_hash || '').digest();
     if (!crypto.timingSafeEqual(actual, expected)) return Response.json({ error: "Invalid authorization code" }, { status: 400 });
 
     const label = TYPE_LABELS[rec.target_type] || "identifier";
