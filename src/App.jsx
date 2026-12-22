@@ -10,6 +10,7 @@ import ScrollToTop from './components/ScrollToTop';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { LanguageProvider } from '@/lib/LanguageContext';
 import AppLayout from '@/components/AppLayout';
+import DeviceLockGate from '@/components/DeviceLockGate';
 // Auth pages
 import Login from '@/pages/Login';
 import Register from '@/pages/Register';
@@ -155,7 +156,9 @@ const AuthenticatedApp = () => {
 
       {/* Admin route (protected, separate layout) */}
       <Route element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />} />}>
-        <Route path="/admin" element={<Admin />} />
+        <Route element={<DeviceLockGate />}>
+          <Route path="/admin" element={<Admin />} />
+        </Route>
       </Route>
 
       {/* Lock & Alarm screens (protected, full-screen) */}
