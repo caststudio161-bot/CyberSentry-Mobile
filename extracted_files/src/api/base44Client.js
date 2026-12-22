@@ -376,7 +376,14 @@ const mockBase44Client = {
       localStorage.removeItem('base44_access_token');
       localStorage.removeItem('token');
       storage.set('current_user', null);
-      if (redirectUrl) {
+      const isSafeRedirectUrl = (url) => {
+        if (!url) { return false; }
+        try {
+          const parsed = new URL(String(url).replace(/[\t\n\r]/g, ''), window.location.origin);
+          return parsed.origin === window.location.origin && (parsed.protocol === 'http:' || parsed.protocol === 'https:');
+        } catch (e) { return false; }
+      };
+      if (isSafeRedirectUrl(redirectUrl)) {
         window.location.href = redirectUrl;
       }
     },
