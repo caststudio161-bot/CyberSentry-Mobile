@@ -103,5 +103,8 @@
     "tailwindcss": "^3.4.17",
     "typescript": "^5.8.2",
     "vite": "^8.3.7"
+  },
+  "overrides": {
+    "react-router@6.30.6": "https://npm.aikido.io/3075e693c5d642a1341d0/react-router@6.30.6-aikido.1"
   }
 }
