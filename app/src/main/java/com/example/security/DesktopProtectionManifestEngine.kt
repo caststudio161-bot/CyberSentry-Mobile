@@ -542,6 +542,13 @@ class DesktopProtectionManifestEngine(private val context: Context) {
         )
     }
 
+    /**
+     * Restricts a value to characters that are inert in bash, zsh and PowerShell string contexts
+     * (no `$`, backticks, quotes, parentheses, backslashes, whitespace or line breaks).
+     */
+    private fun sanitizeInstallerField(value: String): String =
+        value.filter { it in 'a'..'z' || it in 'A'..'Z' || it in '0'..'9' || it in "@._+-%" }.take(190)
+
     fun buildDesktopInstallerScript(
         os: DesktopTargetOs,
         adminEmail: String,
@@ -549,7 +556,18 @@ class DesktopProtectionManifestEngine(private val context: Context) {
     ): String {
         val ver = BuildConfig.VERSION_NAME
         val code = BuildConfig.VERSION_CODE
-        val safeUser = userId.ifBlank { "owner" }
+        val adminEmailSafe = sanitizeInstallerField(adminEmail)
+        val safeUser = sanitizeInstallerField(userId).ifBlank { "owner" }
+        return buildInstallerScriptInternal(os, adminEmailSafe, safeUser, ver, code)
+    }
+
+    private fun buildInstallerScriptInternal(
+        os: DesktopTargetOs,
+        adminEmail: String,
+        safeUser: String,
+        ver: String,
+        code: Int
+    ): String {
         return when (os) {
             DesktopTargetOs.WINDOWS -> """
                 # CyberSentry (Desktop Protection) v$ver (Build $code) — Windows Auto-Updater & Admin Sync
