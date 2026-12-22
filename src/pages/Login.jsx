@@ -15,13 +15,20 @@ export default function Login() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const normalizedEmail = email.trim();
+    if (!normalizedEmail || !password) {
+      setError("Enter your email address and password.");
+      return;
+    }
     setLoading(true);
     setError("");
     try {
-      await base44.auth.loginViaEmailPassword(email, password);
+      await base44.auth.loginViaEmailPassword(normalizedEmail, password);
       window.location.href = "/dashboard";
     } catch (err) {
-      setError("Invalid email or password. Please register first.");
+      setError(err?.status === 401
+        ? "Invalid email or password."
+        : (err?.message || "Login could not be completed. Please try again."));
     } finally {
       setLoading(false);
     }

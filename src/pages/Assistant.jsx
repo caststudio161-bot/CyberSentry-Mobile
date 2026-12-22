@@ -64,7 +64,18 @@ export default function Assistant() {
         <div ref={endRef} />
       </div>
       <div className="flex gap-2 pt-3 border-t border-slate-800">
-        <input value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => e.key === "Enter" && send()} placeholder="Ask the assistant…" className="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-sm focus:border-cyan-500 focus:outline-none" />
+        <input
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+              e.preventDefault();
+              send();
+            }
+          }}
+          placeholder="Ask the assistant…"
+          className="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-sm focus:border-cyan-500 focus:outline-none"
+        />
         <button onClick={send} aria-label="Send" disabled={!input.trim() || sending} className="min-h-[44px] px-4 rounded-lg bg-cyan-500 text-slate-950 text-sm font-bold flex items-center gap-2 disabled:opacity-50"><Send className="w-4 h-4" /></button>
       </div>
     </div>

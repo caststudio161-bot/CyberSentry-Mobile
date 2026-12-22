@@ -123,6 +123,74 @@ function notifySubscribers(entityName, event) {
   });
 }
 
+const mockConversations = new Map();
+const conversationSubscribers = new Map();
+
+function notifyConversation(conversationId) {
+  const conversation = mockConversations.get(conversationId);
+  if (!conversation) return;
+  (conversationSubscribers.get(conversationId) || []).forEach((callback) => {
+    try {
+      callback(conversation);
+    } catch (error) {
+      console.error(`Conversation subscriber error for ${conversationId}:`, error);
+    }
+  });
+}
+
+function buildMockLlmResponse(prompt = "", responseJsonSchema) {
+  const text = String(prompt).toLowerCase();
+  const polish = /jesteś|użytkownik:|pomoc|polsku|polski|komputer/.test(text);
+
+  if (responseJsonSchema?.properties?.commands) {
+    const slow = /woln|procesor|cpu|pamieć|pamięć|ram|memory|hang|freeze/.test(text);
+    const network = /sieć|sieci|internet|wifi|wi-fi|dns|connection/.test(text);
+    const malware = /wiru|malware|złośliw|trojan|podejrz|bezpieczeń/.test(text);
+    const commands = slow
+      ? ["tasklist /v", "wmic cpu get loadpercentage", "sfc /scannow"]
+      : network
+        ? ["ipconfig /all", "ping 1.1.1.1", "netsh winsock reset"]
+        : malware
+          ? ["Windows Security > Protection history", "sfc /verifyonly"]
+          : ["systeminfo", "ipconfig /all", "sfc /verifyonly"];
+
+    return {
+      commands,
+      analysis: polish
+        ? "Na podstawie zgłoszenia wstępnie sprawdzamy działanie systemu i warstwy sieciowej. Polecenia są diagnostyczne i nie zmieniają danych."
+        : "The report suggests a system or network check. These commands are diagnostic and do not modify user data.",
+      recommendations: polish
+        ? ["Uruchom polecenia po kolei i zapisz ich wynik.", "Nie wykonuj poleceń wymagających restartu bez potwierdzenia.", "Jeśli problem się powtarza, prześlij logi diagnostyczne."]
+        : ["Run the commands one by one and keep the output.", "Do not restart or change system settings without confirmation.", "Send the diagnostics if the issue continues."],
+      risk: slow || malware ? "medium" : "low",
+    };
+  }
+
+  if (/vpn|tunnel|sieci/.test(text)) {
+    return { response: polish
+      ? "W sekcji VPN wybierz serwer, sprawdź status połączenia i ponów próbę po zmianie sieci. Jeśli połączenie spada, włącz ponowne łączenie i sprawdź DNS. Nie wyłączaj ochrony, aby obejść problem."
+      : "Open the VPN section, select a server, and test the connection again. If it drops, retry on another network and verify DNS settings." };
+  }
+  if (/virus|antywirus|scan|scan|zagroż|threat/.test(text)) {
+    return { response: polish
+      ? "Uruchom pełne skanowanie w Antywirusie i poczekaj na zakończenie. Po wynikach przenieś wykryte elementy do kwarantanny zamiast usuwać pliki ręcznie."
+      : "Run a full antivirus scan and wait for completion. Move detected items to quarantine instead of deleting files manually." };
+  }
+  if (/esim|numer|sms|telefon|sim/.test(text)) {
+    return { response: polish
+      ? "W sekcji SyncPower Mobile wybierz odpowiednią kartę lub numer, potem sprawdź kontrakt i status instalacji eSIM. Jeśli kod QR nie działa, odczytaj ponownie profil lub uruchom instalację od nowa."
+      : "Open SyncPower Mobile, select the number or eSIM profile, and verify the contract and installation status." };
+  }
+  if (/brief|statystyk|raport|pulpit|dashboard/.test(text)) {
+    return { response: polish
+      ? "Dzisiejszy brief: sprawdź Ochronę urządzenia, ostatnie skanowanie, status VPN i alerty sieciowe. Najpierw obsłuż elementy oznaczone jako zagrożenie lub wymagające działania."
+      : "Today's brief: check device protection, the latest scan, VPN status, and network alerts. Resolve items marked as threats or requiring action first." };
+  }
+  return { response: polish
+    ? "Rozumiem. Opisz konkretnie ekran, na którym jesteś, oczekiwany rezultat i tekst błędu. Powiem, jaki przycisk lub ustawienie sprawdzić i co zadziałało nieprawidłowo."
+    : "I understand. Please provide the screen, expected result, and exact error message. I will give practical steps for that situation." };
+}
+
 function createEntityRepository(entityName) {
   return {
     list: async (sort, limit) => {
@@ -310,7 +378,7 @@ const mockBase44Client = {
         (u) => u.email.toLowerCase() === normalizedEmail && u.password === password
       );
 
-      if (!isAdmin && !userMatch && registeredUsers.length > 0) {
+      if (!isAdmin && !userMatch) {
         const err = new Error('Invalid email or password');
         err.status = 401;
         throw err;
@@ -492,26 +560,50 @@ const mockBase44Client = {
         url: 'https://images.unsplash.com/photo-1563986768609-322da13575f3?w=800',
         fileName: payload?.file?.name || 'document.pdf',
       }),
-      InvokeLLM: async ({ prompt }) => ({
-        response:
-          'CyberSentry AI Security Engine: All systems nominal. Active protection running, zero critical vulnerabilities identified.',
-      }),
+      InvokeLLM: async ({ prompt, response_json_schema }) =>
+        buildMockLlmResponse(prompt, response_json_schema),
     },
   },
 
   agents: {
-    createConversation: async (data) => ({
-      id: `conv_${Date.now()}`,
-      created_date: new Date().toISOString(),
-      ...data,
-    }),
-    addMessage: async (data) => ({
-      id: `msg_${Date.now()}`,
-      created_date: new Date().toISOString(),
-      content: 'CyberSentry Security Assistant: Query acknowledged and processed successfully.',
-      ...data,
-    }),
-    subscribeToConversation: (data, callback) => () => {},
+    createConversation: async (data) => {
+      const conversation = {
+        id: `conv_${Date.now()}`,
+        created_date: new Date().toISOString(),
+        messages: [],
+        ...data,
+      };
+      mockConversations.set(conversation.id, conversation);
+      return conversation;
+    },
+    addMessage: async (conversationOrId, message) => {
+      const conversationId = typeof conversationOrId === 'string' ? conversationOrId : conversationOrId?.id;
+      const conversation = mockConversations.get(conversationId);
+      if (!conversation) throw new Error('Conversation not found');
+
+      const userMessage = {
+        id: `msg_${Date.now()}_u`,
+        role: message.role || 'user',
+        content: message.content || '',
+      };
+      conversation.messages.push(userMessage);
+
+      const assistantMessage = {
+        id: `msg_${Date.now()}_a`,
+        role: 'assistant',
+        content: buildMockLlmResponse(`Jesteś administracyjnym agentem aplikacji. Użytkownik: ${userMessage.content}`).response,
+      };
+      conversation.messages.push(assistantMessage);
+      notifyConversation(conversationId);
+      return assistantMessage;
+    },
+    subscribeToConversation: (conversationId, callback) => {
+      if (!conversationSubscribers.has(conversationId)) {
+        conversationSubscribers.set(conversationId, new Set());
+      }
+      conversationSubscribers.get(conversationId).add(callback);
+      return () => conversationSubscribers.get(conversationId)?.delete(callback);
+    },
   },
 };
 

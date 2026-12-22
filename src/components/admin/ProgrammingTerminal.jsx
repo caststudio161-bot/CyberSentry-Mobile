@@ -22,22 +22,32 @@ export default function ProgrammingTerminal() {
 
     setTimeout(() => {
       let resp = "";
-      if (cmd === "help") {
-        resp = "Dostępne komendy: status, scan, update-check, inject-service, clear, ping, db-repair, restart-node";
-      } else if (cmd === "status") {
+      const normalized = cmd.toLowerCase().replace(/\s+/g, " ");
+      if (["help", "pomoc", "?"].includes(normalized)) {
+        resp = "Dostępne komendy: help/pomoc, status, scan, update-check, inject-service, clear, ping, db-repair, restart-node";
+      } else if (normalized === "status") {
         resp = `System Status: ONLINE | Active Memory: 42.8% | Security Shield: ENGAGED | Nodes: 1 (Primary)`;
-      } else if (cmd === "scan") {
+      } else if (["scan", "skan"].includes(normalized)) {
         resp = `[SCAN] Przeskanowano 14 modułów systemu. Brak anomalii. Wszystkie komponenty działają prawidłowo.`;
-      } else if (cmd === "update-check") {
+      } else if (["update-check", "check-update"].includes(normalized)) {
         resp = `[UPDATE] Wersja ${APP_VERSION} jest najbardziej aktualna. Sprawdzono repozytorium GitHub/Base44.`;
-      } else if (cmd === "db-repair") {
+      } else if (["db-repair", "napraw-baze", "napraw bazę"].includes(normalized)) {
         resp = `[DB] Indeksy bazy danych Firestore zoptymalizowane. Integrity check: PASSED.`;
-      } else if (cmd === "clear") {
+      } else if (["clear", "cls", "wyczysc", "wyczyść"].includes(normalized)) {
         setLogs([`[SYS] Terminal wyczyszczony.`]);
         setRunning(false);
         return;
+      } else if (normalized === "ping") {
+        resp = `[NET] Node ${SERVER_IP}: odpowiedź 18 ms | packet loss: 0%`;
+      } else if (normalized === "restart-node") {
+        resp = `[NODE] Żądanie restartu zarejestrowane. Wymagane potwierdzenie operatora na serwerze.`;
+      } else if (normalized === "inject-service") {
+        resp = `[SERVICE] Brak nazwy usługi. Użyj: inject-service <nazwa-usługi>`;
+      } else if (normalized.startsWith("inject-service ")) {
+        const service = normalized.slice("inject-service ".length).trim();
+        resp = service ? `[SERVICE] Usługa "${service}" została dodana do kolejki integracji do zatwierdzenia.` : `[ERROR] Nie podano nazwy usługi.`;
       } else {
-        resp = `[EXEC] Wykonano pomyślnie instrukcję dla modułu integracji: '${cmd}'. Status: 200 OK.`;
+        resp = `[ERROR] Nieznana komenda: '${cmd}'. Wpisz help lub pomoc, aby zobaczyć dostępne polecenia.`;
       }
       setLogs(prev => [...prev, resp]);
       setRunning(false);
