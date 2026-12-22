@@ -335,7 +335,7 @@ fun CyberSentryPrivateBrowserDialog(
                             CookieManager.getInstance().setAcceptCookie(true)
                             CookieManager.getInstance().setAcceptThirdPartyCookies(this, false)
                             settings.apply {
-                                javaScriptEnabled = true
+                                javaScriptEnabled = false
                                 domStorageEnabled = true
                                 allowFileAccess = false
                                 allowContentAccess = false
