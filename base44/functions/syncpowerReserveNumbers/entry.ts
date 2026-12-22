@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.44';
 
 const CC = '44';
+const FEE_PER_NUMBER = 5; // credits per provisioned number (matches UI REGISTRATION_FEE)
 const buildPhone = (base, suffix) => `+${CC} ${base} ${suffix}`;
 
 export default async function(req) {
@@ -34,14 +35,63 @@ export default async function(req) {
       return Response.json({ available: !taken.has(sample), sample, alternatives });
     }
 
-    // Reserve mode: create a pool reservation + consecutive eSIM numbers (PBX block)
-    const reservation = await base44.entities.NumberReservation.create({
-      business_id: business_id || profile_id,
+    // Reserve mode: authorise and charge BEFORE any persistent provisioning work.
+    // The profile is loaded with service role so the check does not depend on entity RLS,
+    // and ownership is verified against the authenticated session (never the supplied id).
+    const profile = await base44.asServiceRole.entities.UserProfile.get(profile_id).catch(() => null);
+    if (!profile) return Response.json({ error: 'Profile not found' }, { status: 404 });
+    const ownsProfile = profile.email === user.email || profile.created_by_id === user.id;
+    if (!ownsProfile && user.role !== 'admin') {
+      return Response.json({ error: 'Forbidden' }, { status: 403 });
+    }
+
+    const totalCost = numCount * FEE_PER_NUMBER;
+    const startBalance = Number(profile.mobile_credits) || 0;
+    if (startBalance < totalCost) {
+      return Response.json({ error: 'Insufficient credits', required: totalCost, balance: startBalance }, { status: 402 });
+    }
+
+    // Debit up front; any unprovisioned remainder is refunded below.
+    const debitedBalance = startBalance - totalCost;
+    await base44.asServiceRole.entities.UserProfile.update(profile.id, { mobile_credits: debitedBalance });
+    await base44.asServiceRole.entities.WalletTransaction.create({
+      profile_id: profile.id,
+      type: 'number_reservation',
+      amount: -totalCost,
+      balance_after: debitedBalance,
+      description: `SyncPower number reservation x${numCount}`,
+      reference: 'SYNCPOWER_RESERVE',
+    });
+
+    const refund = async (units) => {
+      if (units <= 0) return debitedBalance;
+      const amount = units * FEE_PER_NUMBER;
+      const restored = debitedBalance + amount;
+      await base44.asServiceRole.entities.UserProfile.update(profile.id, { mobile_credits: restored });
+      await base44.asServiceRole.entities.WalletTransaction.create({
+        profile_id: profile.id,
+        type: 'refund',
+        amount,
+        balance_after: restored,
+        description: `SyncPower number reservation refund x${units}`,
+        reference: 'SYNCPOWER_RESERVE_REFUND',
+      });
+      return restored;
+    };
+
+    let reservation;
+    try {
+      reservation = await base44.entities.NumberReservation.create({
+        business_id: business_id || profile_id,
       base_number: base,
       count: numCount,
       type: numType,
-      status: 'reserved',
-    });
+        status: 'reserved',
+      });
+    } catch (e) {
+      await refund(numCount);
+      throw e;
+    }
 
     const created = [];
     let seq = 1;
@@ -76,12 +126,15 @@ export default async function(req) {
       }
     }
 
+    // Refund any units that could not be provisioned
+    const balance = await refund(numCount - created.length);
+
     if (created.length === 0) {
       await base44.entities.NumberReservation.update(reservation.id, { status: 'failed' });
       return Response.json({ error: 'Brak wolnych końcówek dla podanego prefiksu', reservation }, { status: 409 });
     }
 
-    return Response.json({ reservation, numbers: created });
+    return Response.json({ reservation, numbers: created, balance });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }
