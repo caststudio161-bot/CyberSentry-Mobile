@@ -6,6 +6,7 @@ import { base44 } from "@/api/base44Client";
 import { APP_VERSION } from "@/lib/packages";
 import { isUnifiedAdminEmail } from "@/lib/unifiedBridge";
 import { showNotification } from "@/lib/notify";
+import { applyPendingWipe, getLocalDeviceId } from "@/lib/lostPhone";
 import AppNotifier from "@/components/AppNotifier";
 import StealthMode from "@/components/StealthMode";
 import ScrollAssistant from "@/components/ScrollAssistant";
@@ -55,6 +56,9 @@ export default function AppLayout({ children }) {
               });
             } catch (_) {}
           }
+          // Remote wipe: consume a pending wipe request addressed to this device
+          // before anything else is shown.
+          if (await applyPendingWipe(p)) { window.location.href = "/login"; return; }
           if (p.alarm_active) { navigate(p.alarm_mode === "lock_screen" ? "/alarm-lock" : "/alarm"); return; }
           if (p.device_locked && p.security_pin) { navigate("/lock"); return; }
           // Parental app-lock: if this device is paired as the child's phone and a
@@ -66,12 +70,21 @@ export default function AppLayout({ children }) {
               if (m?.parental_pin) { navigate("/app-lockout?app=Parental"); return; }
             } catch (_) {}
           }
-          unsub = base44.entities.UserProfile.subscribe((event) => {
+          const unsubDevice = base44.entities.Device.subscribe(async (event) => {
+            if (event.type === "update" && event.data?.wipe_requested && event.data?.id === getLocalDeviceId()) {
+              if (await applyPendingWipe(p)) window.location.href = "/login";
+            }
+          });
+          const unsubProfile = base44.entities.UserProfile.subscribe((event) => {
             if (event.type === "update") {
               if (event.data?.alarm_active) { showNotification("CyberSentry · Security Alert", { body: "Security alarm triggered on your device." }); navigate(event.data?.alarm_mode === "lock_screen" ? "/alarm-lock" : "/alarm"); }
               else if (event.data?.device_locked && event.data?.security_pin) { showNotification("CyberSentry · Device Locked", { body: "Your device was remotely locked." }); navigate("/lock"); }
             }
           });
+          unsub = () => {
+            if (typeof unsubDevice === "function") unsubDevice();
+            if (typeof unsubProfile === "function") unsubProfile();
+          };
         }
       } catch (_) {}
     })();

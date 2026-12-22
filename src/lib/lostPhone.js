@@ -57,21 +57,63 @@ export async function lockDevice(device, profile) {
   }
 }
 
-// App-level wipe: flag the device, clear CyberSentry local app data, then
-// lock. The OS itself is not wiped (web cannot do that), but the app's
-// stored data, vault keys and session cache are removed so the device cannot
-// access the account locally until re-authenticated.
+// Binding between this browser and the Device record it represents. Browser
+// storage is local, so a wipe can only be executed by the browser that is
+// bound to the targeted Device record.
+const LOCAL_DEVICE_KEY = "cs_local_device_id";
+
+export function bindLocalDevice(deviceId) {
+  try { if (deviceId) localStorage.setItem(LOCAL_DEVICE_KEY, deviceId); } catch { /* ignore */ }
+}
+
+export function getLocalDeviceId() {
+  try { return localStorage.getItem(LOCAL_DEVICE_KEY) || ""; } catch { return ""; }
+}
+
+// Erase everything this browser holds for the app (all local/session storage,
+// caches) and revoke the locally retained session token.
+async function eraseLocalAppData() {
+  try { await base44.auth.logout(); } catch { /* ignore */ }
+  try { localStorage.clear(); } catch { /* ignore */ }
+  try { sessionStorage.clear(); } catch { /* ignore */ }
+  try {
+    if (typeof caches !== "undefined") {
+      const keys = await caches.keys();
+      await Promise.all(keys.map((k) => caches.delete(k)));
+    }
+  } catch { /* ignore */ }
+}
+
+// Executes a pending wipe on the device that is bound to this browser. Must be
+// called by the target device (next launch / live update). Returns true when
+// local data was erased and the session revoked.
+export async function applyPendingWipe(profile, deviceRecord) {
+  const localId = getLocalDeviceId();
+  if (!localId || !profile) return false;
+  let d = deviceRecord && deviceRecord.id === localId ? deviceRecord : null;
+  try { if (!d) d = await base44.entities.Device.get(localId); } catch { return false; }
+  if (!d || d.profile_id !== profile.id || !d.wipe_requested) return false;
+  // Acknowledge while the session is still valid, then erase.
+  try { await base44.entities.Device.update(d.id, { wipe_requested: false, lost_mode: true, is_locked: true }); } catch { /* ignore */ }
+  await eraseLocalAppData();
+  return true;
+}
+
+// App-level wipe: flag the selected device so that it erases its own local
+// app data and session on next launch (or immediately if it is open), then
+// lock. Local data is erased here only when the selected device is the one
+// bound to this browser. The OS itself is not wiped (web cannot do that).
+// Returns { executedLocally } so callers can report accurately.
 export async function wipeDevice(device, profile) {
   try { await base44.entities.Device.update(device.id, { wipe_requested: true, lost_mode: true, is_locked: true }); } catch { /* ignore */ }
   if (profile) {
     try { await base44.entities.UserProfile.update(profile.id, { device_locked: true }); } catch { /* ignore */ }
   }
-  try {
-    const keep = new Set(["cs_sounds_enabled", "cs_child_member_id", "cs_this_device_is_child"]);
-    Object.keys(localStorage).forEach((k) => {
-      if (k.startsWith("cs_") && !keep.has(k)) localStorage.removeItem(k);
-    });
-  } catch { /* ignore */ }
+  if (device.id && device.id === getLocalDeviceId()) {
+    const executedLocally = await applyPendingWipe(profile, { ...device, wipe_requested: true });
+    return { executedLocally };
+  }
+  return { executedLocally: false };
 }
 
 // One-time monitoring capture: front-camera photo + short audio snippet,

@@ -69,9 +69,13 @@ export default function LostPhone() {
   const onWipe = () => guard("Zdalne wyczyszczenie (wipe)", "Wymagana weryfikacja przed wyczyszczeniem danych aplikacji", async () => {
     if (!caps.remoteWipe) { toast({ title: "Wipe w pakiecie Ultimate+", variant: "destructive" }); return; }
     setBusy(true);
-    await wipeDevice(device, profile);
+    const res = await wipeDevice(device, profile);
     setBusy(false);
-    toast({ title: "Wipe wykonany", description: "Dane aplikacji wyczyszczone, urządzenie zablokowane." });
+    if (res?.executedLocally) {
+      window.location.href = "/login";
+      return;
+    }
+    toast({ title: "Wipe zlecony", description: "Urządzenie zablokowane. Dane aplikacji i sesja zostaną usunięte na wybranym urządzeniu przy jego następnym uruchomieniu aplikacji." });
     load();
   });
 

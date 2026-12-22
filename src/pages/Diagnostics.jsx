@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Stethoscope, ShieldCheck, Cpu, Wifi, Smartphone, BatteryFull, HardDrive, AlertTriangle, CheckCircle2, Download, RefreshCw, Wrench, Trash2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { PACKAGES } from "@/lib/packages";
+import { bindLocalDevice } from "@/lib/lostPhone";
 import { toast } from "@/components/ui/use-toast";
 import { useLanguage } from "@/lib/LanguageContext";
 import { gatherDiagnosticsStats, generateDiagnosticsPdf } from "@/lib/diagnosticsPdf";
@@ -127,6 +128,7 @@ export default function Diagnostics() {
       profile_id: profile.id, device_name: info.model, model: info.model, manufacturer: info.manufacturer,
       os_version: info.os_version, processor: info.processor, operator: "SyncPower Mobile", is_protected: true,
     });
+    bindLocalDevice(created?.id);
     setDevices((prev) => [...prev, created]);
     toast({ title: t("deviceRegistered"), description: `${info.model} ${t("deviceAdded")}` });
   };
