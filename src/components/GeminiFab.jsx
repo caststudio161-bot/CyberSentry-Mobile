@@ -128,7 +128,18 @@ export default function GeminiFab() {
             <div ref={endRef} />
           </div>
           <div className="flex gap-2 p-3 border-t border-slate-800">
-            <input value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => e.key === "Enter" && send()} placeholder="Napisz wiadomość…" className="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:border-cyan-500 focus:outline-none" />
+            <input
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+                  e.preventDefault();
+                  send();
+                }
+              }}
+              placeholder="Napisz wiadomość…"
+              className="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:border-cyan-500 focus:outline-none"
+            />
             <button onClick={send} aria-label="Wyślij" disabled={!input.trim() || sending} className="min-h-[44px] px-3 rounded-lg bg-cyan-500 text-slate-950 font-bold flex items-center justify-center disabled:opacity-50"><Send className="w-4 h-4" /></button>
           </div>
         </div>

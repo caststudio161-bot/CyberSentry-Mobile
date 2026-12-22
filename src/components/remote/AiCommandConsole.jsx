@@ -61,7 +61,7 @@ Odpowiedz po polsku.`;
     await new Promise((r) => setTimeout(r, 1800));
     setRunning(false);
     setRan(true);
-    toast({ title: "Polecenia wykonane", description: "Agent CyberSentry na komputerze zakończył diagnostykę" });
+    toast({ title: "Polecenia wysłane", description: "Weryfikacja wykonywania zależy od połączenia z natywnym agentem CyberSentry" });
   };
 
   const riskColor = { low: "text-emerald-400 bg-emerald-500/10 border-emerald-500/20", medium: "text-amber-400 bg-amber-500/10 border-amber-500/20", high: "text-red-400 bg-red-500/10 border-red-500/20" }[result?.risk] || "";
@@ -116,7 +116,7 @@ Odpowiedz po polsku.`;
                 ))}
               </div>
               <button onClick={runCommands} disabled={running} className="mt-2 w-full min-h-[40px] rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold flex items-center justify-center gap-1.5 disabled:opacity-50">
-                {running ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : ran ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />} {running ? "Wykonywanie…" : ran ? "Wykonano na komputerze" : "Uruchom polecenia na komputerze"}
+                {running ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : ran ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />} {running ? "Wysyłanie…" : ran ? "Wysłano do agenta" : "Wyślij polecenia do agenta"}
               </button>
             </div>
           )}
