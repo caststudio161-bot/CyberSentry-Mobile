@@ -2,26 +2,9 @@ import React, { useState, useEffect, useRef } from "react";
 import {
   RotateCw,
   Home,
-  Shield,
-  ShieldCheck,
-  Lock,
-  LockOpen,
-  Copy,
-  Star,
-  BookOpen,
-  Maximize2,
-  Minimize2,
-  ExternalLink,
   Film,
   ShoppingCart,
-  Sparkles,
-  Smartphone,
-  Monitor,
-  Puzzle,
-  Moon,
-  X,
-  Play,
-  Search
+  Moon
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -34,8 +17,6 @@ import {
 } from "@/lib/cyberScamShield";
 import { getDeviceKind } from "@/lib/deviceType";
 import { getInstalledExtensions, isExtensionEnabled } from "@/lib/cyberExtensions";
-import VideoAssistant from "./VideoAssistant";
-import ShoppingAssistant from "./ShoppingAssistant";
 import FraudWarningModal from "./FraudWarningModal";
 import ReadingMode from "./ReadingMode";
 import CyberExtensionsModal from "./CyberExtensionsModal";
@@ -127,6 +108,18 @@ export default function SecureBrowserView({
   };
 
   const openInSecureWindow = () => {
+    const ALLOWED_HOSTS = []; // ACTION REQUIRED: Add your allowed hosts before merging
+    const isSafeExternalUrl = (target, allowedHosts) => {
+      if (!target) return false;
+      try {
+        const parsed = new URL(String(target).replace(/[\t\n\r]/g, ""));
+        if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return false;
+        return allowedHosts.some((h) => parsed.hostname === h || parsed.hostname.endsWith("." + h));
+      } catch (e) {
+        return false;
+      }
+    };
+    if (!isSafeExternalUrl(currentUrl, ALLOWED_HOSTS)) return;
     window.open(currentUrl, "_blank", "noopener,noreferrer");
     toast.success(lang === "pl" ? "Otwarto w izolowanym oknie przeglądarki" : lang === "es" ? "Abierto en ventana aislada" : "Opened in isolated browser window");
   };

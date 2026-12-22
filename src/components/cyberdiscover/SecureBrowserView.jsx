@@ -127,6 +127,18 @@ export default function SecureBrowserView({
   };
 
   const openInSecureWindow = () => {
+    const ALLOWED_HOSTS = []; // ACTION REQUIRED: Add your allowed hosts before merging
+    const isSafeExternalUrl = (u, allowedHosts) => {
+      if (!u) return false;
+      try {
+        const parsed = new URL(String(u).replace(/[\t\n\r]/g, ""));
+        if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return false;
+        return allowedHosts.some((h) => parsed.hostname === h || parsed.hostname.endsWith("." + h));
+      } catch (e) { return false; }
+    };
+    if (!isSafeExternalUrl(currentUrl, ALLOWED_HOSTS)) {
+      return;
+    }
     window.open(currentUrl, "_blank", "noopener,noreferrer");
     toast.success(lang === "pl" ? "Otwarto w izolowanym oknie przeglądarki" : lang === "es" ? "Abierto en ventana aislada" : "Opened in isolated browser window");
   };

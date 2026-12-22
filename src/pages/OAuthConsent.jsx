@@ -20,6 +20,14 @@ export default function OAuthConsent() {
   const [error, setError] = useState("");
   const [reconnect, setReconnect] = useState("");
 
+  function isSafeRedirectUrl( url ) {
+    if ( ! url ) { return false; }
+    try {
+      var parsed = new URL( String( url ).replace( /[\t\n\r]/g, '' ), window.location.origin );
+      return parsed.origin === window.location.origin && ( parsed.protocol === 'http:' || parsed.protocol === 'https:' );
+    } catch ( e ) { return false; }
+  }
+
   useEffect(() => {
     (async () => {
       let redirecting = false;
@@ -67,7 +75,7 @@ export default function OAuthConsent() {
           const encoded = encodeURIComponent(returnTo);
           redirecting = true; // keep the spinner while the browser navigates
           window.location.href =
-            (data.login_path || "/login") + "?returnTo=" + encoded + "&from_url=" + encoded;
+            (isSafeRedirectUrl(data.login_path) ? data.login_path : "/login") + "?returnTo=" + encoded + "&from_url=" + encoded;
           return;
         }
         setInfo(data);
@@ -103,7 +111,7 @@ export default function OAuthConsent() {
           const returnTo = window.location.pathname + "?ctx=" + encodeURIComponent(ctx);
           const encoded = encodeURIComponent(returnTo);
           window.location.href =
-            ((info && info.login_path) || "/login") + "?returnTo=" + encoded + "&from_url=" + encoded;
+            ((info && isSafeRedirectUrl(info.login_path)) ? info.login_path : "/login") + "?returnTo=" + encoded + "&from_url=" + encoded;
           return;
         }
         // These all come AFTER the single-use handle is atomically consumed

@@ -111,7 +111,18 @@ export default function BusinessAudit({ profile, devices }) {
   };
 
   const downloadNow = (r) => {
-    if (r.file_url) window.open(r.file_url, "_blank");
+    const ALLOWED_HOSTS = []; // ACTION REQUIRED: Add your allowed hosts before merging
+    function isSafeExternalUrl(url, allowedHosts) {
+      if (!url) return false;
+      try {
+        var parsed = new URL(String(url).replace(/[\t\n\r]/g, ''));
+        if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
+        return allowedHosts.some(function (h) {
+          return parsed.hostname === h || parsed.hostname.endsWith('.' + h);
+        });
+      } catch (e) { return false; }
+    }
+    if (r.file_url && isSafeExternalUrl(r.file_url, ALLOWED_HOSTS)) window.open(r.file_url, "_blank");
     else toast({ title: "Plik niedostępny", variant: "destructive" });
   };
 

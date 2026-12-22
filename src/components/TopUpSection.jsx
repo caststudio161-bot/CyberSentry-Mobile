@@ -38,6 +38,19 @@ export default function TopUpSection({ profile }) {
     }
   }, [loadHistory]);
 
+  const ALLOWED_HOSTS = ["checkout.stripe.com"];
+
+  function isSafeExternalUrl(url, allowedHosts) {
+    if (!url) return false;
+    try {
+      var parsed = new URL(String(url).replace(/[\t\n\r]/g, ''));
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
+      return allowedHosts.some(function (h) {
+        return parsed.hostname === h || parsed.hostname.endsWith('.' + h);
+      });
+    } catch (e) { return false; }
+  }
+
   const handleTopUp = async (pkgId) => {
     // Stripe checkout cannot run inside an iframe (e.g. the builder preview)
     if (window.self !== window.top) {
@@ -49,7 +62,7 @@ export default function TopUpSection({ profile }) {
     try {
       const res = await base44.functions.invoke("createTopUpCheckout", { package_id: pkgId, profile_id: profile.id });
       const url = res?.data?.url;
-      if (url) {
+      if (url && isSafeExternalUrl(url, ALLOWED_HOSTS)) {
         window.location.href = url;
       } else {
         toast({ title: "Błąd checkoutu", description: res?.data?.error || "Spróbuj ponownie.", variant: "destructive" });
