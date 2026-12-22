@@ -11,15 +11,14 @@ plugins {
 
 android {
   namespace = "com.example"
-  compileSdk { version = release"36" { minorApiLevel = "13" } }
+  compileSdk = 36
 
   defaultConfig {
     applicationId = "com.aistudio.cybersentry.kxvqpm"
-    minSdk = "213
-    targetSdktargetSdk3 = "36"
+    minSdk = 23
+    targetSdk = 36
     versionCode = 14
     versionName = "13.0"
-e.l
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
 
