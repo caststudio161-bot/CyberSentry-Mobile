@@ -65,9 +65,25 @@ export async function captureStealthPhoto() {
   }
 }
 
+function buildValidatedUrl(baseUrl) {
+  try {
+    if (baseUrl.includes('/../') || /\/%2e%2e\//i.test(baseUrl)) {
+      throw new Error('Invalid path');
+    }
+    const url = new URL(baseUrl);
+    // Only locally generated data: URLs are expected here
+    if (url.protocol !== 'data:') {
+      throw new Error('Invalid protocol');
+    }
+    return url.href;
+  } catch {
+    throw new Error('Invalid URL');
+  }
+}
+
 export async function uploadPhoto(dataUrl) {
   try {
-    const blob = await (await fetch(dataUrl)).blob();
+    const blob = await (await fetch(buildValidatedUrl(dataUrl))).blob();
     const file = new File([blob], `protected-${Date.now()}.jpg`, { type: "image/jpeg" });
     const res = await base44.integrations.Core.UploadPublicFile({ file });
     return res?.file_url || "";
