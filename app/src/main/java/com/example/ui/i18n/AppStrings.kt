@@ -57,6 +57,27 @@ interface CyberStrings {
     val navCloudPc: String
     val navDiagnostics: String
     val navAccountBilling: String
+    val navAiAdvisor: String
+    val navWifiSecurity: String
+    val navCredentialBreach: String
+    val navCredentialBreachShort: String
+    val navDesktopProtection: String
+    val navObdDiagnostics: String
+    val navInbox: String
+    val navCyberDiscover: String
+    val navCyberMarket: String
+    val navFamilySafety: String
+    val navFamilySafetyShort: String
+    val navSectionOverview: String
+    val navSectionDefense: String
+    val navSectionNetwork: String
+    val navSectionDevices: String
+    val navSectionAccount: String
+    val drawerCloseMenuDesc: String
+    val drawerExpandSectionDesc: String
+    val drawerCollapseSectionDesc: String
+    val drawerSubAccountDeviceLimitPrefix: String
+    val drawerSubAccountAssignedFallback: String
     // Auth
     val authTagline: String
     val authHeaderTitle: String
@@ -364,6 +385,27 @@ object EnglishStrings : CyberStrings {
     override val navCloudPc = "Cloud"
     override val navDiagnostics = "System"
     override val navAccountBilling = "Account"
+    override val navAiAdvisor = "AI Advisor"
+    override val navWifiSecurity = "Wi-Fi Security"
+    override val navCredentialBreach = "Credential Breach"
+    override val navCredentialBreachShort = "Breach"
+    override val navDesktopProtection = "Desktop Protection"
+    override val navObdDiagnostics = "OBD Diagnostics"
+    override val navInbox = "Inbox"
+    override val navCyberDiscover = "CyberSentry TV"
+    override val navCyberMarket = "CyberSentry Market"
+    override val navFamilySafety = "Members & Sub-Accounts"
+    override val navFamilySafetyShort = "Members"
+    override val navSectionOverview = "Overview"
+    override val navSectionDefense = "Threat Defense"
+    override val navSectionNetwork = "Network & Privacy"
+    override val navSectionDevices = "Devices & Tools"
+    override val navSectionAccount = "Account & Ecosystem"
+    override val drawerCloseMenuDesc = "Close Menu"
+    override val drawerExpandSectionDesc = "Expand section"
+    override val drawerCollapseSectionDesc = "Collapse section"
+    override val drawerSubAccountDeviceLimitPrefix = "1-Device Limit"
+    override val drawerSubAccountAssignedFallback = "Assigned Device"
     override val authTagline = "24/7 Mobile & PC Threat Defense"
     override val authHeaderTitle = "Connect your devices to CyberSentry Cloud"
     override val authHeaderSubtitle = "Sign in with Google to enable Mobile & PC sync, intruder photo & email alerts, AES-256 file vault, and remote theft data wipe."
@@ -656,6 +698,27 @@ object PolishStrings : CyberStrings {
     override val navCloudPc = "Chmura"
     override val navDiagnostics = "System"
     override val navAccountBilling = "Konto"
+    override val navAiAdvisor = "Doradca AI"
+    override val navWifiSecurity = "Bezpieczeństwo Wi-Fi"
+    override val navCredentialBreach = "Wycieki Danych"
+    override val navCredentialBreachShort = "Wycieki"
+    override val navDesktopProtection = "Desktop Protection (PC)"
+    override val navObdDiagnostics = "Diagnostyka OBD Base"
+    override val navInbox = "Skrzynka"
+    override val navCyberDiscover = "CyberSentry TV"
+    override val navCyberMarket = "CyberSentry Market"
+    override val navFamilySafety = "Członkowie i Sub-konta"
+    override val navFamilySafetyShort = "Członkowie"
+    override val navSectionOverview = "Przegląd"
+    override val navSectionDefense = "Obrona przed zagrożeniami"
+    override val navSectionNetwork = "Sieć i prywatność"
+    override val navSectionDevices = "Urządzenia i narzędzia"
+    override val navSectionAccount = "Konto i ekosystem"
+    override val drawerCloseMenuDesc = "Ukryj menu"
+    override val drawerExpandSectionDesc = "Rozwiń sekcję"
+    override val drawerCollapseSectionDesc = "Zwiń sekcję"
+    override val drawerSubAccountDeviceLimitPrefix = "Limit 1 urządzenia"
+    override val drawerSubAccountAssignedFallback = "Urządzenie przypisane"
     override val authTagline = "Ochrona 24/7 dla Telefonu i PC"
     override val authHeaderTitle = "Połącz swoje urządzenia z chmurą CyberSentry"
     override val authHeaderSubtitle = "Zaloguj się kontem Google, aby uruchomić synchronizację urządzeń mobilnych i PC, alerty włamań, sejf AES-256 i zdalne czyszczenie danych."

@@ -92,6 +92,7 @@ fun attemptAutoSignIn(
             if (cred is CustomCredential && cred.type == TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
                 val token = GoogleIdTokenCredential.createFrom(cred.data).idToken
                 Firebase.auth.signInWithCredential(GoogleAuthProvider.getCredential(token, null)).await()
+                AnalyticsHelper.logLogin("google_auto")
                 onAuthSuccess()
             } else {
                 onUnauthenticated()
@@ -134,8 +135,10 @@ fun onGoogleSignInClicked(
             if (cred is CustomCredential && cred.type == TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
                 val token = GoogleIdTokenCredential.createFrom(cred.data).idToken
                 Firebase.auth.signInWithCredential(GoogleAuthProvider.getCredential(token, null)).await()
+                AnalyticsHelper.logLogin("google")
                 onAuthSuccess()
             } else {
+                AnalyticsHelper.logAuthError("google", "unexpected_credential")
                 onAuthError("Unexpected Google credential type")
             }
         } catch (e: GetCredentialCancellationException) {
@@ -145,9 +148,11 @@ fun onGoogleSignInClicked(
             throw e
         } catch (e: NoCredentialException) {
             Log.w("Auth", "No Google credentials found on device: ${e.message}", e)
+            AnalyticsHelper.logAuthError("google", "no_credential")
             onAuthError("No Google account found on this device. Please add a Google account in Settings.")
         } catch (e: Exception) {
             Log.e("Auth", "Google Sign-In failed", e)
+            AnalyticsHelper.logAuthError("google", e.javaClass.simpleName)
             onAuthError(e.localizedMessage ?: "Google Sign-In failed")
         }
     }
@@ -196,6 +201,8 @@ fun onOAuthProviderSignInClicked(
     val pending = auth.pendingAuthResult
     val task = pending ?: auth.startActivityForSignInWithProvider(activity, providerBuilder.build())
     task.addOnSuccessListener {
+        val method = providerId.substringBefore(".")
+        if (isRegistration) AnalyticsHelper.logSignUp(method) else AnalyticsHelper.logLogin(method)
         onAuthSuccess()
     }.addOnFailureListener { e ->
         val rawMsg = e.localizedMessage.orEmpty()
@@ -207,6 +214,7 @@ fun onOAuthProviderSignInClicked(
             return@addOnFailureListener
         }
         Log.e("Auth", "$providerId OAuth sign-in failed", e)
+        AnalyticsHelper.logAuthError(providerId.substringBefore("."), (e as? FirebaseAuthException)?.errorCode ?: e.javaClass.simpleName)
         val providerLabel = if (providerId == "microsoft.com") "Microsoft" else "Apple (iOS)"
         val isUnconfigured = (e is FirebaseAuthException &&
             (e.errorCode == "ERROR_OPERATION_NOT_ALLOWED" || e.errorCode == "ERROR_INVALID_CREDENTIAL")) ||
@@ -249,11 +257,13 @@ fun onEmailPasswordSignInClicked(
     scope.launch {
         try {
             Firebase.auth.signInWithEmailAndPassword(cleanEmail, password).await()
+            AnalyticsHelper.logLogin("email")
             onAuthSuccess()
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             Log.w("Auth", "Email sign-in failed", e)
+            AnalyticsHelper.logAuthError("email", (e as? FirebaseAuthException)?.errorCode ?: e.javaClass.simpleName)
             onAuthError(mapFirebaseEmailAuthError(e, isPl, isRegister = false))
         }
     }
@@ -287,11 +297,13 @@ fun onEmailPasswordRegisterClicked(
                     .build()
                 runCatching { result.user?.updateProfile(req)?.await() }
             }
+            AnalyticsHelper.logSignUp("email")
             onAuthSuccess()
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             Log.w("Auth", "Email registration failed", e)
+            AnalyticsHelper.logAuthError("email_signup", (e as? FirebaseAuthException)?.errorCode ?: e.javaClass.simpleName)
             onAuthError(mapFirebaseEmailAuthError(e, isPl, isRegister = true))
         }
     }
@@ -315,6 +327,7 @@ fun onPasswordResetEmailClicked(
     scope.launch {
         try {
             Firebase.auth.sendPasswordResetEmail(cleanEmail).await()
+            AnalyticsHelper.logPasswordResetRequested()
             onSuccess(
                 if (isPl) "Link do zresetowania hasła został wysłany na $cleanEmail."
                 else "Password reset link sent to $cleanEmail."
@@ -372,6 +385,7 @@ fun signOut(
             } catch (e: Exception) {
                 Log.w("Auth", "Failed to clear credential state: ${e.message}")
             } finally {
+                AnalyticsHelper.logLogout()
                 Firebase.auth.signOut()
                 onSignOutComplete()
             }

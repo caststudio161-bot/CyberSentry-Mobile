@@ -12,6 +12,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.ai.AiAgentAction
 import com.example.ai.AiAgentActionType
 import com.example.ai.CyberSentryAiAdvisor
+import com.example.data.firebase.AnalyticsHelper
 import com.example.data.firebase.CyberSentryRepository
 import com.example.ui.screens.AiChatMessage
 import com.example.ui.screens.PendingAgentBillingConsent
@@ -1174,6 +1175,7 @@ class CyberSentryViewModel(
         viewModelScope.launch {
             _scanInProgress.value = true
             _scanProgress.value = 0f
+            AnalyticsHelper.logScanStarted("antivirus")
             val startMsg = msg(
                 "24/7 Antivirus & System scan started (Apps, Network, Memory)...",
                 "Uruchomiono skanowanie Antywirusa 24/7 (Aplikacje, Sieć, Pamięć)..."
@@ -1243,6 +1245,7 @@ class CyberSentryViewModel(
             )
             _scanInProgress.value = false
             _statusBanner.value = resultSummary
+            AnalyticsHelper.logScanCompleted("antivirus", riskyApps.size, success = true)
 
             // Automatic Outlook Graph email automation on completed scan
             dispatchAutomatedEmail(
@@ -1278,11 +1281,13 @@ class CyberSentryViewModel(
         viewModelScope.launch {
             _scanInProgress.value = true
             _scanProgress.value = 0.5f
+            AnalyticsHelper.logScanStarted("file")
             notificationManager.notifyScanStarted("Selected File")
             val result = scannerEngine.scanFileContent(uri)
             _scanInProgress.value = false
             _scanProgress.value = 1f
             result.onSuccess { report ->
+                AnalyticsHelper.logScanCompleted("file", if (report.clean) 0 else 1, success = true)
                 _lastFileScan.value = report
                 viewModelScope.launch {
                     repository.saveScannedFileReport(currentUserId, report)
@@ -1322,6 +1327,7 @@ class CyberSentryViewModel(
                     )
                 }
             }.onFailure {
+                AnalyticsHelper.logScanCompleted("file", 0, success = false)
                 _statusBanner.value = msg(
                     "File scan error: ${it.localizedMessage}",
                     "Błąd skanowania pliku: ${it.localizedMessage}"
@@ -1332,7 +1338,9 @@ class CyberSentryViewModel(
 
     fun checkUrlPhishing(url: String) {
         if (url.isBlank()) return
+        AnalyticsHelper.logScanStarted("url_phishing")
         val report = scannerEngine.analyzeUrlForPhishing(url)
+        AnalyticsHelper.logScanCompleted("url_phishing", if (report.safe) 0 else 1, success = true)
         _lastUrlScan.value = report
         if (!report.safe && report.category != null) {
             notificationManager.notifyThreatDetected("Phishing / Suspicious URL", report.url, ThreatSeverity.HIGH)
@@ -1499,6 +1507,7 @@ class CyberSentryViewModel(
     }
 
     fun runDarkWebBreachScan() {
+        AnalyticsHelper.logScanStarted("dark_web")
         val accounts = (accountsState.value as? UiState.Success)?.data.orEmpty()
         val with2fa = accounts.count { it.twoFactorEnabled }
         val total = accounts.size.coerceAtLeast(1)
@@ -1506,6 +1515,7 @@ class CyberSentryViewModel(
             "Dark Web & Norton Identity Scan complete: $with2fa/$total accounts protected with 2FA, 0 leaked credentials found for $userEmail.",
             "Skan Dark Web & Norton Identity zakończony: $with2fa/$total kont chronionych 2FA, 0 wycieków haseł dla $userEmail."
         )
+        AnalyticsHelper.logScanCompleted("dark_web", 0, success = true)
         _statusBanner.value = _darkWebBreachReport.value
     }
 
@@ -1725,6 +1735,12 @@ class CyberSentryViewModel(
             "${cfg.profileName} active: $locationLabel (${cfg.customVirtualIp})",
             "Profil ${cfg.profileName} aktywny: $locationLabel (${cfg.customVirtualIp})"
         )
+        AnalyticsHelper.logVpnConnect(
+            mode = cfg.connectionMode.name.lowercase(),
+            protocol = cfg.protocol.name.lowercase(),
+            killSwitchEnabled = cfg.killSwitchEnabled,
+            meshEnabled = cfg.meshEnabled
+        )
         viewModelScope.launch {
             val devices = (devicesState.value as? UiState.Success)?.data.orEmpty()
             devices.firstOrNull { it.platformEnum() == DevicePlatform.MOBILE }?.let { dev ->
@@ -1738,6 +1754,7 @@ class CyberSentryViewModel(
             action = CyberSentryVpnService.ACTION_DISCONNECT
         }
         appContext.startService(intent)
+        AnalyticsHelper.logVpnDisconnect()
         _statusBanner.value = msg("CyberSentryVPN disconnected", "Rozłączono profil CyberSentryVPN")
         viewModelScope.launch {
             val devices = (devicesState.value as? UiState.Success)?.data.orEmpty()

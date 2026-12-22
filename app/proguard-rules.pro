@@ -30,9 +30,11 @@
 }
 -keep @com.google.firebase.firestore.IgnoreExtraProperties class * { *; }
 
-# Firebase AI Logic, App Check, reCAPTCHA & Kotlin Coroutines
+# Firebase AI Logic, App Check, Crashlytics, Analytics, reCAPTCHA & Kotlin Coroutines
 -dontwarn com.google.firebase.ai.**
 -dontwarn com.google.firebase.appcheck.debug.**
+-dontwarn com.google.firebase.crashlytics.**
+-dontwarn com.google.firebase.analytics.**
 -dontwarn com.google.android.recaptcha.**
 -keepnames class kotlinx.coroutines.internal.MainDispatcherFactory {}
 -keepnames class kotlinx.coroutines.CoroutineExceptionHandler {}

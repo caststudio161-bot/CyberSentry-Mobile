@@ -67,12 +67,15 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Computer
 import androidx.compose.material.icons.filled.Policy
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.ui.draw.clip
+import com.example.BuildConfig
+import com.example.data.firebase.CrashlyticsHelper
 import com.example.data.model.AccountProviderType
 import com.example.data.model.AccountSyncStatus
 import com.example.data.model.DevicePlatform
@@ -741,6 +744,8 @@ fun DiagnosticsScreen(
     var exportFormat by remember { mutableStateOf("PDF") }
     var adminActive by remember { mutableStateOf(com.example.security.CyberSentryDeviceAdminReceiver.isDeviceAdminActive(context)) }
     var widgetPinNotice by remember { mutableStateOf<String?>(null) }
+    var showTestCrashConfirm by remember { mutableStateOf(false) }
+    var crashlyticsTestNotice by remember { mutableStateOf<String?>(null) }
 
     val multiPermLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions()
@@ -796,6 +801,44 @@ fun DiagnosticsScreen(
             },
             dismissButton = {
                 TextButton(onClick = { showExportDialog = false }) {
+                    Text(strings.cancelBtn)
+                }
+            }
+        )
+    }
+
+    if (BuildConfig.DEBUG && showTestCrashConfirm) {
+        AlertDialog(
+            onDismissRequest = { showTestCrashConfirm = false },
+            title = {
+                Text(
+                    text = if (isPl) "Wymusić testową awarię?" else "Force Test Crash?",
+                    color = CyberCrimson
+                )
+            },
+            text = {
+                Text(
+                    text = if (isPl) "Aplikacja zostanie natychmiast zamknięta (RuntimeException: Test Crash) i po ponownym uruchomieniu wyśle raport do Firebase Crashlytics. Ta opcja jest widoczna wyłącznie w wersji debug."
+                    else "The app will crash immediately (RuntimeException: Test Crash) and upload the report to Firebase Crashlytics on next launch. This control is only visible in debug builds.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = CyberTextPrimary
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showTestCrashConfirm = false
+                        CrashlyticsHelper.enableCollectionForTest()
+                        throw RuntimeException("Test Crash") // Force a crash
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = CyberCrimson, contentColor = CyberTextPrimary),
+                    modifier = Modifier.testTag("confirm_test_crash_btn")
+                ) {
+                    Text(if (isPl) "Test Crash" else "Test Crash", fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showTestCrashConfirm = false }) {
                     Text(strings.cancelBtn)
                 }
             }
@@ -1254,6 +1297,91 @@ fun DiagnosticsScreen(
                             color = CyberCyan,
                             fontWeight = FontWeight.SemiBold
                         )
+                    }
+                }
+            }
+        }
+        if (BuildConfig.DEBUG) {
+            item {
+                CyberCard(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("crashlytics_debug_test_card"),
+                    borderColor = CyberCrimson
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.BugReport,
+                                    contentDescription = if (isPl) "Test Firebase Crashlytics" else "Firebase Crashlytics test",
+                                    tint = CyberCrimson
+                                )
+                                Spacer(Modifier.width(8.dp))
+                                Text(
+                                    text = if (isPl) "Weryfikacja Firebase Crashlytics" else "Firebase Crashlytics Verification",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = CyberTextPrimary
+                                )
+                            }
+                            StatusPill(text = "DEBUG", color = CyberAmber)
+                        }
+                        Text(
+                            text = if (isPl) "Widoczne tylko w wersji debug (ukryte w wydaniu Google Play). Po teście uruchom aplikację ponownie, aby wysłać raport."
+                            else "Visible in debug builds only (hidden in Google Play release). Reopen the app after crashing to upload the report.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = CyberTextSecondary
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            OutlinedButton(
+                                onClick = {
+                                    CrashlyticsHelper.enableCollectionForTest()
+                                    CrashlyticsHelper.recordException(
+                                        RuntimeException("Test Non-Fatal Diagnostic Event"),
+                                        contextMessage = "Manual non-fatal verification"
+                                    )
+                                    crashlyticsTestNotice = if (isPl) "Zapisano testowy błąd non-fatal w Crashlytics."
+                                    else "Recorded test non-fatal event to Crashlytics."
+                                },
+                                border = BorderStroke(1.dp, CyberAmber),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(48.dp)
+                                    .testTag("send_non_fatal_test_button")
+                            ) {
+                                Text(
+                                    text = if (isPl) "Test Non-Fatal" else "Test Non-Fatal",
+                                    color = CyberAmber,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
+                            Button(
+                                onClick = { showTestCrashConfirm = true },
+                                colors = ButtonDefaults.buttonColors(containerColor = CyberCrimson, contentColor = CyberTextPrimary),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(48.dp)
+                                    .testTag("test_crash_button")
+                            ) {
+                                Text(
+                                    text = "Test Crash",
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
+                        crashlyticsTestNotice?.let { notice ->
+                            Text(notice, style = MaterialTheme.typography.labelSmall, color = CyberEmerald)
+                        }
                     }
                 }
             }

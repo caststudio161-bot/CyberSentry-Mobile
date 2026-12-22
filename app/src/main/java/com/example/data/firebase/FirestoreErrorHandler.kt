@@ -53,5 +53,9 @@ fun handleFirestoreError(
 
     val jsonString = errorInfoJson.toString()
     Log.e("FirestoreError", "Firestore Error: $jsonString")
+    CrashlyticsHelper.recordException(
+        throwable = rootError,
+        contextMessage = "Firestore ${operationType.value} failed at path=${path.orEmpty()}"
+    )
     return jsonString
 }

@@ -131,6 +131,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.compose.ui.text.style.TextOverflow
+import com.example.data.firebase.AnalyticsHelper
+import com.example.data.firebase.CrashlyticsHelper
 import com.example.data.firebase.CyberSentryRepository
 import com.example.data.firebase.authStateFlow
 import com.example.data.firebase.configureAppCheck
@@ -142,12 +144,15 @@ import com.example.data.model.SubscriptionTier
 import com.example.data.model.ThreatActionStatus
 import com.example.security.SubAccountSecurityEngine
 import com.example.ui.components.AppPinLockOverlay
+import com.example.ui.components.CyberSentryDrawerContent
 import com.example.ui.components.FlashAlarmOverlay
 import com.example.ui.components.HologramSecurityReportDialog
+import com.example.ui.components.NavTabItem
 import com.example.ui.components.NotificationsCenterDialog
 import com.example.ui.components.PreloaderSplashOverlay
 import com.example.ui.components.RemoteLockOverlay
 import com.example.ui.components.UpdateSuccessDialog
+import com.example.ui.components.buildCyberNavCategories
 import com.example.ui.i18n.AppLanguage
 import com.example.ui.i18n.LanguageStore
 import com.example.ui.i18n.LocalAppLanguage
@@ -203,6 +208,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         configureAppCheck(this, intent)
+        CrashlyticsHelper.initialize()
+        AnalyticsHelper.initialize(this)
         enableEdgeToEdge()
         setContent {
             CyberSentryTheme {
@@ -233,7 +240,14 @@ fun AppContent(auth: FirebaseAuth = Firebase.auth) {
     var refreshTrigger by remember { mutableStateOf(0) }
     val user = currentUser
 
+    LaunchedEffect(user?.uid, forceGuestMode, activeSubAccountSession?.subAccountId) {
+        if (user == null && !forceGuestMode && activeSubAccountSession == null) {
+            AnalyticsHelper.logScreenView("AUTH")
+        }
+    }
+
     LaunchedEffect(user?.uid) {
+        CrashlyticsHelper.setUserId(user?.uid)
         if (user != null) {
             forceGuestMode = false
             userExplicitlySignedOut = false
@@ -328,13 +342,6 @@ fun AppContent(auth: FirebaseAuth = Firebase.auth) {
         }
     }
 }
-
-data class NavTabItem(
-    val destination: CyberNavDestination,
-    val label: String,
-    val shortLabel: String,
-    val icon: ImageVector
-)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -490,6 +497,10 @@ fun CyberSentryShell(
         viewModel.selectDestination(CyberNavDestination.DASHBOARD)
     }
 
+    LaunchedEffect(selectedDest) {
+        AnalyticsHelper.logScreenView(selectedDest.name)
+    }
+
     val profile = (profileState as? UiState.Success)?.data
     val devices = (devicesState as? UiState.Success)?.data.orEmpty()
     val threats = (threatsState as? UiState.Success)?.data.orEmpty()
@@ -579,40 +590,12 @@ fun CyberSentryShell(
         }
     }
 
-    val allNavItems = listOf(
-        NavTabItem(CyberNavDestination.DASHBOARD, strings.navDashboard, strings.navDashboard, Icons.Filled.Dashboard),
-        NavTabItem(CyberNavDestination.AI_ADVISOR, if (currentLanguage == AppLanguage.PL) "Doradca AI" else "AI Advisor", "AI", Icons.Filled.AutoAwesome),
-        NavTabItem(CyberNavDestination.PROTECTION_VPN, strings.navProtectionVpn, strings.navProtectionVpn, Icons.Filled.VpnLock),
-        NavTabItem(CyberNavDestination.ANTIVIRUS_PANEL, strings.navAntivirus, strings.navAntivirus, Icons.Filled.Security),
-        NavTabItem(CyberNavDestination.THREAT_MAP, strings.navThreatMap, strings.navThreatMap, Icons.Filled.Public),
-        NavTabItem(CyberNavDestination.NETWORK_MONITOR, strings.navNetworkMonitor, strings.navNetworkMonitor, Icons.Filled.NetworkCheck),
-        NavTabItem(CyberNavDestination.APP_FIREWALL, strings.navAppFirewall, strings.navAppFirewall, Icons.Filled.Block),
-        NavTabItem(CyberNavDestination.PHISHING_SCANNER, strings.navPhishingScanner, strings.navPhishingScanner, Icons.Filled.Phishing),
-        NavTabItem(CyberNavDestination.WIFI_SECURITY, if (currentLanguage == AppLanguage.PL) "Bezpieczeństwo Wi-Fi" else "Wi-Fi Security", "Wi-Fi", Icons.Filled.Wifi),
-        NavTabItem(CyberNavDestination.CREDENTIAL_BREACH, if (currentLanguage == AppLanguage.PL) "Wycieki Danych" else "Credential Breach", if (currentLanguage == AppLanguage.PL) "Wycieki" else "Breach", Icons.Filled.LockOpen),
-        NavTabItem(CyberNavDestination.SCANNED_FILES, strings.navScannedFiles, strings.navScannedFiles, Icons.Filled.FolderOpen),
-        NavTabItem(CyberNavDestination.VAULT_AES256, strings.navVault, strings.navVault, Icons.Filled.EnhancedEncryption),
-        NavTabItem(CyberNavDestination.ANTI_THEFT, strings.navAntiTheft, strings.navAntiTheft, Icons.Filled.LockPerson),
-        NavTabItem(CyberNavDestination.CLOUD_PC_SYNC, strings.navCloudPc, strings.navCloudPc, Icons.Filled.CloudSync),
-        NavTabItem(CyberNavDestination.DESKTOP_PROTECTION, if (currentLanguage == AppLanguage.PL) "Desktop Protection (PC)" else "Desktop Protection", "Desktop", Icons.Filled.DesktopWindows),
-        NavTabItem(CyberNavDestination.OBD_DIAGNOSTICS, if (currentLanguage == AppLanguage.PL) "Diagnostyka OBD Base" else "OBD Diagnostics", "OBD Base", Icons.Filled.Usb),
-        NavTabItem(CyberNavDestination.DIAGNOSTICS, strings.navDiagnostics, strings.navDiagnostics, Icons.Filled.Build),
-        NavTabItem(CyberNavDestination.ACCOUNT_BILLING, strings.navAccountBilling, strings.navAccountBilling, Icons.Filled.AccountCircle),
-        NavTabItem(CyberNavDestination.INBOX, if (currentLanguage == AppLanguage.PL) "Skrzynka" else "Inbox", if (currentLanguage == AppLanguage.PL) "Skrzynka" else "Inbox", Icons.Filled.Email),
-        NavTabItem(CyberNavDestination.CYBER_DISCOVER, if (currentLanguage == AppLanguage.PL) "CyberSentry TV" else "CyberSentry TV", "TV", Icons.Filled.Info),
-        NavTabItem(CyberNavDestination.CYBERSENTRY_MARKET, "CyberSentry Market", "Market", Icons.Filled.Storefront),
-        NavTabItem(CyberNavDestination.FAMILY_SAFETY, if (currentLanguage == AppLanguage.PL) "Członkowie i Sub-konta" else "Members & Sub-Accounts", if (currentLanguage == AppLanguage.PL) "Członkowie" else "Members", Icons.Filled.FamilyRestroom)
-    )
-    // Strictly hide billing/subscriptions/main account profile and member management for Sub-Accounts
-    val mobileNavItems = if (isSubAccountMode) {
-        allNavItems.filter {
-            it.destination != CyberNavDestination.ACCOUNT_BILLING &&
-                it.destination != CyberNavDestination.FAMILY_SAFETY
-        }
-    } else {
-        allNavItems
+    val navCategories = remember(strings, isSubAccountMode) {
+        buildCyberNavCategories(strings = strings, isSubAccountMode = isSubAccountMode)
     }
-    val railNavItems = mobileNavItems
+    val railNavItems = remember(navCategories) {
+        navCategories.flatMap { it.items }
+    }
     val activeTier = profile?.tierEnum() ?: SubscriptionTier.FREE
 
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
@@ -640,140 +623,21 @@ fun CyberSentryShell(
             gesturesEnabled = !isGuestMode,
             drawerContent = {
                 if (!isGuestMode) {
-                    ModalDrawerSheet(
-                        drawerContainerColor = CyberMidnight,
-                        drawerContentColor = CyberTextPrimary,
-                        modifier = Modifier.widthIn(max = 320.dp)
-                    ) {
-                        Spacer(Modifier.height(12.dp))
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Image(
-                                    painter = painterResource(id = R.drawable.cybersentry_logo),
-                                    contentDescription = "CyberSentry Logo",
-                                    modifier = Modifier.size(36.dp),
-                                    contentScale = ContentScale.Fit
-                                )
-                                Spacer(Modifier.width(12.dp))
-                                Column {
-                                    Text(
-                                        text = "CYBERSENTRY",
-                                        style = MaterialTheme.typography.titleMedium.copy(
-                                            fontFamily = BrandHudFontFamily,
-                                            letterSpacing = 1.4.sp
-                                        ),
-                                        fontWeight = FontWeight.Bold,
-                                        color = CyberTextPrimary
-                                    )
-                                    Text(
-                                        text = if (activeSubAccountSession != null) {
-                                            "MEMBERS (SUB-ACCOUNT) • ${activeSubAccountSession.mainOwnerName}"
-                                        } else if (isDesktopLayout) {
-                                            "DESKTOP CONSOLE • SOC v6.0"
-                                        } else if (isTabletLayout) {
-                                            "TABLET CONTROL CENTER • v6.0"
-                                        } else {
-                                            "MOBILE SHIELD • SOC v6.0"
-                                        },
-                                        style = MaterialTheme.typography.labelSmall.copy(
-                                            fontFamily = MonoFontFamily,
-                                            letterSpacing = 0.7.sp
-                                        ),
-                                        color = if (activeSubAccountSession != null) CyberAmber else CyberCyan,
-                                        maxLines = 2,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-                            }
-                            IconButton(
-                                onClick = { scope.launch { drawerState.close() } },
-                                modifier = Modifier.testTag("close_drawer_menu_button")
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Filled.Close,
-                                    contentDescription = if (currentLanguage == AppLanguage.PL) "Ukryj menu" else "Close Menu",
-                                    tint = CyberCyan
-                                )
-                            }
-                        }
-                        if (activeSubAccountSession != null) {
-                            Surface(
-                                shape = RoundedCornerShape(10.dp),
-                                color = CyberAmber.copy(alpha = 0.14f),
-                                border = BorderStroke(1.dp, CyberAmber.copy(alpha = 0.45f)),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 14.dp, vertical = 4.dp)
-                                    .testTag("drawer_subaccount_linked_badge")
-                            ) {
-                                Column(modifier = Modifier.padding(10.dp)) {
-                                    Text(
-                                        text = "Members (Sub-Account) — Linked to: ${activeSubAccountSession.mainOwnerName}",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.Bold,
-                                        color = CyberAmber
-                                    )
-                                    Spacer(Modifier.height(2.dp))
-                                    Text(
-                                        text = if (currentLanguage == AppLanguage.PL) {
-                                            "Limit 1 urządzenia • ${activeSubAccountSession.boundDeviceName.ifBlank { "Urządzenie przypisane" }}"
-                                        } else {
-                                            "1-Device Limit • ${activeSubAccountSession.boundDeviceName.ifBlank { "Assigned Device" }}"
-                                        },
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = CyberTextSecondary
-                                    )
-                                }
-                            }
-                        }
-                        HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp), color = CyberBorder)
-                        LazyColumn(
-                            modifier = Modifier
-                                .fillMaxHeight()
-                                .padding(horizontal = 12.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            items(mobileNavItems) { item ->
-                                val selected = selectedDest == item.destination
-                                val showUnreadMemberBadge = !isSubAccountMode &&
-                                    unreadMemberRequestsCount > 0 &&
-                                    (item.destination == CyberNavDestination.INBOX || item.destination == CyberNavDestination.FAMILY_SAFETY)
-                                NavigationDrawerItem(
-                                    icon = { Icon(item.icon, contentDescription = null, tint = if (selected) CyberObsidian else CyberCyan) },
-                                    label = { Text(item.label, color = if (selected) CyberObsidian else CyberTextPrimary, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal) },
-                                    badge = if (showUnreadMemberBadge) {
-                                        {
-                                            Badge(
-                                                containerColor = CyberCrimson,
-                                                contentColor = Color.White,
-                                                modifier = Modifier.testTag("drawer_unread_badge_${item.destination.name.lowercase()}")
-                                            ) {
-                                                Text(unreadMemberRequestsCount.coerceAtMost(99).toString())
-                                            }
-                                        }
-                                    } else {
-                                        null
-                                    },
-                                    selected = selected,
-                                    onClick = {
-                                        viewModel.selectDestination(item.destination)
-                                        scope.launch { drawerState.close() }
-                                    },
-                                    colors = NavigationDrawerItemDefaults.colors(
-                                        selectedContainerColor = CyberCyan,
-                                        unselectedContainerColor = Color.Transparent
-                                    ),
-                                    modifier = Modifier.testTag("drawer_item_${item.destination.name.lowercase()}")
-                                )
-                            }
-                        }
-                    }
+                    CyberSentryDrawerContent(
+                        categories = navCategories,
+                        selectedDest = selectedDest,
+                        strings = strings,
+                        isDesktopLayout = isDesktopLayout,
+                        isTabletLayout = isTabletLayout,
+                        isSubAccountMode = isSubAccountMode,
+                        activeSubAccountSession = activeSubAccountSession,
+                        unreadMemberRequestsCount = unreadMemberRequestsCount,
+                        onSelectDestination = { destination ->
+                            viewModel.selectDestination(destination)
+                            scope.launch { drawerState.close() }
+                        },
+                        onCloseDrawer = { scope.launch { drawerState.close() } }
+                    )
                 }
             }
         ) {
