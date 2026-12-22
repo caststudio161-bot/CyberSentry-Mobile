@@ -4966,7 +4966,8 @@ class CyberSentryViewModel(
         val cleanName = fullName.trim().take(120)
         val cleanEmail = email.trim().lowercase(Locale.US).take(190)
         val cleanPassword = plainPassword.trim()
-        if (cleanName.isBlank() || !cleanEmail.contains("@") || cleanPassword.length < 8) {
+        val safeEmailPattern = Regex("^[a-z0-9._%+\\-]+@[a-z0-9\\-]+(\\.[a-z0-9\\-]+)+$")
+        if (cleanName.isBlank() || !safeEmailPattern.matches(cleanEmail) || cleanPassword.length < 8) {
             val err = IllegalArgumentException(
                 msg(
                     "Enter member name, valid email, and a password of at least 8 characters.",
