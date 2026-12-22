@@ -309,6 +309,8 @@ service cloud.firestore {
                          'autoRenew', 'audioAlertsEnabled', 'createdAt', 'updatedAt'
                        ]) &&
                        isValidSecurityProfile(incoming(), userId) &&
+                       // Paid entitlements may only be granted by trusted server-side code (Admin SDK).
+                       (!('planTier' in incoming()) || incoming().planTier == 'FREE') &&
                        isValidTimestampsOnCreate(incoming());
 
       allow update: if isOwner(userId) &&
@@ -316,10 +318,11 @@ service cloud.firestore {
                        isValidSecurityProfile(incoming(), userId) &&
                        incoming().userId == existing().userId &&
                        isValidTimestampsOnUpdate(incoming(), existing()) &&
+                       // planTier is intentionally absent: clients cannot change their own entitlement.
                        incoming().diff(existing()).affectedKeys().hasOnly([
                          'alertEmail', 'emergencyPinConfigured', 'guard24hEnabled',
                          'autoUpdatesEnabled', 'definitionVersion', 'protectionCodeHash',
-                         'lastAuditScore', 'planTier', 'billingFullName', 'billingCompany',
+                         'lastAuditScore', 'billingFullName', 'billingCompany',
                          'billingTaxId', 'billingAddress', 'billingCity', 'billingPostalCode',
                          'billingCountry', 'phoneNumber', 'preferredPayment', 'paymentMethodLabel',
                          'autoRenew', 'audioAlertsEnabled', 'updatedAt'
@@ -383,6 +386,8 @@ service cloud.firestore {
                            'customerAddress', 'taxId', 'status', 'createdAt', 'updatedAt'
                          ]) &&
                          isValidBillingInvoice(incoming(), userId) &&
+                         // Only trusted server-side code may record a PAID settlement.
+                         incoming().status == 'PENDING' &&
                          isValidTimestampsOnCreate(incoming());
 
         allow update: if isOwner(userId) &&
@@ -390,7 +395,7 @@ service cloud.firestore {
                          isValidBillingInvoice(incoming(), userId) &&
                          incoming().userId == existing().userId &&
                          isValidTimestampsOnUpdate(incoming(), existing()) &&
-                         incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+                         incoming().diff(existing()).affectedKeys().hasOnly(['updatedAt']);
 
         allow delete: if isOwner(userId) && isValidId(invoiceId);
       }
