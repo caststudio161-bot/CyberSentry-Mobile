@@ -351,7 +351,8 @@ class CyberSentryRepository(
             val uid = requireUserId()
             check(uid == userId)
             val updates = mutableMapOf<String, Any>("updatedAt" to FieldValue.serverTimestamp())
-            planTier?.let { updates["planTier"] = it.name }
+            // planTier is an entitlement and must only be written by trusted server-side code
+            // after verified payment settlement; Firestore rules reject client writes to it.
             alertEmail?.takeIf { it.isNotBlank() }?.let { updates["alertEmail"] = it.trim().take(195) }
             billingFullName?.let { updates["billingFullName"] = it.trim().take(115) }
             billingCompany?.let { updates["billingCompany"] = it.trim().take(115) }
@@ -410,7 +411,8 @@ class CyberSentryRepository(
                     "customerEmail" to customerEmail.take(190),
                     "customerAddress" to customerAddress.take(230),
                     "taxId" to taxId.take(60),
-                    "status" to "PAID",
+                    // Clients may only record PENDING invoices; PAID is set by a trusted backend.
+                    "status" to "PENDING",
                     "createdAt" to FieldValue.serverTimestamp(),
                     "updatedAt" to FieldValue.serverTimestamp()
                 )
