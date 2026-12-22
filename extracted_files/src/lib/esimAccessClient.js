@@ -1,13 +1,9 @@
 // Reseller & eSIMAccess API Integration for SyncPower Mobile & WebShop
-// API Credentials:
-// API Key: rp_1393a050b3d20a7f5eaad99acb29099d53fcb21344cd95b0
-// API Secret: rps_a54dc99854d03e1fcd07bee24645d4bdf3dc110a3016851b236b2929b9df10e4
-// Initial Wallet Balance: $20.00
+// Provider credentials are held only in backend secrets (esimAccessApi function);
+// they must never be shipped in browser code.
+import { base44 } from "@/api/base44Client";
 
 export const RESELLER_API_CONFIG = {
-  apiKey: "rp_1393a050b3d20a7f5eaad99acb29099d53fcb21344cd95b0",
-  apiSecret: "rps_a54dc99854d03e1fcd07bee24645d4bdf3dc110a3016851b236b2929b9df10e4",
-  endpoint: "https://api.esimaccess.com/api/v1",
   walletBalance: 20.00
 };
 
@@ -50,21 +46,14 @@ export const RESELLER_PRODUCTS = [
 ];
 
 export async function resellerApiRequest(action, payload = {}) {
-  const headers = {
-    "Content-Type": "application/json",
-    "X-API-Key": RESELLER_API_CONFIG.apiKey,
-    "X-API-Secret": RESELLER_API_CONFIG.apiSecret,
-  };
-
   try {
-    const res = await fetch(`${RESELLER_API_CONFIG.endpoint}/${action}`, {
-      method: "POST",
-      headers,
-      body: JSON.stringify(payload)
-    });
-    if (!res.ok) throw new Error(`API error: ${res.status}`);
-    return await res.json();
+    const res = await base44.functions.invoke("esimAccessApi", { action, payload });
+    const data = res?.data ?? res;
+    if (!data || data.error) throw new Error(`API error: ${data?.error || "empty response"}`);
+    return data;
   } catch (err) {
+    const status = err?.status ?? err?.response?.status;
+    if (status === 401 || status === 403) throw err;
     console.warn("Reseller API fallback mode active:", err.message);
     return getMockResellerResponse(action, payload);
   }
