@@ -11,14 +11,14 @@ plugins {
 
 android {
   namespace = "com.example"
-  compileSdk = 36
+  compileSdk { version = release(36) { minorApiLevel = 1 } }
 
   defaultConfig {
     applicationId = "com.aistudio.cybersentry.kxvqpm"
-    minSdk = 23
+    minSdk = 24
     targetSdk = 36
-    versionCode = 14
-    versionName = "13.0"
+    versionCode = 15
+    versionName = "15.0"
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
 
@@ -83,6 +83,11 @@ secrets {
 }
 
 googleServices { missingGoogleServicesStrategy = MissingGoogleServicesStrategy.WARN }
+
+// Skip Compose group-key mapping tasks (reportReleaseComposeMappingErrors) while preserving R8 mapping.txt
+composeCompiler {
+  includeComposeMappingFile.set(false)
+}
 
 // Some unused dependencies are commented out below instead of being removed.
 // This makes it easy to add them back in the future if needed.
