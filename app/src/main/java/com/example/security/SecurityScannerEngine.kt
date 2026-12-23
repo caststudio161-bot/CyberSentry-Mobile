@@ -412,19 +412,13 @@ class SecurityScannerEngine(private val context: Context) {
         }
         val keyguard = context.getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
         val biometricReady = keyguard?.isDeviceSecure == true
-        val vpnPrepared = try {
-            android.net.VpnService.prepare(context) == null
-        } catch (_: Exception) {
-            false
-        }
         return com.example.data.model.PermissionWidgetState(
             notificationsEnabled = notificationsEnabled,
             fineLocationGranted = fineLocation,
             coarseLocationGranted = coarseLocation,
             gpsProviderEnabled = gpsEnabled,
             cameraGranted = cameraGranted,
-            biometricReady = biometricReady,
-            vpnProfilePrepared = vpnPrepared
+            biometricReady = biometricReady
         )
     }
 
@@ -531,12 +525,12 @@ class SecurityScannerEngine(private val context: Context) {
                 id = "pc_firewall_ports",
                 title = if (pl) "Zapora PC & Audyt Portów Sieciowych" else "PC Smart Firewall & Open Ports Audit",
                 subtitle = if (pl) {
-                    "Kontrola portów 22, 80, 443, 3389, wycieków DNS i trasy VPN"
+                    "Kontrola portów 22, 80, 443, 3389, DNS i aktywnych połączeń"
                 } else {
-                    "Checks ports 22/80/443/3389, DNS leaks, and CyberSentryVPN tunnel isolation"
+                    "Checks ports 22/80/443/3389, DNS settings, and active network connections"
                 },
                 platformBadge = "PC WORKSTATION",
-                statusLabel = if (vpnConnected) (if (pl) "TUNEL VPN OK" else "VPN GUARDED") else (if (pl) "ZAPORA AKTYWNA" else "FIREWALL ON"),
+                statusLabel = if (vpnConnected) (if (pl) "VPN WYKRYTY" else "VPN DETECTED") else (if (pl) "ZAPORA AKTYWNA" else "FIREWALL ON"),
                 lastResult = "${telemetry.networkTransport} • DNS: ${telemetry.dnsServers.firstOrNull() ?: "1.1.1.2"}",
                 passed = true
             ),

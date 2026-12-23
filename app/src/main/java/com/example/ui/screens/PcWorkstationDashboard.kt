@@ -47,7 +47,6 @@ import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.TabletMac
 import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material.icons.filled.VerifiedUser
-import androidx.compose.material.icons.filled.VpnLock
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -78,9 +77,6 @@ import com.example.data.model.ProtectedDevice
 import com.example.data.model.ThreatActionStatus
 import com.example.data.model.ThreatEvent
 import com.example.data.model.VaultFileRecord
-import com.example.data.model.VpnLiveMetrics
-import com.example.data.model.VpnProfileConfig
-import com.example.data.model.VpnServerNode
 import com.example.ui.components.CyberCard
 import com.example.ui.components.CyberDualWaveformChart
 import com.example.ui.components.CyberEncryptedTunnelWorldMap
@@ -117,15 +113,9 @@ fun PcWorkstationDashboard(
     threats: List<ThreatEvent> = emptyList(),
     vaultFiles: List<VaultFileRecord> = emptyList(),
     telemetry: DeviceTelemetry? = null,
-    vpnConnected: Boolean = false,
-    vpnConnectedCity: String? = null,
-    selectedVpnServer: VpnServerNode? = null,
-    vpnConfig: VpnProfileConfig = VpnProfileConfig(),
-    vpnLiveMetrics: VpnLiveMetrics = VpnLiveMetrics(),
     scanInProgress: Boolean = false,
     scanProgress: Float = 0f,
     onRunQuickScan: () -> Unit = {},
-    onToggleVpnQuick: () -> Unit = {},
     onOpenHologramReport: () -> Unit = {},
     onOpenNetworkMonitor: () -> Unit,
     onOpenCloudSync: () -> Unit,
@@ -139,15 +129,10 @@ fun PcWorkstationDashboard(
     val pcNodes = devices.filter { it.platformEnum() == DevicePlatform.PC }
     val mobileNodes = devices.filter { it.platformEnum() == DevicePlatform.MOBILE }
     val activeThreats = threats.count { it.statusEnum() != ThreatActionStatus.RESOLVED }
-    val activeLocation = vpnConnectedCity
-        ?: selectedVpnServer?.let { "${it.city}, ${it.country}" }
-        ?: "Frankfurt, Germany"
-    val pingMs = selectedVpnServer?.latencyMs ?: 18
 
     val consoleTabs = listOf(
         Triple(if (isPl) "PRZEGLĄD" else "OVERVIEW", CyberNavDestination.DASHBOARD, true),
         Triple(if (isPl) "MONITOR ZAGROŻEŃ" else "THREAT MONITOR", CyberNavDestination.THREAT_MAP, false),
-        Triple(if (isPl) "SIEĆ I VPN" else "NETWORK & VPN", CyberNavDestination.PROTECTION_VPN, false),
         Triple(if (isPl) "ZAPORA" else "FIREWALL", CyberNavDestination.APP_FIREWALL, false),
         Triple(if (isPl) "OCHRONA PC" else "ENDPOINT PROTECTION", CyberNavDestination.ANTIVIRUS_PANEL, false),
         Triple(if (isPl) "AUDYT I LOGI" else "AUDIT LOGS", CyberNavDestination.DIAGNOSTICS, false),
@@ -340,7 +325,7 @@ fun PcWorkstationDashboard(
                     }
                 }
 
-                // CENTER COLUMN: Real-Time Threat Monitor + Encrypted VPN Tunnel Map
+                // CENTER COLUMN: Real-Time Threat Monitor
                 Column(
                     modifier = Modifier.weight(1.45f),
                     verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -380,7 +365,7 @@ fun PcWorkstationDashboard(
                                 ) {
                                     PcMetricReadout(
                                         label = if (isPl) "PAKIETY/S" else "PACKET INSPECTION",
-                                        value = "${(vpnLiveMetrics.rxKbps + 1482).coerceAtLeast(1482)} PKT/S",
+                                        value = "${threats.size} EVENTS",
                                         color = CyberCyan
                                     )
                                     PcMetricReadout(
@@ -403,50 +388,6 @@ fun PcWorkstationDashboard(
                         }
                     }
 
-                    // Encrypted VPN Tunnel & Global Network Routing
-                    CyberCard(
-                        modifier = Modifier.fillMaxWidth(),
-                        borderColor = if (vpnConnected) CyberEmerald.copy(alpha = 0.7f) else CyberBorder
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = if (isPl) "SZYFROWANY TUNEL VPN I ROUTING GLOBALNY" else "ENCRYPTED VPN TUNNEL & GLOBAL NETWORK ROUTING",
-                                style = MaterialTheme.typography.titleSmall.copy(fontFamily = DisplayFontFamily, letterSpacing = 0.8.sp),
-                                color = CyberTextPrimary,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.weight(1f)
-                            )
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                OutlinedButton(
-                                    onClick = { onNavigate(CyberNavDestination.PROTECTION_VPN) },
-                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                                    modifier = Modifier.height(40.dp)
-                                ) {
-                                    Text(if (isPl) "Lokalizacje" else "Servers", style = MaterialTheme.typography.labelSmall, color = CyberCyan)
-                                }
-                                Switch(
-                                    checked = vpnConnected,
-                                    onCheckedChange = { onToggleVpnQuick() },
-                                    colors = SwitchDefaults.colors(checkedThumbColor = CyberObsidian, checkedTrackColor = CyberEmerald),
-                                    modifier = Modifier.minimumInteractiveComponentSize()
-                                )
-                            }
-                        }
-                        Spacer(Modifier.height(10.dp))
-                        CyberEncryptedTunnelWorldMap(
-                            vpnConnected = vpnConnected,
-                            activeLocation = activeLocation,
-                            protocolLabel = "${vpnConfig.protocol.displayName} • ${vpnConfig.protocol.cipher}",
-                            virtualIp = vpnLiveMetrics.activeVirtualIp.ifBlank { vpnConfig.customVirtualIp },
-                            pingMs = pingMs,
-                            throughputLabel = "↓ ${vpnLiveMetrics.rxKbps} KB/s • ↑ ${vpnLiveMetrics.txKbps} KB/s",
-                            mapHeight = 190.dp
-                        )
-                    }
                 }
 
                 // RIGHT COLUMN: Live Firewall Logs + Traffic Breakdown + Protected Endpoints
@@ -470,7 +411,6 @@ fun PcWorkstationDashboard(
                                 add(Triple(t.title, if (t.statusEnum() == ThreatActionStatus.RESOLVED) "[MITIGATED]" else "[BLOCKED]", if (t.statusEnum() == ThreatActionStatus.RESOLVED) CyberAmber else CyberCrimson))
                             }
                             add(Triple(if (isPl) "TLS 1.3 Handshake zweryfikowany (:443)" else "Outbound TLS 1.3 Handshake verified", "[SECURE]", CyberEmerald))
-                            add(Triple(if (isPl) "Tunel VPN ${vpnConfig.protocol.shortLabel} aktywny" else "VPN tunnel ${vpnConfig.protocol.shortLabel} inspected", "[PASSED]", CyberEmerald))
                             add(Triple(if (isPl) "Izolacja pamięci aplikacji czysta" else "App Sandbox Memory verified: clean", "[PASSED]", CyberCyan))
                         }
                         logEntries.take(4).forEach { (desc, tag, color) ->
@@ -574,7 +514,6 @@ fun PcWorkstationDashboard(
                 Spacer(Modifier.height(12.dp))
                 val modules = listOf(
                     Triple(CyberNavDestination.ANTIVIRUS_PANEL, if (isPl) "Antywirus PC" else "Antivirus Engine", Pair(Icons.Filled.Security, "FREE")),
-                    Triple(CyberNavDestination.PROTECTION_VPN, if (isPl) "VPN & Tarcza" else "VPN & Shield", Pair(Icons.Filled.VpnLock, "FREE")),
                     Triple(CyberNavDestination.AI_ADVISOR, if (isPl) "Doradca AI" else "CyberSentry AI", Pair(Icons.Filled.AutoAwesome, "PRO")),
                     Triple(CyberNavDestination.THREAT_MAP, if (isPl) "Radar Zagrożeń" else "Threat Radar", Pair(Icons.Filled.Public, "PRO")),
                     Triple(CyberNavDestination.NETWORK_MONITOR, if (isPl) "Monitor Sieci" else "Network Monitor", Pair(Icons.Filled.NetworkCheck, "PRO")),
@@ -652,7 +591,7 @@ fun PcWorkstationDashboard(
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "SENTRY AI CORE: ACTIVE  •  VPN: ${if (vpnConnected) "CONNECTED" else "STANDBY"}",
+                        text = "SENTRY AI CORE: ACTIVE",
                         style = MaterialTheme.typography.labelSmall,
                         color = CyberCyan
                     )

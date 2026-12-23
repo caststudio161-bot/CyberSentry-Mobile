@@ -26,7 +26,6 @@ import androidx.compose.material.icons.filled.Radar
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.VerifiedUser
-import androidx.compose.material.icons.filled.VpnLock
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.Button
@@ -56,7 +55,6 @@ import com.example.data.model.DeviceTelemetry
 import com.example.data.model.SubscriptionTier
 import com.example.data.model.VpnLiveMetrics
 import com.example.data.model.VpnProfileConfig
-import com.example.data.model.VpnServerNode
 import com.example.ui.components.CyberAuditScoreRing
 import com.example.ui.components.CyberCard
 import com.example.ui.components.CyberDualWaveformChart
@@ -81,7 +79,7 @@ import com.example.ui.theme.DisplayFontFamily
 /**
  * Mobile Phone HUD Stage matching Screenshot #3:
  * - Holographic Shield Hero with SYSTEM STATUS: SECURE & RUN SYSTEM SCAN button
- * - Real-Time Threat Monitor + Secure VPN cards
+ * - Real-Time Threat Monitor
  * - 2x2 Quick Security Module Tiles (Wi-Fi Security, App Privacy Lock, Identity Protector, Safe Browsing)
  */
 @Composable
@@ -93,16 +91,10 @@ fun MobileCyberHudStage(
     appAuditsCount: Int,
     accountsCount: Int,
     vaultFilesCount: Int,
-    vpnConnected: Boolean,
-    vpnConnectedCity: String?,
-    selectedVpnServer: VpnServerNode,
-    vpnConfig: VpnProfileConfig,
-    vpnLiveMetrics: VpnLiveMetrics,
     telemetry: DeviceTelemetry,
     scanInProgress: Boolean,
     scanProgress: Float,
     onRunQuickScan: () -> Unit,
-    onToggleVpnQuick: () -> Unit,
     onOpenHologramReport: () -> Unit,
     onNavigate: (CyberNavDestination) -> Unit
 ) {
@@ -261,101 +253,6 @@ fun MobileCyberHudStage(
             }
         }
 
-        // Secure VPN Card (matches Screenshot #3 right panel)
-        CyberCard(
-            modifier = Modifier
-                .fillMaxWidth()
-                .testTag("hud_secure_vpn_card"),
-            borderColor = if (vpnConnected) CyberEmerald else CyberCyan.copy(alpha = 0.65f)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Icon(
-                        Icons.Filled.VpnLock,
-                        contentDescription = null,
-                        tint = if (vpnConnected) CyberEmerald else CyberCyan,
-                        modifier = Modifier.size(22.dp)
-                    )
-                    Column {
-                        Text(
-                            text = if (isPl) "BEZPIECZNY VPN" else "SECURE VPN",
-                            style = MaterialTheme.typography.titleSmall.copy(fontFamily = DisplayFontFamily, letterSpacing = 0.8.sp),
-                            color = CyberTextPrimary,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            text = if (vpnConnected) {
-                                if (isPl) "POŁĄCZONY • ${vpnConfig.protocol.shortLabel}" else "CONNECTED • ${vpnConfig.protocol.shortLabel}"
-                            } else {
-                                if (isPl) "GOTOWY • ${vpnConfig.protocol.shortLabel}" else "STANDBY • ${vpnConfig.protocol.shortLabel}"
-                            },
-                            style = MaterialTheme.typography.labelSmall,
-                            color = if (vpnConnected) CyberEmerald else CyberAmber,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
-                Switch(
-                    checked = vpnConnected,
-                    onCheckedChange = { onToggleVpnQuick() },
-                    colors = SwitchDefaults.colors(
-                        checkedThumbColor = CyberObsidian,
-                        checkedTrackColor = CyberCyan
-                    ),
-                    modifier = Modifier
-                        .minimumInteractiveComponentSize()
-                        .testTag("hud_mobile_vpn_switch")
-                )
-            }
-            Spacer(Modifier.height(10.dp))
-            Surface(
-                color = CyberObsidian.copy(alpha = 0.72f),
-                shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(1.dp, CyberBorder.copy(alpha = 0.7f)),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .minimumInteractiveComponentSize()
-                    .clip(RoundedCornerShape(12.dp))
-                    .clickable { onNavigate(CyberNavDestination.PROTECTION_VPN) }
-                    .testTag("hud_mobile_vpn_server_selector")
-            ) {
-                Column(
-                    modifier = Modifier.padding(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(
-                            text = "${selectedVpnServer.countryCode} • ${vpnConnectedCity ?: "${selectedVpnServer.city}, ${selectedVpnServer.country}"}",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = CyberTextPrimary,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.weight(1f),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Text(
-                            text = "${selectedVpnServer.latencyMs} ms",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = CyberEmerald,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                    Text(
-                        text = "IP: ${vpnLiveMetrics.activeVirtualIp.ifBlank { vpnConfig.customVirtualIp }} [Masked] • ${vpnConfig.protocol.cipher}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = CyberTextSecondary
-                    )
-                }
-            }
-        }
-
         // 2x2 Quick Security Tiles matching Screenshot #3 bottom grid
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -411,9 +308,8 @@ fun MobileCyberHudStage(
 }
 
 /**
- * 3-Column Tablet Control Center matching Screenshots #1, #4 & #5:
+ * Tablet Control Center:
  * Left: IDENTITY VAULT // ENCRYPTED
- * Center: ENCRYPTED TUNNEL MAP // REAL-TIME VPN ROUTING
  * Right: THREAT DEFENSE CONTROL CENTER
  */
 @OptIn(ExperimentalLayoutApi::class)
@@ -425,15 +321,8 @@ fun TabletControlCenterStage(
     accountsCount: Int,
     vaultFilesCount: Int,
     appAuditsCount: Int,
-    vpnConnected: Boolean,
-    vpnConnectedCity: String?,
-    selectedVpnServer: VpnServerNode,
-    vpnConfig: VpnProfileConfig,
-    vpnLiveMetrics: VpnLiveMetrics,
     scanInProgress: Boolean,
     onRunQuickScan: () -> Unit,
-    onToggleVpnQuick: () -> Unit,
-    onToggleKillSwitchQuick: (Boolean) -> Unit,
     onOpenHologramReport: () -> Unit,
     onNavigate: (CyberNavDestination) -> Unit
 ) {
@@ -532,72 +421,6 @@ fun TabletControlCenterStage(
                 }
             }
 
-            // CENTER COLUMN: ENCRYPTED TUNNEL MAP // REAL-TIME VPN ROUTING (Screenshot #1)
-            CyberCard(
-                modifier = Modifier.weight(1.45f),
-                borderColor = if (vpnConnected) CyberEmerald.copy(alpha = 0.75f) else CyberCyan.copy(alpha = 0.7f)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = if (isPl) "MAPA SZYFROWANEGO TUNELU VPN" else "ENCRYPTED TUNNEL MAP // VPN ROUTING",
-                        style = MaterialTheme.typography.titleSmall.copy(fontFamily = DisplayFontFamily, letterSpacing = 0.8.sp),
-                        color = CyberTextPrimary,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.weight(1f)
-                    )
-                    Switch(
-                        checked = vpnConnected,
-                        onCheckedChange = { onToggleVpnQuick() },
-                        colors = SwitchDefaults.colors(checkedThumbColor = CyberObsidian, checkedTrackColor = CyberEmerald),
-                        modifier = Modifier.minimumInteractiveComponentSize()
-                    )
-                }
-                Spacer(Modifier.height(8.dp))
-                CyberEncryptedTunnelWorldMap(
-                    vpnConnected = vpnConnected,
-                    activeLocation = vpnConnectedCity ?: "${selectedVpnServer.city}, ${selectedVpnServer.country}",
-                    protocolLabel = "${vpnConfig.protocol.displayName} • ${vpnConfig.protocol.cipher}",
-                    virtualIp = vpnLiveMetrics.activeVirtualIp.ifBlank { vpnConfig.customVirtualIp },
-                    pingMs = selectedVpnServer.latencyMs,
-                    throughputLabel = "↓ ${vpnLiveMetrics.rxKbps} KB/s",
-                    mapHeight = 225.dp
-                )
-                Spacer(Modifier.height(10.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Button(
-                        onClick = { onNavigate(CyberNavDestination.PROTECTION_VPN) },
-                        colors = ButtonDefaults.buttonColors(containerColor = CyberCyan, contentColor = CyberObsidian),
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(48.dp)
-                            .testTag("tablet_open_vpn_servers_btn")
-                    ) {
-                        Icon(Icons.Filled.VpnLock, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text(if (isPl) "Serwery i Protokoły" else "Servers & Protocols", fontWeight = FontWeight.Bold)
-                    }
-                    OutlinedButton(
-                        onClick = onOpenHologramReport,
-                        border = BorderStroke(1.dp, CyberEmerald),
-                        modifier = Modifier
-                            .height(48.dp)
-                            .testTag("open_hologram_report_button")
-                    ) {
-                        Icon(Icons.Filled.VerifiedUser, contentDescription = null, tint = CyberEmerald, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text("SOC", color = CyberEmerald, fontWeight = FontWeight.Bold)
-                    }
-                }
-            }
-
             // RIGHT COLUMN: THREAT DEFENSE CONTROL CENTER (Screenshot #1)
             CyberCard(
                 modifier = Modifier.weight(1.05f),
@@ -641,21 +464,6 @@ fun TabletControlCenterStage(
                             text = if (scanInProgress) "..." else (if (isPl) "SKAN" else "SCAN"),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.ExtraBold
-                        )
-                    }
-                    OutlinedButton(
-                        onClick = { onToggleKillSwitchQuick(!vpnConfig.killSwitchEnabled) },
-                        border = BorderStroke(1.dp, if (vpnConfig.killSwitchEnabled) CyberEmerald else CyberAmber),
-                        contentPadding = PaddingValues(horizontal = 8.dp),
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(48.dp)
-                    ) {
-                        Text(
-                            text = "KILL SW",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = if (vpnConfig.killSwitchEnabled) CyberEmerald else CyberAmber,
-                            fontWeight = FontWeight.Bold
                         )
                     }
                 }

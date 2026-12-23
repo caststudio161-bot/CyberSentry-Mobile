@@ -182,7 +182,7 @@ fun GuestComplianceBottomHub(
                 }
                 StatusPill(
                     text = "${selectedOs.displayName} • ${countryProfile.isoCode}",
-                    color = if (osProfile.hasLimitationsOrIncompatibilities || countryProfile.vpnRestricted) CyberAmber else CyberEmerald
+                    color = if (osProfile.hasLimitationsOrIncompatibilities || countryProfile.cloudBillingRestricted) CyberAmber else CyberEmerald
                 )
             }
 
@@ -370,14 +370,14 @@ fun GuestComplianceBottomHub(
                         accent = CyberEmerald,
                         bullets = if (isPl) {
                             listOf(
-                                "Szyfrowanie w tranzycie TLS 1.3 oraz bezpieczne szyfrowanie tunelu sieciowego tam, gdzie dopuszcza to prawo lokalne.",
+                                "Szyfrowanie danych w tranzycie TLS 1.3.",
                                 "Lokalny Sejf AES-256-GCM Zero-Knowledge (dostępny po zalogowaniu) — hasło główne zna wyłącznie użytkownik.",
                                 "Izolacja uprawnień na systemie ${selectedOs.displayName}: aplikacja wykonuje tylko operacje dopuszczone przez architekturę systemu i zgodę użytkownika.",
                                 "Kontakt Inspektora Ochrony Danych: $CYBERSENTRY_SUPPORT_EMAIL."
                             )
                         } else {
                             listOf(
-                                "TLS 1.3 encryption in transit and encrypted VPN tunneling wherever permitted by local jurisdiction laws.",
+                                "TLS 1.3 encryption for data in transit.",
                                 "Local AES-256-GCM Zero-Knowledge Vault (available when signed in) — master keys remain strictly under user control.",
                                 "OS Permission Isolation (${selectedOs.displayName}): CyberSentry only executes actions authorized by the OS sandbox and explicit user consent.",
                                 "Data Protection Officer Contact: $CYBERSENTRY_SUPPORT_EMAIL."
@@ -392,13 +392,13 @@ fun GuestComplianceBottomHub(
                         accent = CyberViolet,
                         bullets = if (isPl) {
                             listOf(
-                                "Lokalnie na urządzeniu (Tryb bez konta): język aplikacji, wynik lokalnego skanu, preferencje VPN oraz indywidualny odcisk certyfikatu SHA-256 (${certificate.certificateSerial}).",
+                                "Lokalnie na urządzeniu (Tryb bez konta): język aplikacji, wynik lokalnego skanu oraz indywidualny odcisk certyfikatu SHA-256 (${certificate.certificateSerial}).",
                                 "Brak zapisu w chmurze bez konta: dopóki się nie zarejestrujesz i nie zalogujesz, dane konta i faktury nie trafiają do Firestore.",
                                 "Po zalogowaniu (Google, Microsoft lub Apple): profil ochrony, lista urządzeń (Android/iOS/Windows/Ubuntu), faktury i umowy są szyfrowane i izolowane per UID."
                             )
                         } else {
                             listOf(
-                                "Stored Locally (Guest Mode): App language, latest local antivirus scan result, local VPN preference, and your hardware-bound SHA-256 certificate digest (${certificate.certificateSerial}).",
+                                "Stored Locally (Guest Mode): App language, latest local antivirus scan result, and your hardware-bound SHA-256 certificate digest (${certificate.certificateSerial}).",
                                 "No Cloud Profile Without Account: Until you register and sign in, no user profile, billing data, or cloud device inventory is saved to Firestore.",
                                 "After Sign-In (Google, Microsoft, or Apple): Security profile, linked multi-OS devices, invoices, and contracts are stored securely and isolated per UID."
                             )
@@ -491,11 +491,6 @@ fun GuestComplianceBottomHub(
                                         isPl = isPl
                                     )
                                     PermissionStatusRow(
-                                        label = if (isPl) "Profil szyfrowania VPN" else "VPN Tunnel Profile",
-                                        granted = permissionState.vpnProfilePrepared,
-                                        isPl = isPl
-                                    )
-                                    PermissionStatusRow(
                                         label = if (isPl) "Lokalizacja GPS (Find My)" else "GPS Location (Find My)",
                                         granted = permissionState.fineLocationGranted || permissionState.coarseLocationGranted,
                                         isPl = isPl
@@ -535,7 +530,7 @@ fun GuestComplianceBottomHub(
                                         )
                                     },
                                     colors = FilterChipDefaults.filterChipColors(
-                                        selectedContainerColor = if (c.vpnRestricted || c.cloudBillingRestricted) CyberAmber else CyberCyan,
+                                        selectedContainerColor = if (c.cloudBillingRestricted) CyberAmber else CyberCyan,
                                         selectedLabelColor = CyberObsidian
                                     ),
                                     modifier = Modifier.testTag("guest_country_chip_${c.isoCode.lowercase()}")
@@ -544,7 +539,7 @@ fun GuestComplianceBottomHub(
                         }
 
                         Surface(
-                            color = if (countryProfile.vpnRestricted || countryProfile.onionObfuscatedRestricted) {
+                            color = if (countryProfile.cloudBillingRestricted) {
                                 CyberAmber.copy(alpha = 0.10f)
                             } else {
                                 CyberObsidian
@@ -552,7 +547,7 @@ fun GuestComplianceBottomHub(
                             shape = RoundedCornerShape(12.dp),
                             border = BorderStroke(
                                 1.2.dp,
-                                if (countryProfile.vpnRestricted || countryProfile.onionObfuscatedRestricted) CyberAmber else CyberEmerald
+                                if (countryProfile.cloudBillingRestricted) CyberAmber else CyberEmerald
                             ),
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -574,12 +569,12 @@ fun GuestComplianceBottomHub(
                                         fontWeight = FontWeight.ExtraBold
                                     )
                                     StatusPill(
-                                        text = if (countryProfile.vpnRestricted || countryProfile.onionObfuscatedRestricted) {
+                                        text = if (countryProfile.cloudBillingRestricted) {
                                             if (isPl) "OGRANICZENIA PRAWNE" else "LAW RESTRICTIONS"
                                         } else {
                                             if (isPl) "PEŁNY ZAKRES" else "FULL ACCESS"
                                         },
-                                        color = if (countryProfile.vpnRestricted || countryProfile.onionObfuscatedRestricted) CyberAmber else CyberEmerald
+                                        color = if (countryProfile.cloudBillingRestricted) CyberAmber else CyberEmerald
                                     )
                                 }
                                 Text(
@@ -596,7 +591,7 @@ fun GuestComplianceBottomHub(
                                     Text(
                                         text = "• $rule",
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = if (countryProfile.vpnRestricted) CyberAmber else CyberTextSecondary
+                                        color = if (countryProfile.cloudBillingRestricted) CyberAmber else CyberTextSecondary
                                     )
                                 }
                             }

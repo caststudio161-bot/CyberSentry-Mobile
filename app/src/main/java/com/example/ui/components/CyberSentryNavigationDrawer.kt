@@ -46,7 +46,6 @@ import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material.icons.filled.Usb
-import androidx.compose.material.icons.filled.VpnLock
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.Badge
 import androidx.compose.material3.HorizontalDivider
@@ -123,7 +122,6 @@ fun buildCyberNavCategories(
         NavTabItem(CyberNavDestination.THREAT_MAP, strings.navThreatMap, strings.navThreatMap, Icons.Filled.Public)
     )
     val network = listOf(
-        NavTabItem(CyberNavDestination.PROTECTION_VPN, strings.navProtectionVpn, strings.navProtectionVpn, Icons.Filled.VpnLock),
         NavTabItem(CyberNavDestination.WIFI_SECURITY, strings.navWifiSecurity, "Wi-Fi", Icons.Filled.Wifi),
         NavTabItem(CyberNavDestination.NETWORK_MONITOR, strings.navNetworkMonitor, strings.navNetworkMonitor, Icons.Filled.NetworkCheck),
         NavTabItem(CyberNavDestination.APP_FIREWALL, strings.navAppFirewall, strings.navAppFirewall, Icons.Filled.Block),

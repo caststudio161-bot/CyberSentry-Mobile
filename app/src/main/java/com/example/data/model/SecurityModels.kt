@@ -254,8 +254,7 @@ data class PermissionWidgetState(
     val coarseLocationGranted: Boolean = false,
     val gpsProviderEnabled: Boolean = false,
     val cameraGranted: Boolean = false,
-    val biometricReady: Boolean = false,
-    val vpnProfilePrepared: Boolean = false
+    val biometricReady: Boolean = false
 )
 
 data class SystemChangeEvent(
@@ -448,7 +447,6 @@ data class UrlScanReport(
 
 enum class CyberNavDestination {
     DASHBOARD,
-    PROTECTION_VPN,
     ANTIVIRUS_PANEL,
     THREAT_MAP,
     NETWORK_MONITOR,

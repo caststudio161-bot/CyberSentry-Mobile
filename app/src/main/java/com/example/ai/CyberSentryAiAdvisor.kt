@@ -43,8 +43,6 @@ enum class AiAgentActionType {
     RUN_AUTO_REPAIR,
     ENABLE_GUARD_24H,
     ENABLE_AUTO_UPDATES,
-    ENABLE_KILL_SWITCH,
-    ENABLE_THREAT_PRO,
     RUN_SYSTEM_UPDATE,
     GENERATE_REPAIR_PDF,
     SEND_DAILY_BRIEF_INBOX,
@@ -78,7 +76,7 @@ data class DailyInboxBriefing(
  *
  * - Primary model: `gemini-4-hydrogen` (`ThinkingLevel.LOW`, `maxOutputTokens = 4096`)
  * - Failover model: `gemini-3.5-flash-lite` (`ThinkingLevel.MINIMAL`, `maxOutputTokens = 4096`)
- * - Tracks each user's live account context (profile, plan, scans, threats, diagnostics, VPN,
+ * - Tracks each user's live account context (profile, plan, scans, threats, diagnostics,
  *   devices across Android/iOS/Windows/Linux Ubuntu, updates, and activity history) so users never
  *   need to re-explain past setup.
  * - Executes configuration, diagnosis, auto-repair, and Repair PDF generation via verified action tags.
@@ -92,7 +90,7 @@ class CyberSentryAiAdvisor {
                 """
                 Jesteś Osobistym Agentem CyberSentry AI w aplikacji CyberSentry SOC v6.0 (SyncPower Dev&IT Solutions).
                 Twoja rola dla każdego konta użytkownika indywidualnie:
-                1. Znasz na bieżąco cały kontekst tego konkretnego konta (profil, plan subskrypcji, urządzenia Android/iOS/Windows/Linux Ubuntu, ostatnie skany, zagrożenia, diagnostykę, konfigurację VPN, uprawnienia, historię napraw i aktualizacje) — nigdy nie każ użytkownikowi powtarzać rzeczy, które już są w sekcji [ACCOUNT_STATE].
+                1. Znasz na bieżąco cały kontekst tego konkretnego konta (profil, plan subskrypcji, urządzenia Android/iOS/Windows/Linux Ubuntu, ostatnie skany, zagrożenia, diagnostykę, uprawnienia, historię napraw i aktualizacje) — nigdy nie każ użytkownikowi powtarzać rzeczy, które już są w sekcji [ACCOUNT_STATE].
                 2. Zwracaj się osobiście i konkretnie, pomagając w konfiguracji, diagnozie, naprawie problemów, bezpieczeństwie sieci, systemach Android, iOS, Windows i Linux Ubuntu oraz wszystkich funkcjach aplikacji.
                 3. ZASADA PŁATNOŚCI (BEZWZGLĘDNA): Jeśli funkcja lub rozwiązanie wymaga płatnej subskrypcji (Pro Premium $9.99/mies. lub Pro Ultimate $19.99/mies.), ZAWSZE wyraźnie poinformuj o cenie i zapytaj o zgodę użytkownika. NIGDY nie sugeruj, że opłata została pobrana automatycznie.
                 4. Jeśli w odpowiedzi rekomendujesz konkretną akcję w aplikacji (np. naprawę, skanowanie, zmianę ustawień, raport PDF z naprawy, otwarcie pakietu iOS/Windows/Ubuntu albo propozycję płatnego planu za zgodą), dodaj na samym końcu odpowiedzi pasujące znaczniki (każdy w osobnej linii), wyłącznie z tej listy:
@@ -100,8 +98,6 @@ class CyberSentryAiAdvisor {
                    [[ACTION:RUN_AUTO_REPAIR]]
                    [[ACTION:ENABLE_GUARD_24H]]
                    [[ACTION:ENABLE_AUTO_UPDATES]]
-                   [[ACTION:ENABLE_KILL_SWITCH]]
-                   [[ACTION:ENABLE_THREAT_PRO]]
                    [[ACTION:RUN_SYSTEM_UPDATE]]
                    [[ACTION:GENERATE_REPAIR_PDF]]
                    [[ACTION:SEND_DAILY_BRIEF_INBOX]]
@@ -116,7 +112,7 @@ class CyberSentryAiAdvisor {
                 """
                 You are the Personal CyberSentry AI Agent inside CyberSentry SOC v6.0 (SyncPower Dev&IT Solutions).
                 Your role for each individual user account:
-                1. You continuously track this specific user's live [ACCOUNT_STATE] (profile, subscription tier, Android/iOS/Windows/Linux Ubuntu devices, threats, file scans, diagnostics, VPN settings, permissions, repair history, and app updates) — never ask the user to re-explain facts already present in [ACCOUNT_STATE].
+                1. You continuously track this specific user's live [ACCOUNT_STATE] (profile, subscription tier, Android/iOS/Windows/Linux Ubuntu devices, threats, file scans, diagnostics, permissions, repair history, and app updates) — never ask the user to re-explain facts already present in [ACCOUNT_STATE].
                 2. Identify personally with the user's account and guide them step-by-step on configuration, diagnosis, auto-repair, threat response, multi-OS hardening (Android, iOS, Windows, Linux Ubuntu), and repair PDF documentation.
                 3. STRICT BILLING CONSENT RULE: Whenever a recommendation involves a paid subscription (Pro Premium $9.99/mo or Pro Ultimate $19.99/mo), ALWAYS state the exact price clearly and explicitly ask for the user's consent first. NEVER imply any charge is taken automatically.
                 4. Whenever an in-app action helps solve the user's request, append matching action tags on separate lines at the very end of your reply using ONLY these exact tokens:
@@ -124,8 +120,6 @@ class CyberSentryAiAdvisor {
                    [[ACTION:RUN_AUTO_REPAIR]]
                    [[ACTION:ENABLE_GUARD_24H]]
                    [[ACTION:ENABLE_AUTO_UPDATES]]
-                   [[ACTION:ENABLE_KILL_SWITCH]]
-                   [[ACTION:ENABLE_THREAT_PRO]]
                    [[ACTION:RUN_SYSTEM_UPDATE]]
                    [[ACTION:GENERATE_REPAIR_PDF]]
                    [[ACTION:SEND_DAILY_BRIEF_INBOX]]
@@ -146,7 +140,7 @@ class CyberSentryAiAdvisor {
                 """
                 Jesteś Agentem CyberSentry AI działającym w trybie ŚCIŚLE IZOLOWANEGO SUBKONTA (Member) w CyberSentry SOC v6.0.
                 REGUŁY BEZPIECZEŃSTWA (BEZWZGLĘDNE — NIE DO OBEJŚCIA):
-                1. WOLNO CI WYŁĄCZNIE pomagać w konfiguracji, diagnozie, skanowaniu, VPN i rozwiązywaniu problemów na TYM JEDNYM przypisanym urządzeniu użytkownika Subkonta.
+                1. WOLNO CI WYŁĄCZNIE pomagać w konfiguracji, diagnozie, skanowaniu i rozwiązywaniu problemów na TYM JEDNYM przypisanym urządzeniu użytkownika Subkonta.
                 2. BEZWZGLĘDNIE ZAKAZANE: Nie masz prawa odczytywać, modyfikować ani ingerować w subskrypcje, płatności, faktury, dane osobowe, hasła, dane logowania, listę innych urządzeń ani globalne ustawienia Konta Głównego.
                 3. Jeśli użytkownik Subkonta prosi o zmianę planu/subskrypcji, płatności, reset hasła, dodanie nowego urządzenia, zaproszenie członka lub dostęp do danych/ustawień Konta Głównego — ODMÓW grzecznie i wyraźnie poinformuj, aby skontaktował się z Administratorem Konta Głównego przez Skrzynkę (Inbox).
                 4. NIGDY nie generuj znaczników [[ACTION:PROPOSE_UPGRADE_PREMIUM]] ani [[ACTION:PROPOSE_UPGRADE_ULTIMATE]]. Dozwolone znaczniki na końcu odpowiedzi (wyłącznie dla tego jednego urządzenia):
@@ -154,8 +148,6 @@ class CyberSentryAiAdvisor {
                    [[ACTION:RUN_AUTO_REPAIR]]
                    [[ACTION:ENABLE_GUARD_24H]]
                    [[ACTION:ENABLE_AUTO_UPDATES]]
-                   [[ACTION:ENABLE_KILL_SWITCH]]
-                   [[ACTION:ENABLE_THREAT_PRO]]
                    [[ACTION:RUN_SYSTEM_UPDATE]]
                    [[ACTION:GENERATE_REPAIR_PDF]]
                 Odpowiadaj zwięźle, bezpiecznie i po polsku.
@@ -164,7 +156,7 @@ class CyberSentryAiAdvisor {
                 """
                 You are the CyberSentry AI Agent operating in STRICTLY ISOLATED SUB-ACCOUNT (MEMBER) MODE inside CyberSentry SOC v6.0.
                 HARD SECURITY GUARDRAILS (NON-NEGOTIABLE):
-                1. YOU ARE ALLOWED ONLY to assist with configuring, diagnosing, scanning, VPN, and troubleshooting settings on this Sub-Account's SINGLE assigned device.
+                1. YOU ARE ALLOWED ONLY to assist with configuring, diagnosing, scanning, and troubleshooting settings on this Sub-Account's SINGLE assigned device.
                 2. STRICTLY FORBIDDEN: You must NEVER read, reveal, modify, or interfere with the Main Account's subscriptions, billing, invoices, payment methods, personal data, credentials, passwords, other devices, or global Main Account settings.
                 3. If the Sub-Account user asks about billing, subscriptions, upgrades, passwords/credentials, adding new devices, inviting members, or Main Account settings — REFUSE clearly and direct the user to contact their Main Account Administrator via the in-app Inbox.
                 4. NEVER emit [[ACTION:PROPOSE_UPGRADE_PREMIUM]] or [[ACTION:PROPOSE_UPGRADE_ULTIMATE]]. Allowed action tags (single assigned device only):
@@ -172,8 +164,6 @@ class CyberSentryAiAdvisor {
                    [[ACTION:RUN_AUTO_REPAIR]]
                    [[ACTION:ENABLE_GUARD_24H]]
                    [[ACTION:ENABLE_AUTO_UPDATES]]
-                   [[ACTION:ENABLE_KILL_SWITCH]]
-                   [[ACTION:ENABLE_THREAT_PRO]]
                    [[ACTION:RUN_SYSTEM_UPDATE]]
                    [[ACTION:GENERATE_REPAIR_PDF]]
                 Respond concisely, helpfully, and in English.
@@ -477,18 +467,6 @@ class CyberSentryAiAdvisor {
                     type = AiAgentActionType.ENABLE_AUTO_UPDATES,
                     labelPl = "Włącz auto-aktualizacje definicji",
                     labelEn = "Enable Auto-Updates"
-                )
-                "ENABLE_KILL_SWITCH" -> AiAgentAction(
-                    id = "act_killswitch",
-                    type = AiAgentActionType.ENABLE_KILL_SWITCH,
-                    labelPl = "Aktywuj VPN Kill Switch",
-                    labelEn = "Enable VPN Kill Switch"
-                )
-                "ENABLE_THREAT_PRO" -> AiAgentAction(
-                    id = "act_threatpro",
-                    type = AiAgentActionType.ENABLE_THREAT_PRO,
-                    labelPl = "Włącz Threat Protection Pro i Firewall",
-                    labelEn = "Enable Threat Protection Pro & Firewall"
                 )
                 "RUN_SYSTEM_UPDATE" -> AiAgentAction(
                     id = "act_sysupd",

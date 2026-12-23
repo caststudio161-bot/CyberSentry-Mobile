@@ -1357,9 +1357,9 @@ fun AccountBillingScreen(
                 }
                 Spacer(Modifier.height(6.dp))
                 Surface(
-                    color = if (countryLaw.vpnRestricted || countryLaw.cloudBillingRestricted) CyberAmber.copy(alpha = 0.12f) else CyberObsidian,
+                    color = if (countryLaw.cloudBillingRestricted) CyberAmber.copy(alpha = 0.12f) else CyberObsidian,
                     shape = RoundedCornerShape(10.dp),
-                    border = BorderStroke(1.dp, if (countryLaw.vpnRestricted || countryLaw.cloudBillingRestricted) CyberAmber else CyberEmerald.copy(alpha = 0.5f)),
+                    border = BorderStroke(1.dp, if (countryLaw.cloudBillingRestricted) CyberAmber else CyberEmerald.copy(alpha = 0.5f)),
                     modifier = Modifier.fillMaxWidth().testTag("account_country_law_banner")
                 ) {
                     Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -1367,7 +1367,7 @@ fun AccountBillingScreen(
                             text = if (isPl) "Prawo międzynarodowe (${countryLaw.countryNamePl}): ${countryLaw.governingLawPl}"
                             else "International Law (${countryLaw.countryNameEn}): ${countryLaw.governingLawEn}",
                             style = MaterialTheme.typography.labelSmall,
-                            color = if (countryLaw.vpnRestricted || countryLaw.cloudBillingRestricted) CyberAmber else CyberEmerald,
+                            color = if (countryLaw.cloudBillingRestricted) CyberAmber else CyberEmerald,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
@@ -1671,16 +1671,16 @@ private fun PlanPackageCard(
         SubscriptionTier.FREE -> listOf(
             if (isPl) "Maks. 2 urządzenia (Mobile & Web)" else "Up to 2 Devices (Mobile & Web)",
             if (isPl) "Podstawowy antywirus + Wi-Fi Check" else "Basic Antivirus + Wi-Fi Check",
-            if (isPl) "Podstawowy VPN + wsparcie społeczności" else "Basic VPN + Community Support"
+            if (isPl) "Podstawowa ochrona antywirusowa + wsparcie społeczności" else "Basic Antivirus + Community Support"
         )
         SubscriptionTier.PRO, SubscriptionTier.PREMIUM -> listOf(
             if (isPl) "Do 5 urządzeń (Android, Web & PC)" else "Up to 5 Devices (Android, Web & PC)",
-            if (isPl) "Pełny VPN (50+ serwerów) + AdShield" else "Full VPN (50+ servers) + AdShield",
+            if (isPl) "Auto-skan, certyfikat i faktury VAT PDF" else "Auto-scan, Certificate & VAT PDFs",
             if (isPl) "Auto-skan 24/7, certyfikat i faktury VAT PDF" else "24/7 Auto-scan, Certificate & VAT PDFs"
         )
         SubscriptionTier.ULTIMATE -> listOf(
             if (isPl) "Do 10 urządzeń (Mobile, Rodzina & PC)" else "Up to 10 Family & PC Devices",
-            if (isPl) "Dedykowane IP, Onion VPN + mapa globalna" else "Dedicated IP, Onion VPN & Global Map",
+            if (isPl) "Ochrona rodziny i rozszerzone zarządzanie urządzeniami" else "Family protection and extended device management",
             if (isPl) "Find My Live Camera/GPS + Zdalny Lock/Wipe" else "Find My Live Camera/GPS + Remote Lock/Wipe"
         )
         SubscriptionTier.BUSINESS -> listOf(

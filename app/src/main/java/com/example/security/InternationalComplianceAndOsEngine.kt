@@ -96,13 +96,11 @@ object InternationalComplianceAndOsEngine {
                 isCurrentRunningOs = detected == TargetOsPlatform.ANDROID,
                 detectedHostSummary = hostSummary,
                 permissionsEn = listOf(
-                    "Android VPN Service: Encrypts network traffic and routes DNS/IP protection.",
                     "Notifications (POST_NOTIFICATIONS): Delivers real-time malware, phishing, and billing alerts.",
                     "Location (GPS) & Camera: Required for Find My Device tracking and Anti-Theft intruder photo capture.",
                     "Device Administrator (Optional): Detects failed lock-screen unlock attempts and supports emergency lock."
                 ),
                 permissionsPl = listOf(
-                    "Usługa Android VPN: Szyfruje ruch sieciowy oraz zapewnia ochronę DNS i adresu IP.",
                     "Powiadomienia (POST_NOTIFICATIONS): Dostarcza natychmiastowe alerty o zagrożeniach, phishingu i płatnościach.",
                     "Lokalizacja GPS i Aparat: Wymagane do lokalizacji Find My oraz rejestracji zdjęcia intruza Anti-Theft.",
                     "Administrator Urządzenia (opcjonalnie): Wykrywa błędne próby odblokowania ekranu i wspiera zdalną blokadę."
@@ -119,12 +117,12 @@ object InternationalComplianceAndOsEngine {
                 ),
                 compatibilityItems = listOf(
                     OsFeatureSupportItem(
-                        featureKey = "antivirus_vpn",
-                        titleEn = "Real-Time Antivirus & Encrypted VPN Tunnel",
-                        titlePl = "Antywirus w czasie rzeczywistym i tunel VPN",
+                        featureKey = "antivirus",
+                        titleEn = "Antivirus and Device Security",
+                        titlePl = "Antywirus i bezpieczeństwo urządzenia",
                         status = OsFeatureCompatibility.SUPPORTED,
-                        noteEn = "Fully supported natively on Android 8.0+.",
-                        notePl = "W pełni wspierane natywnie na Android 8.0+."
+                        noteEn = "Supported natively on Android 8.0+.",
+                        notePl = "Wspierane natywnie na Androidzie 8.0+."
                     ),
                     OsFeatureSupportItem(
                         featureKey = "antitheft_admin",
@@ -242,8 +240,8 @@ object InternationalComplianceAndOsEngine {
                     ),
                     OsFeatureSupportItem(
                         featureKey = "win_mobile_vpn_admin",
-                        titleEn = "Android VpnService & Mobile Device Admin Lock",
-                        titlePl = "Android VpnService i mobilny Administrator Urządzenia",
+                        titleEn = "Mobile Device Admin Lock",
+                        titlePl = "Mobilny Administrator Urządzenia",
                         status = OsFeatureCompatibility.INCOMPATIBLE_OS,
                         noteEn = "Android-specific OS APIs — use Windows native WireGuard/OpenVPN client instead.",
                         notePl = "API specyficzne dla Androida — na Windows użyj natywnego klienta WireGuard/OpenVPN."
@@ -259,12 +257,12 @@ object InternationalComplianceAndOsEngine {
                 permissionsEn = listOf(
                     "Linux sudo / Root Privileges: Required to configure UFW/nftables firewall rules, update apt security packages, and run ClamAV/rkhunter diagnostics.",
                     "Systemd & Kernel Audit Access: Needed to verify open listening ports (ss -tulpn) and unattended-upgrades.",
-                    "Mobile-Only Feature Notice: Android VpnService, mobile Find My GPS, and camera lock-screen traps are incompatible with headless or desktop Linux Ubuntu."
+                    "Mobile-Only Feature Notice: mobile Find My GPS and camera lock-screen traps are incompatible with headless or desktop Linux Ubuntu."
                 ),
                 permissionsPl = listOf(
                     "Uprawnienia Linux sudo / root: Wymagane do konfiguracji zapory UFW/nftables, aktualizacji pakietów apt oraz skanowania ClamAV/rkhunter.",
                     "Dostęp do systemd i audytu sieci: Potrzebny do weryfikacji otwartych portów (ss -tulpn) oraz automatycznych poprawek unattended-upgrades.",
-                    "Funkcje mobilne niedostępne: Android VpnService, mobilny GPS Find My oraz pułapki ekranu blokady są niekompatybilne z Linux Ubuntu."
+                    "Funkcje mobilne niedostępne: mobilny GPS Find My oraz pułapki ekranu blokady są niekompatybilne z Linux Ubuntu."
                 ),
                 repairAndDiagnosticsTermsEn = listOf(
                     "Ubuntu diagnostics and repairs use verified bash hardening scripts: apt security updates, dpkg --configure -a, UFW default-deny inbound firewall, fail2ban, and ClamAV signature scans.",

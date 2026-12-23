@@ -1,4 +1,4 @@
-# SyncPower CyberSentry — Mobile Security & VPN
+# SyncPower CyberSentry — Mobile Security
 
 **Developer:** SyncPower Dev&IT Solutions  
 **Address:** 10 Danybanc, SA154NS, United Kingdom  
@@ -15,7 +15,6 @@
 SyncPower CyberSentry is a professional mobile security application providing:
 
 - **Antivirus** — Real-time scanning (2h / 6h / 12h / 24h intervals)
-- **VPN** — Interactive global server map with 12+ locations, dedicated IP (Pro/Ultimate)
 - **DNS Protection** — Secure DNS resolution
 - **WiFi Security** — Network & APN protection
 - **Anti-Spy** — Wiretap & surveillance detection
@@ -26,15 +25,17 @@ SyncPower CyberSentry is a professional mobile security application providing:
 - **Invoices** — Payment invoices for Pro/Ultimate/Business packages
 - **Admin Panel** — Hidden PIN-gated panel with Gemini AI integration
 
+The Android Google Play build does not provide VPN functionality. VPN features remain available only in the separately distributed web product.
+
 ---
 
 ## Packages
 
 | Package | Price | Devices | Key Features |
 |---------|-------|---------|---------------|
-| Free | £0 | 2 | Basic antivirus, limited VPN |
+| Free | £0 | 2 | Basic antivirus |
 | Pro | £9.99/mo | 5 | Auto-scan, certificates, remote access |
-| Ultimate | £19.99/mo | 10 | Dedicated IP, insurance, 16-char unlock key |
+| Ultimate | £19.99/mo | 10 | Insurance, 16-char unlock key |
 | Business | £49.99/mo | 50 | IT account, fleet management, audit |
 
 ---
@@ -92,7 +93,7 @@ English (default), Polski, Deutsch, Español, Français, Italiano, Português, �
 ## Tech Stack
 - React + Tailwind CSS
 - Base44 Backend (Auth, Database, Integrations)
-- React Leaflet (VPN map)
+- React Leaflet (web product map)
 - Gemini AI (Admin panel assistant)
 - PayPal / Google Pay (Payments)
 

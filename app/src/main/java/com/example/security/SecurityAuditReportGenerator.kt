@@ -430,10 +430,10 @@ class SecurityAuditReportGenerator(private val context: Context) {
                         if (telemetry.ramUsedPercent > 80) "WYKRYTO WYSOKIE OBCIĄŻENIE RAM: Zamknij nieużywane procesy w tle i uruchom CyberSentry Fix Tools -> Optymalizacja Pamięci."
                         else "Pamięć operacyjna w normie — brak dławienia procesów ochronnych 24/7.")
                     appendLine()
-                    appendLine("[SIEĆ, VPN I SZYFROWANIE TRANSMISJI]")
-                    appendLine("Aktywny interfejs: ${telemetry.networkTransport}. Tunel VPN: ${if (telemetry.vpnConnected) "WŁĄCZONY (ruch szyfrowany)" else "WYŁĄCZONY"}. " +
-                        if (!telemetry.vpnConnected) "ZALECENIE: Włącz tunel CyberSentry VPN w sieciach publicznych Wi-Fi w celu ochrony przed atakami MITM i podsłuchem DNS."
-                        else "Ruch sieciowy jest chroniony tunelem VPN z aktywną ochroną przed wyciekami.")
+                    appendLine("[SIEĆ I SZYFROWANIE TRANSMISJI]")
+                    appendLine("Aktywny interfejs: ${telemetry.networkTransport}. Połączenie VPN wykryte: ${if (telemetry.vpnConnected) "TAK" else "NIE"}. " +
+                        if (!telemetry.vpnConnected) "W sieciach publicznych korzystaj z zaufanych zabezpieczeń sieciowych."
+                        else "Wykryto połączenie VPN skonfigurowane na urządzeniu.")
                     appendLine()
                     appendLine("[OCHRONA SYSTEMU I UPRAWNIENIA]")
                     appendLine("Root: ${if (telemetry.rootDetected) "WYKRYTO" else "BRAK"}, ADB: ${if (telemetry.adbEnabled) "WŁĄCZONE" else "WYŁĄCZONE"}, Blokada ekranu: ${if (telemetry.screenLockSecure) "AKTYWNA" else "BRAK"}. " +
@@ -451,10 +451,10 @@ class SecurityAuditReportGenerator(private val context: Context) {
                         if (telemetry.ramUsedPercent > 80) "HIGH MEMORY PRESSURE DETECTED: Terminate idle background services and run CyberSentry Fix Tools -> Memory Optimization."
                         else "Memory headroom is healthy — 24/7 Guard and real-time scanners operate without throttling.")
                     appendLine()
-                    appendLine("[NETWORK TRANSPORT & VPN ENCRYPTION]")
-                    appendLine("Active Interface: ${telemetry.networkTransport}. VPN Tunnel: ${if (telemetry.vpnConnected) "ACTIVE (ENCRYPTED)" else "INACTIVE"}. " +
-                        if (!telemetry.vpnConnected) "ADVISORY: Enable CyberSentry VPN on public or untrusted Wi-Fi networks to block MITM interception and DNS spoofing."
-                        else "Network traffic is routed through an encrypted tunnel with leak mitigation enabled.")
+                    appendLine("[NETWORK TRANSPORT]")
+                    appendLine("Active Interface: ${telemetry.networkTransport}. VPN connection detected: ${if (telemetry.vpnConnected) "YES" else "NO"}. " +
+                        if (!telemetry.vpnConnected) "Use trusted network security measures on public or untrusted Wi-Fi."
+                        else "A VPN connection configured on this device was detected.")
                     appendLine()
                     appendLine("[OS HARDENING & PERMISSION POSTURE]")
                     appendLine("Root: ${if (telemetry.rootDetected) "DETECTED" else "CLEAN"}, ADB: ${if (telemetry.adbEnabled) "ENABLED" else "DISABLED"}, Lock Screen: ${if (telemetry.screenLockSecure) "SECURE" else "UNSET"}. " +
@@ -485,7 +485,7 @@ class SecurityAuditReportGenerator(private val context: Context) {
                 DiagnosticCheck("d1", if (isPl) "Integralność Systemu (Anti-Root)" else "OS Root & Integrity Check", if (telemetry.rootDetected) "Root detected" else "Verified clean", passed = !telemetry.rootDetected, opensSystemSettings = telemetry.rootDetected),
                 DiagnosticCheck("d2", if (isPl) "Blokada Ekranu Urządzenia" else "Device Screen Lock Policy", if (telemetry.screenLockSecure) "PIN/Biometric active" else "No lock set", passed = telemetry.screenLockSecure, opensSystemSettings = !telemetry.screenLockSecure),
                 DiagnosticCheck("d3", if (isPl) "Debugowanie USB (ADB)" else "USB Debugging (ADB)", if (telemetry.adbEnabled) "Enabled" else "Disabled", passed = !telemetry.adbEnabled, canAutoRepair = true),
-                DiagnosticCheck("d4", if (isPl) "Szyfrowanie Sieciowe VPN" else "VPN Tunnel Protection", if (telemetry.vpnConnected) "Active" else "Standby", passed = telemetry.vpnConnected, canAutoRepair = true)
+                DiagnosticCheck("d4", if (isPl) "Połączenie VPN urządzenia" else "Device VPN Connection", if (telemetry.vpnConnected) "Active" else "Not detected", passed = telemetry.vpnConnected)
             )
 
             checksToPrint.take(8).forEachIndexed { idx, chk ->

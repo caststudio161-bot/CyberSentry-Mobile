@@ -8,7 +8,7 @@ import com.google.firebase.analytics.FirebaseAnalytics
 private const val TAG = "AnalyticsHelper"
 
 /**
- * Safe wrapper around Google Analytics for Firebase (GA4F) for screen views, auth, scan, and VPN events.
+ * Safe wrapper around Google Analytics for Firebase (GA4F) for screen views, auth, and scan events.
  * Uses non-PII parameters only and guards every call so tests or offline initialization never crash.
  */
 object AnalyticsHelper {
@@ -127,33 +127,4 @@ object AnalyticsHelper {
         }
     }
 
-    fun logVpnConnect(
-        mode: String,
-        protocol: String,
-        killSwitchEnabled: Boolean,
-        meshEnabled: Boolean
-    ) {
-        CrashlyticsHelper.log("vpn:connect:$mode:$protocol")
-        CrashlyticsHelper.setCustomKey("vpn_protocol", protocol)
-        runCatching {
-            val bundle = Bundle().apply {
-                putString("vpn_mode", mode)
-                putString("vpn_protocol", protocol)
-                putString("kill_switch", if (killSwitchEnabled) "enabled" else "disabled")
-                putString("mesh_enabled", if (meshEnabled) "enabled" else "disabled")
-            }
-            // Log custom vpn_connect event
-            // https://firebase.google.com/docs/analytics/events
-            analytics()?.logEvent("vpn_connect", bundle)
-        }
-    }
-
-    fun logVpnDisconnect() {
-        CrashlyticsHelper.log("vpn:disconnect")
-        runCatching {
-            // Log custom vpn_disconnect event
-            // https://firebase.google.com/docs/analytics/events
-            analytics()?.logEvent("vpn_disconnect", null)
-        }
-    }
 }
