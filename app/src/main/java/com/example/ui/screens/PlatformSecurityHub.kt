@@ -213,17 +213,15 @@ sudo aa-status --enabled && echo "[CyberSentry SOC v6.0] Linux Ubuntu hardened: 
     TargetOsPlatform.ANDROID -> OsSuiteContent(
         titlePl = "Pakiet Ochrony Android (To Urządzenie)",
         titleEn = "Android Native Protection Suite (This Device)",
-        subtitlePl = "Natywna tarcza 24/7, skaner APK, VPN WireGuard/Kill Switch, Sejf AES-256 i Anti-Theft",
-        subtitleEn = "Native 24/7 shield, APK auditor, VPN Kill Switch, AES-256 Vault & Anti-Theft",
+        subtitlePl = "Natywna tarcza 24/7, skaner APK, Sejf AES-256 i Anti-Theft",
+        subtitleEn = "Native 24/7 shield, APK auditor, AES-256 Vault & Anti-Theft",
         featuresPl = listOf(
             "Natywny skaner aplikacji APK, uprawnień niebezpiecznych i certyfikatów",
-            "Szyfrowany tunel CyberSentry VPN z blokadą Kill Switch i DNS 1.1.1.2",
             "Lokalny Sejf AES-256-GCM oraz Anti-Theft (kamera intruza + blokada zdalna)",
             "Automatyczna diagnoza i naprawa przez Osobistego Agenta CyberSentry AI"
         ),
         featuresEn = listOf(
             "Native installed APK, dangerous permission & signing certificate auditor",
-            "Encrypted CyberSentry VPN tunnel with Kill Switch & 1.1.1.2 malware DNS",
             "On-device AES-256-GCM Vault & Anti-Theft (intruder camera + remote lock)",
             "Automated diagnosis & repair via your Personal CyberSentry AI Agent"
         ),
@@ -234,7 +232,7 @@ sudo aa-status --enabled && echo "[CyberSentry SOC v6.0] Linux Ubuntu hardened: 
         scriptPayload = """# CyberSentry SOC v6.0 - Android Security Audit Checklist
 1. Verify Google Play Protect & Verified Boot status
 2. Disable USB Debugging (ADB) when not actively developing
-3. Enable 24/7 Guard + VPN Kill Switch inside CyberSentry
+3. Enable 24/7 Guard inside CyberSentry
 4. Configure Emergency Anti-Theft PIN & AES-256 Vault backup"""
     )
 }

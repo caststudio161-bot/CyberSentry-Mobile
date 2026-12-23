@@ -1215,8 +1215,8 @@ fun DiagnosticsScreen(
                     "${if (permissionState.notificationsEnabled) "ON" else "OFF"} • ${if (permissionState.fineLocationGranted) "GPS" else "NO-GPS"} • ${if (permissionState.cameraGranted) "CAM" else "NO-CAM"}"
                 )
                 TelemetryLine(
-                    if (isPl) "Biometria / Profil VPN" else "Biometric Lock / VPN Profile",
-                    "${if (permissionState.biometricReady) "SECURE" else "UNSET"} • ${if (permissionState.vpnProfilePrepared) "PREPARED" else "ASK"}"
+                    if (isPl) "Blokada biometryczna" else "Biometric Lock",
+                    if (permissionState.biometricReady) "SECURE" else "UNSET"
                 )
                 Spacer(Modifier.height(8.dp))
                 systemChanges.forEach { ev ->

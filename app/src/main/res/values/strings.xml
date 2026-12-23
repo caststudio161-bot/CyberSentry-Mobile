@@ -1,9 +1,9 @@
 <resources>
     <string name="app_name">CyberSentry</string>
-    <string name="app_tagline">SyncPower Mobile Security &amp; VPN</string>
+    <string name="app_tagline">SyncPower Mobile Security</string>
     <string name="sign_in_google">Sign in with Google</string>
     <string name="nav_dashboard">Dashboard</string>
-    <string name="nav_antivirus">Shield &amp; VPN</string>
+    <string name="nav_antivirus">Security Shield</string>
     <string name="nav_vault">AES-256 Vault</string>
     <string name="nav_antitheft">Anti-Theft</string>
     <string name="nav_devices">Cloud &amp; PC</string>

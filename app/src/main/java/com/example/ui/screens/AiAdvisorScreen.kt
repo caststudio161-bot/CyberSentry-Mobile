@@ -256,13 +256,13 @@ fun AiAdvisorScreen(
         if (isPl) {
             listOf(
                 "Zdiagnozuj moje konto, napraw znalezione problemy i podaj czy potrzebny jest raport PDF.",
-                "Skonfiguruj optymalne ustawienia ochrony 24/7, VPN Kill Switch i aktualizacje na moim koncie.",
+                "Skonfiguruj optymalne ustawienia ochrony 24/7 i aktualizacje na moim koncie.",
                 "Sprawdź podejrzaną aktywność i przygotuj instrukcję ochrony dla iOS, Windows i Linux Ubuntu."
             )
         } else {
             listOf(
                 "Diagnose my account, auto-repair detected issues, and advise if a Repair PDF is needed.",
-                "Configure optimal 24/7 Guard, VPN Kill Switch, and auto-update settings for my account.",
+                "Configure optimal 24/7 Guard and auto-update settings for my account.",
                 "Audit suspicious activity and give tailored hardening steps for iOS, Windows & Ubuntu."
             )
         }
@@ -485,9 +485,9 @@ fun AiAdvisorScreen(
                             }
                             Text(
                                 text = if (isPl) {
-                                    "Nie musisz powtarzać wcześniejszych ustawień. Zapytaj o diagnozę, konfigurację VPN, naprawę błędów, pakiet iOS/Windows/Ubuntu lub wygeneruj raport naprawy PDF. Agent zawsze pyta o zgodę przed każdą płatną funkcją."
+                                    "Nie musisz powtarzać wcześniejszych ustawień. Zapytaj o diagnozę, naprawę błędów, pakiet iOS/Windows/Ubuntu lub wygeneruj raport naprawy PDF. Agent zawsze pyta o zgodę przed każdą płatną funkcją."
                                 } else {
-                                    "No need to repeat past settings. Ask for diagnosis, VPN tuning, auto-repair, iOS/Windows/Ubuntu hardening, or a Repair PDF document. Your agent always asks for explicit consent before any paid upgrade."
+                                    "No need to repeat past settings. Ask for diagnosis, auto-repair, iOS/Windows/Ubuntu hardening, or a Repair PDF document. Your agent always asks for explicit consent before any paid upgrade."
                                 },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = CyberTextSecondary

@@ -37,7 +37,6 @@ interface CyberStrings {
     val languageSwitchDesc: String
     val signOutDesc: String
     val navDashboard: String
-    val navProtectionVpn: String
     val navAntivirus: String
     val antivirusPanelHeader: String
     val dataProtectionTitle: String
@@ -97,18 +96,10 @@ interface CyberStrings {
     val systemProtected: String
     val devicesCountLabel: String
     val accountsCountLabel: String
-    val vpnEncrypted: String
-    val vpnReady: String
     val hologramButton: String
     val summaryHeader: String
     val allSafePill: String
     val attentionNeededPill: String
-    val vpnSummaryTitle: String
-    val vpnConnectedLabel: String
-    val vpnDisconnectedLabel: String
-    val vpnNodeLabel: String
-    val vpnEncryptionLabel: String
-    val vpnNetworkLabel: String
     val connectBtn: String
     val disconnectBtn: String
     val nodesBtn: String
@@ -162,10 +153,7 @@ interface CyberStrings {
     val emergencyPinHint: String
     val invalidEmergencyPin: String
     val unlockEmergencyPinBtn: String
-    // Protection & VPN
-    val protectionVpnHeader: String
-    val vpnShieldTitle: String
-    val vpnShieldDesc: String
+    // Protection
     val avScannerTitle: String
     val avScannerDesc: String
     val fullScanBtn: String
@@ -244,35 +232,6 @@ interface CyberStrings {
     val autoRepairBtn: String
     val setBtn: String
     val languageLabel: String
-    // Advanced VPN (Dashboard card + Mesh + Kill Switch + Custom IP + Home Router)
-    val vpnProfileLabel: String
-    val vpnAutoProfileBadge: String
-    val vpnLocationLabel: String
-    val vpnVirtualIpLabel: String
-    val vpnRealtimeSpeedLabel: String
-    val vpnUptimeLabel: String
-    val vpnMeshTitle: String
-    val vpnMeshDesc: String
-    val vpnKillSwitchTitle: String
-    val vpnKillSwitchDesc: String
-    val vpnKillSwitchBlockedBadge: String
-    val vpnCountrySelectLabel: String
-    val vpnServerSelectLabel: String
-    val vpnCustomIpTitle: String
-    val vpnCustomVirtualIpLabel: String
-    val vpnCustomDnsLabel: String
-    val vpnCustomEndpointLabel: String
-    val vpnApplyIpBtn: String
-    val vpnHomeRouterTitle: String
-    val vpnHomeRouterDesc: String
-    val vpnHomeRouterAddressLabel: String
-    val vpnHomeRouterPortLabel: String
-    val vpnHomeRouterSubnetLabel: String
-    val vpnConnectHomeRouterBtn: String
-    val vpnDisconnectHomeRouterBtn: String
-    val vpnTestRouterBtn: String
-    val vpnSystemProfileBtn: String
-    val vpnAddMeshPeerLabel: String
     // Statistics Widgets & Upgraded 24/7 AV Card
     val statsWidgetsHeader: String
     val widgetNotificationsTitle: String
@@ -282,11 +241,7 @@ interface CyberStrings {
     val avCard247Badge: String
     val avInspectFileNowBtn: String
     val avThreatLogsTitle: String
-    // NordVPN / Norton 360 Features
-    val nordNortonSuiteTitle: String
     val threatProtectionProTitle: String
-    val doubleVpnTitle: String
-    val onionOverVpnTitle: String
     val obfuscatedServersTitle: String
     val darkWebMonitorTitle: String
     val smartFirewallTitle: String
@@ -365,7 +320,6 @@ object EnglishStrings : CyberStrings {
     override val languageSwitchDesc = "Switch Language (EN / PL)"
     override val signOutDesc = "Sign out"
     override val navDashboard = "Home"
-    override val navProtectionVpn = "VPN/AV"
     override val navAntivirus = "Antivirus"
     override val antivirusPanelHeader = "Advanced Antivirus & Device Security Panel"
     override val dataProtectionTitle = "Data Protection & Zero-Trust Policy"
@@ -409,7 +363,7 @@ object EnglishStrings : CyberStrings {
     override val authTagline = "24/7 Mobile & PC Threat Defense"
     override val authHeaderTitle = "Connect your devices to CyberSentry Cloud"
     override val authHeaderSubtitle = "Sign in with Google to enable Mobile & PC sync, intruder photo & email alerts, AES-256 file vault, and remote theft data wipe."
-    override val authBullet1 = "Antivirus, File/Network Scanner, VPN & Diagnostics"
+    override val authBullet1 = "Antivirus, File/Network Scanner & Diagnostics"
     override val authBullet2 = "Private file encryption powered by AES-256-GCM"
     override val authBullet3 = "Cloud, account, browser sync & remote data wipe"
     override val authBullet4 = "Adaptive Mobile Phone and PC Workstation views"
@@ -423,18 +377,10 @@ object EnglishStrings : CyberStrings {
     override val systemProtected = "System Protected"
     override val devicesCountLabel = "devices"
     override val accountsCountLabel = "accounts"
-    override val vpnEncrypted = "VPN Encrypted"
-    override val vpnReady = "VPN Ready"
     override val hologramButton = "Hologram"
-    override val summaryHeader = "Protection Summary (VPN • Antivirus • Cloud Sync)"
+    override val summaryHeader = "Protection Summary (Antivirus • Cloud Sync)"
     override val allSafePill = "ALL SECURE"
     override val attentionNeededPill = "ATTENTION"
-    override val vpnSummaryTitle = "CyberSentryVPN"
-    override val vpnConnectedLabel = "CONNECTED"
-    override val vpnDisconnectedLabel = "DISCONNECTED"
-    override val vpnNodeLabel = "Server Location"
-    override val vpnEncryptionLabel = "Encryption"
-    override val vpnNetworkLabel = "Network"
     override val connectBtn = "Connect"
     override val disconnectBtn = "Disconnect"
     override val nodesBtn = "Configure"
@@ -487,9 +433,6 @@ object EnglishStrings : CyberStrings {
     override val emergencyPinHint = "Enter Emergency PIN"
     override val invalidEmergencyPin = "Invalid Emergency PIN!"
     override val unlockEmergencyPinBtn = "Unlock with Emergency PIN"
-    override val protectionVpnHeader = "Antivirus, Network Scanner & CyberSentryVPN"
-    override val vpnShieldTitle = "CyberSentryVPN Shield"
-    override val vpnShieldDesc = "Auto-configured VPN profile with Mesh Tunneling, Kill Switch, Custom IP & Home Router Gateway"
     override val avScannerTitle = "Antivirus & File Scanner"
     override val avScannerDesc = "Detects viruses, trojans, spyware, hidden PE/ELF binaries, and file phishing."
     override val fullScanBtn = "Full System Scan"
@@ -564,34 +507,6 @@ object EnglishStrings : CyberStrings {
     override val autoRepairBtn = "Repair & Optimize Device"
     override val setBtn = "Fix"
     override val languageLabel = "Language"
-    override val vpnProfileLabel = "VPN Profile"
-    override val vpnAutoProfileBadge = "AUTO PROFILE"
-    override val vpnLocationLabel = "Server Location"
-    override val vpnVirtualIpLabel = "Virtual / Custom IP"
-    override val vpnRealtimeSpeedLabel = "Live Traffic (RX / TX)"
-    override val vpnUptimeLabel = "Live Uptime"
-    override val vpnMeshTitle = "Mesh Tunneling (P2P Subnet)"
-    override val vpnMeshDesc = "Routes encrypted 10.88.0.0/16 mesh traffic directly between your paired Mobile & PC devices."
-    override val vpnKillSwitchTitle = "VPN Kill Switch"
-    override val vpnKillSwitchDesc = "Locks all routes (0.0.0.0/0) inside CyberSentryVPN and blocks leaks if the uplink drops."
-    override val vpnKillSwitchBlockedBadge = "KILL SWITCH LOCKED"
-    override val vpnCountrySelectLabel = "Select Country"
-    override val vpnServerSelectLabel = "Select Server"
-    override val vpnCustomIpTitle = "Custom IP & DNS Configuration"
-    override val vpnCustomVirtualIpLabel = "Custom Virtual Tunnel IP (IPv4, e.g. 10.8.0.50)"
-    override val vpnCustomDnsLabel = "Custom DNS Server IP (e.g. 1.1.1.2)"
-    override val vpnCustomEndpointLabel = "Custom Exit Node / VPS IP (optional)"
-    override val vpnApplyIpBtn = "Apply Custom IP"
-    override val vpnHomeRouterTitle = "Home Router Remote Gateway"
-    override val vpnHomeRouterDesc = "Connect remotely to your home router to exit internet traffic via your residential ISP & access LAN."
-    override val vpnHomeRouterAddressLabel = "Router Public IP / DDNS (e.g. home.ddns.net)"
-    override val vpnHomeRouterPortLabel = "WireGuard / Tunnel Port"
-    override val vpnHomeRouterSubnetLabel = "Home LAN Subnet (CIDR)"
-    override val vpnConnectHomeRouterBtn = "Connect via Home Router"
-    override val vpnDisconnectHomeRouterBtn = "Switch Back to VPN Server"
-    override val vpnTestRouterBtn = "Probe Router"
-    override val vpnSystemProfileBtn = "Device VPN Settings"
-    override val vpnAddMeshPeerLabel = "Add Mesh Device (name)"
     override val statsWidgetsHeader = "Live Security & Permission Widgets"
     override val widgetNotificationsTitle = "Notifications"
     override val widgetLocationTitle = "GPS Location"
@@ -600,10 +515,7 @@ object EnglishStrings : CyberStrings {
     override val avCard247Badge = "24/7 REAL-TIME"
     override val avInspectFileNowBtn = "Inspect File (Virus / Trojan / Phishing)"
     override val avThreatLogsTitle = "Malware & Threat Logs"
-    override val nordNortonSuiteTitle = "NordVPN & Norton 360 Protection Suite"
     override val threatProtectionProTitle = "Threat Protection Pro (Ads & Trackers)"
-    override val doubleVpnTitle = "Double VPN (Multi-Hop AES-256)"
-    override val onionOverVpnTitle = "Onion Over VPN Routing"
     override val obfuscatedServersTitle = "Obfuscated Servers (Firewall Bypass)"
     override val darkWebMonitorTitle = "Norton Dark Web & Breach Monitor"
     override val smartFirewallTitle = "Norton Smart Wi-Fi Firewall"
@@ -661,7 +573,7 @@ object EnglishStrings : CyberStrings {
     override val securityScoreLabel = "System Security Health Score"
     override val quickServiceWidgetsTitle = "Quick Service & Threat Widgets"
     override val quickBoostBtn = "Quick Security Boost & RAM Clean"
-    override val pingSpeedTestBtn = "Test VPN Latency & Bandwidth"
+    override val pingSpeedTestBtn = "Test Network Latency & Bandwidth"
     override val adminPanelTitle = "SyncPower UK Admin & Subscription Collection Portal"
     override val generateContractBtn = "Generate Service Contract"
     override val securityCertificateTitle = "App & Device Security Certificate"
@@ -678,7 +590,6 @@ object PolishStrings : CyberStrings {
     override val languageSwitchDesc = "Zmień język (EN / PL)"
     override val signOutDesc = "Wyloguj"
     override val navDashboard = "Pulpit"
-    override val navProtectionVpn = "VPN/AV"
     override val navAntivirus = "Antywirus"
     override val antivirusPanelHeader = "Zaawansowany Panel Antywirusowy i Bezpieczeństwa Urządzeń"
     override val dataProtectionTitle = "Ochrona Danych i Polityka Zero-Trust"
@@ -722,7 +633,7 @@ object PolishStrings : CyberStrings {
     override val authTagline = "Ochrona 24/7 dla Telefonu i PC"
     override val authHeaderTitle = "Połącz swoje urządzenia z chmurą CyberSentry"
     override val authHeaderSubtitle = "Zaloguj się kontem Google, aby uruchomić synchronizację urządzeń mobilnych i PC, alerty włamań, sejf AES-256 i zdalne czyszczenie danych."
-    override val authBullet1 = "Antywirus, Skaner Plików/Sieci, VPN i Diagnostyka"
+    override val authBullet1 = "Antywirus, Skaner Plików/Sieci i Diagnostyka"
     override val authBullet2 = "Szyfrowanie prywatnych plików algorytmem AES-256-GCM"
     override val authBullet3 = "Synchronizacja kont, przeglądarek i zdalnego usuwania danych"
     override val authBullet4 = "Adaptacyjny widok Telefonu i Stacji Roboczej PC"
@@ -736,18 +647,10 @@ object PolishStrings : CyberStrings {
     override val systemProtected = "System Chroniony"
     override val devicesCountLabel = "urządzeń"
     override val accountsCountLabel = "kont"
-    override val vpnEncrypted = "VPN Szyfrowany"
-    override val vpnReady = "VPN Gotowy"
     override val hologramButton = "Hologram"
-    override val summaryHeader = "Podsumowanie Ochrony (VPN • Antywirus • Chmura)"
+    override val summaryHeader = "Podsumowanie Ochrony (Antywirus • Chmura)"
     override val allSafePill = "WSZYSTKO BEZPIECZNE"
     override val attentionNeededPill = "WYMAGANA UWAGA"
-    override val vpnSummaryTitle = "CyberSentryVPN"
-    override val vpnConnectedLabel = "POŁĄCZONO"
-    override val vpnDisconnectedLabel = "ROZŁĄCZONO"
-    override val vpnNodeLabel = "Lokalizacja serwera"
-    override val vpnEncryptionLabel = "Szyfrowanie"
-    override val vpnNetworkLabel = "Sieć"
     override val connectBtn = "Połącz"
     override val disconnectBtn = "Rozłącz"
     override val nodesBtn = "Konfiguruj"
@@ -800,9 +703,6 @@ object PolishStrings : CyberStrings {
     override val emergencyPinHint = "Wprowadź Emergency PIN"
     override val invalidEmergencyPin = "Nieprawidłowy Emergency PIN!"
     override val unlockEmergencyPinBtn = "Odblokuj Emergency PIN"
-    override val protectionVpnHeader = "Antywirus, Skaner Sieci i CyberSentryVPN"
-    override val vpnShieldTitle = "CyberSentryVPN Shield"
-    override val vpnShieldDesc = "Automatyczny profil VPN na urządzeniu z Mesh Tunneling, Kill Switch, własnym IP i bramką routera domowego"
     override val avScannerTitle = "Skaner Antywirusowy & Plików"
     override val avScannerDesc = "Wykrywanie wirusów, trojanów, spyware, ukrytych binariów PE/ELF oraz phishingu w plikach."
     override val fullScanBtn = "Pełne Skanowanie Systemu"
@@ -877,34 +777,6 @@ object PolishStrings : CyberStrings {
     override val autoRepairBtn = "Napraw i Zoptymalizuj Urządzenie"
     override val setBtn = "Ustaw"
     override val languageLabel = "Język"
-    override val vpnProfileLabel = "Profil VPN"
-    override val vpnAutoProfileBadge = "AUTO PROFIL"
-    override val vpnLocationLabel = "Lokalizacja serwera"
-    override val vpnVirtualIpLabel = "Własne / Wirtualne IP"
-    override val vpnRealtimeSpeedLabel = "Ruch na żywo (RX / TX)"
-    override val vpnUptimeLabel = "Czas połączenia"
-    override val vpnMeshTitle = "Tuneling Mesh (Podsieć P2P)"
-    override val vpnMeshDesc = "Kieruje szyfrowany ruch podsieci 10.88.0.0/16 bezpośrednio między Twoim telefonem i PC."
-    override val vpnKillSwitchTitle = "Kill Switch VPN"
-    override val vpnKillSwitchDesc = "Blokuje wszystkie trasy (0.0.0.0/0) w CyberSentryVPN i odcina wycieki przy utracie łącza."
-    override val vpnKillSwitchBlockedBadge = "KILL SWITCH ZABLOKOWAŁ"
-    override val vpnCountrySelectLabel = "Wybierz Kraj"
-    override val vpnServerSelectLabel = "Wybierz Serwer"
-    override val vpnCustomIpTitle = "Własne IP i Konfiguracja DNS"
-    override val vpnCustomVirtualIpLabel = "Własne IP tunelu (IPv4, np. 10.8.0.50)"
-    override val vpnCustomDnsLabel = "Własny serwer DNS (np. 1.1.1.2)"
-    override val vpnCustomEndpointLabel = "Własny adres IP serwera / VPS (opcjonalnie)"
-    override val vpnApplyIpBtn = "Zastosuj Własne IP"
-    override val vpnHomeRouterTitle = "Zdalny Router Domowy (Odbiór Internetu)"
-    override val vpnHomeRouterDesc = "Połącz zdalnie z routerem domowym, aby odbierać internet przez domowe łącze i mieć dostęp do sieci LAN."
-    override val vpnHomeRouterAddressLabel = "Publiczne IP / DDNS routera (np. dom.ddns.net)"
-    override val vpnHomeRouterPortLabel = "Port tunelu (domyślnie 51820)"
-    override val vpnHomeRouterSubnetLabel = "Podsieć LAN domu (CIDR)"
-    override val vpnConnectHomeRouterBtn = "Połącz z Routerem Domowym"
-    override val vpnDisconnectHomeRouterBtn = "Wróć do Serwera VPN"
-    override val vpnTestRouterBtn = "Testuj Router"
-    override val vpnSystemProfileBtn = "Profil VPN w Systemie"
-    override val vpnAddMeshPeerLabel = "Dodaj węzeł Mesh (nazwa)"
     override val statsWidgetsHeader = "Widżety Statystyk, Uprawnień i Systemu"
     override val widgetNotificationsTitle = "Powiadomienia"
     override val widgetLocationTitle = "Lokalizacja GPS"
@@ -913,10 +785,7 @@ object PolishStrings : CyberStrings {
     override val avCard247Badge = "OCHRONA 24/7"
     override val avInspectFileNowBtn = "Skanuj Plik (Wirus / Trojan / Phishing)"
     override val avThreatLogsTitle = "Dziennik Zagrożeń Malware"
-    override val nordNortonSuiteTitle = "Moduły NordVPN & Norton 360"
     override val threatProtectionProTitle = "Threat Protection Pro (Blokada Trackerów)"
-    override val doubleVpnTitle = "Double VPN (Podwójne Szyfrowanie)"
-    override val onionOverVpnTitle = "Onion Over VPN (Sieć Tor)"
     override val obfuscatedServersTitle = "Serwery Maskowane (Obfuscated)"
     override val darkWebMonitorTitle = "Norton Dark Web & Wycieki Haseł"
     override val smartFirewallTitle = "Norton Smart Firewall Wi-Fi"
@@ -974,7 +843,7 @@ object PolishStrings : CyberStrings {
     override val securityScoreLabel = "Wynik stanu bezpieczeństwa systemu"
     override val quickServiceWidgetsTitle = "Szybkie usługi i widżety zagrożeń"
     override val quickBoostBtn = "Szybkie czyszczenie pamięci i optymalizacja"
-    override val pingSpeedTestBtn = "Test opóźnienia i prędkości VPN"
+    override val pingSpeedTestBtn = "Test opóźnienia i prędkości sieci"
     override val adminPanelTitle = "Panel administratora i poboru subskrypcji SyncPower UK"
     override val generateContractBtn = "Generuj umowę świadczenia usług"
     override val securityCertificateTitle = "Certyfikat bezpieczeństwa aplikacji i urządzenia"

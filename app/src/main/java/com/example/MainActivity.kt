@@ -3,7 +3,6 @@ package com.example
 import android.Manifest
 import android.app.Activity
 import android.content.Intent
-import android.net.VpnService
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -74,7 +73,6 @@ import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material.icons.filled.Usb
 import androidx.compose.material.icons.filled.VerifiedUser
-import androidx.compose.material.icons.filled.VpnLock
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
@@ -179,7 +177,6 @@ import com.example.ui.screens.InboxScreen
 import com.example.ui.screens.NetworkMonitorScreen
 import com.example.ui.screens.ObdDiagnosticsScreen
 import com.example.ui.screens.PhishingScannerScreen
-import com.example.ui.screens.ProtectionVpnScreen
 import com.example.ui.screens.ScannedFilesScreen
 import com.example.ui.screens.ThreatMapScreen
 import com.example.ui.screens.VaultScreen
@@ -409,16 +406,6 @@ fun CyberSentryShell(
     val scanProgress by viewModel.scanProgress.collectAsStateWithLifecycle()
     val lastFileScan by viewModel.lastFileScan.collectAsStateWithLifecycle()
     val lastUrlScan by viewModel.lastUrlScan.collectAsStateWithLifecycle()
-    val vpnServers by viewModel.vpnServers.collectAsStateWithLifecycle()
-    val vpnProbing by viewModel.vpnProbing.collectAsStateWithLifecycle()
-    val selectedVpnServer by viewModel.selectedVpnServer.collectAsStateWithLifecycle()
-    val vpnConnected by viewModel.vpnConnected.collectAsStateWithLifecycle()
-    val vpnConnectedCity by viewModel.vpnConnectedCity.collectAsStateWithLifecycle()
-    val vpnConfig by viewModel.vpnConfig.collectAsStateWithLifecycle()
-    val vpnLiveMetrics by viewModel.vpnLiveMetrics.collectAsStateWithLifecycle()
-    val meshPeers by viewModel.meshPeers.collectAsStateWithLifecycle()
-    val homeRouterProbing by viewModel.homeRouterProbing.collectAsStateWithLifecycle()
-    val homeRouterPingMs by viewModel.homeRouterPingMs.collectAsStateWithLifecycle()
     val permissionState by viewModel.permissionState.collectAsStateWithLifecycle()
     val systemChanges by viewModel.systemChanges.collectAsStateWithLifecycle()
     val liveLocation by viewModel.liveLocation.collectAsStateWithLifecycle()
@@ -511,23 +498,6 @@ fun CyberSentryShell(
 
     val snackbarHostState = remember { SnackbarHostState() }
 
-    val vpnPermissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.StartActivityForResult()
-    ) { result ->
-        if (result.resultCode == Activity.RESULT_OK) {
-            viewModel.startVpnTunnel()
-        }
-    }
-
-    val requestVpnConnect: () -> Unit = {
-        val prepIntent = VpnService.prepare(context)
-        if (prepIntent != null) {
-            vpnPermissionLauncher.launch(prepIntent)
-        } else {
-            viewModel.startVpnTunnel()
-        }
-    }
-
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) {
@@ -605,7 +575,6 @@ fun CyberSentryShell(
     val compactBottomItems = listOf(
         NavTabItem(CyberNavDestination.DASHBOARD, strings.navDashboard, strings.navDashboard, Icons.Filled.Dashboard),
         NavTabItem(CyberNavDestination.ANTIVIRUS_PANEL, strings.navAntivirus, strings.navAntivirus, Icons.Filled.Security),
-        NavTabItem(CyberNavDestination.PROTECTION_VPN, strings.navProtectionVpn, "VPN", Icons.Filled.VpnLock),
         NavTabItem(CyberNavDestination.ANTI_THEFT, strings.navAntiTheft, if (currentLanguage == AppLanguage.PL) "Anti-Theft" else "Anti-Theft", Icons.Filled.LockPerson)
     )
 
@@ -1009,16 +978,11 @@ fun CyberSentryShell(
                 ) {
                     GuestBasicDashboard(
                         telemetry = telemetry,
-                        vpnConnected = vpnConnected,
-                        vpnConnectedCity = vpnConnectedCity ?: "Frankfurt, DE",
                         scanInProgress = scanInProgress,
                         scanProgress = scanProgress,
                         appAuditsCount = appAudits.size,
                         permissionState = permissionState,
                         onRunQuickScan = viewModel::runFullAntivirusScan,
-                        onToggleVpn = {
-                            if (vpnConnected) viewModel.stopVpnTunnel() else requestVpnConnect()
-                        },
                         onOpenAuth = onOpenAuth,
                         onOpenFullLegalDocs = {
                             legalDialogIsTerms = false
@@ -1159,17 +1123,9 @@ fun CyberSentryShell(
                                     threats = threats,
                                     vaultFiles = vaultFiles,
                                     telemetry = telemetry,
-                                    vpnConnected = vpnConnected,
-                                    vpnConnectedCity = vpnConnectedCity,
-                                    selectedVpnServer = selectedVpnServer,
-                                    vpnConfig = vpnConfig,
-                                    vpnLiveMetrics = vpnLiveMetrics,
                                     scanInProgress = scanInProgress,
                                     scanProgress = scanProgress,
                                     onRunQuickScan = viewModel::runFullAntivirusScan,
-                                    onToggleVpnQuick = {
-                                        if (vpnConnected) viewModel.stopVpnTunnel() else requestVpnConnect()
-                                    },
                                     onOpenHologramReport = { viewModel.setShowHologramReport(true) },
                                     onOpenNetworkMonitor = { viewModel.selectDestination(CyberNavDestination.NETWORK_MONITOR) },
                                     onOpenCloudSync = { viewModel.selectDestination(CyberNavDestination.CLOUD_PC_SYNC) },
@@ -1192,11 +1148,6 @@ fun CyberSentryShell(
                                     liveLocation = liveLocation,
                                     lastFileScan = lastFileScan,
                                     protectionToken = protectionToken,
-                                    vpnConnected = vpnConnected,
-                                    vpnConnectedCity = vpnConnectedCity,
-                                    selectedVpnServer = selectedVpnServer,
-                                    vpnConfig = vpnConfig,
-                                    vpnLiveMetrics = vpnLiveMetrics,
                                     scanInProgress = scanInProgress,
                                     scanProgress = scanProgress,
                                     appAuditsCount = appAudits.size,
@@ -1217,11 +1168,6 @@ fun CyberSentryShell(
                                     onRunQuickScan = viewModel::runFullAntivirusScan,
                                     onScanFileUri = viewModel::scanPickedFile,
                                     onRefreshPermissions = viewModel::refreshPermissionsAndSystemChanges,
-                                    onToggleVpnQuick = {
-                                        if (vpnConnected) viewModel.stopVpnTunnel() else requestVpnConnect()
-                                    },
-                                    onToggleMeshQuick = viewModel::toggleMeshTunneling,
-                                    onToggleKillSwitchQuick = viewModel::toggleKillSwitch,
                                     onOpenHologramReport = { viewModel.setShowHologramReport(true) },
                                     onExportAuditPdf = {
                                         viewModel.generateAuditPdfReport { intent ->
@@ -1249,48 +1195,6 @@ fun CyberSentryShell(
                             }
                         }
 
-                        CyberNavDestination.PROTECTION_VPN -> ProtectionVpnScreen(
-                            isDesktopLayout = isDesktopLayout,
-                            telemetry = telemetry,
-                            scanInProgress = scanInProgress,
-                            scanProgress = scanProgress,
-                            lastFileScan = lastFileScan,
-                            lastUrlScan = lastUrlScan,
-                            appAudits = appAudits,
-                            vpnConnected = vpnConnected,
-                            vpnConnectedCity = vpnConnectedCity,
-                            vpnServers = vpnServers,
-                            vpnProbing = vpnProbing,
-                            selectedServer = selectedVpnServer,
-                            vpnConfig = vpnConfig,
-                            vpnLiveMetrics = vpnLiveMetrics,
-                            meshPeers = meshPeers,
-                            homeRouterProbing = homeRouterProbing,
-                            homeRouterPingMs = homeRouterPingMs,
-                            darkWebBreachReport = darkWebBreachReport,
-                            onRunFullScan = viewModel::runFullAntivirusScan,
-                            onScanFileUri = viewModel::scanPickedFile,
-                            onAnalyzeUrl = viewModel::checkUrlPhishing,
-                            onSelectVpnServer = viewModel::selectVpnServer,
-                            onSelectVpnProtocol = viewModel::selectVpnProtocol,
-                            onSelectFastestServer = viewModel::selectFastestVpnServer,
-                            onProbeVpnServers = viewModel::probeAllVpnServers,
-                            onToggleNordNorton = viewModel::toggleNordNortonSetting,
-                            onScanDarkWeb = viewModel::runDarkWebBreachScan,
-                            onRequestConnectVpn = requestVpnConnect,
-                            onDisconnectVpn = viewModel::stopVpnTunnel,
-                            onToggleMesh = viewModel::toggleMeshTunneling,
-                            onToggleKillSwitch = viewModel::toggleKillSwitch,
-                            onApplyCustomIp = viewModel::applyCustomIpSettings,
-                            onAddMeshPeer = viewModel::addMeshPeer,
-                            onProbeHomeRouter = viewModel::probeHomeRouter,
-                            onConnectHomeRouter = { name, addr, port, subnet ->
-                                if (viewModel.prepareHomeRouterMode(name, addr, port, subnet)) {
-                                    requestVpnConnect()
-                                }
-                            },
-                            onSwitchStandardVpn = viewModel::switchToStandardVpnMode
-                        )
 
                         CyberNavDestination.ANTIVIRUS_PANEL -> AntivirusPanelScreen(
                             isDesktopLayout = isDesktopLayout

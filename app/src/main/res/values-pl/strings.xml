@@ -3,7 +3,7 @@
     <string name="app_tagline">Ochrona 24/7 dla Telefonu i PC</string>
     <string name="sign_in_google">Zaloguj przez Google</string>
     <string name="nav_dashboard">Pulpit</string>
-    <string name="nav_antivirus">Ochrona &amp; VPN</string>
+    <string name="nav_antivirus">Tarcza ochronna</string>
     <string name="nav_vault">Sejf AES-256</string>
     <string name="nav_antitheft">Antykradzież</string>
     <string name="nav_devices">Chmura &amp; PC</string>

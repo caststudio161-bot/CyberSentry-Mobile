@@ -102,7 +102,6 @@ import com.example.security.ScheduledScanManager
 import com.example.security.SubAccountSecurityEngine
 import com.example.security.VpnProfileStore
 import com.example.service.CyberSentryGuardService
-import com.example.service.CyberSentryVpnService
 import com.example.ui.i18n.AppLanguage
 import com.example.ui.i18n.LanguageStore
 import com.google.firebase.firestore.FirebaseFirestoreException
@@ -299,9 +298,12 @@ class CyberSentryViewModel(
     private val _homeRouterPingMs = MutableStateFlow<Int?>(null)
     val homeRouterPingMs: StateFlow<Int?> = _homeRouterPingMs.asStateFlow()
 
-    val vpnConnected: StateFlow<Boolean> = CyberSentryVpnService.vpnActive
-    val vpnConnectedCity: StateFlow<String?> = CyberSentryVpnService.connectedCity
-    val vpnLiveMetrics: StateFlow<VpnLiveMetrics> = CyberSentryVpnService.liveMetrics
+    private val _vpnConnected = MutableStateFlow(false)
+    val vpnConnected: StateFlow<Boolean> = _vpnConnected.asStateFlow()
+    private val _vpnConnectedCity = MutableStateFlow<String?>(null)
+    val vpnConnectedCity: StateFlow<String?> = _vpnConnectedCity.asStateFlow()
+    private val _vpnLiveMetrics = MutableStateFlow(VpnLiveMetrics(connected = false))
+    val vpnLiveMetrics: StateFlow<VpnLiveMetrics> = _vpnLiveMetrics.asStateFlow()
 
     // Anti-Theft Intruder state
     private val _failedAttempts = MutableStateFlow(0)
@@ -788,7 +790,6 @@ class CyberSentryViewModel(
 
     init {
         refreshDiagnostics()
-        syncVpnIdleState()
         refreshLocalSubAccountsAndMessages()
         initializeDesktopManifestOnBoot()
         if (!isSubAccountSession) {
@@ -818,9 +819,6 @@ class CyberSentryViewModel(
         viewModelScope.launch {
             repository.observeParentalPolicies(currentUserId).collect { cloudPolicies ->
                 _parentalPolicies.value = cloudPolicies
-                CyberSentryVpnService.parentalStrictWebFilter = cloudPolicies.any {
-                    it.webFilterLevel.equals("STRICT", ignoreCase = true) || it.devicePaused
-                }
             }
         }
         viewModelScope.launch {
@@ -843,11 +841,9 @@ class CyberSentryViewModel(
                 auditScore = score
             )
             _appAudits.value = scannerEngine.auditVisibleInstalledApps()
-            probeAllVpnServers()
             com.example.widget.CyberSentryShieldWidgetProvider.updateWidgetState(
                 context = appContext,
                 score = score,
-                vpnActive = vpnConnected.value,
                 guardActive = true
             )
             checkPendingPhoneLockIntruderAlert()
@@ -1162,7 +1158,6 @@ class CyberSentryViewModel(
             com.example.widget.CyberSentryShieldWidgetProvider.updateWidgetState(
                 context = appContext,
                 score = calculateScore(_telemetry.value, _diagnostics.value),
-                vpnActive = vpnConnected.value,
                 guardActive = true,
                 lastUpdateLabel = "$newVersion • $updateStamp"
             )
@@ -1238,7 +1233,6 @@ class CyberSentryViewModel(
             com.example.widget.CyberSentryShieldWidgetProvider.updateWidgetState(
                 context = appContext,
                 score = score,
-                vpnActive = vpnConnected.value,
                 guardActive = true,
                 lastScanLabel = "$scanStamp • $scanStateText",
                 threatsFound = riskyApps.size
@@ -1381,21 +1375,7 @@ class CyberSentryViewModel(
         }
     }
 
-    private fun syncVpnIdleState() {
-        val cfg = _vpnConfig.value
-        CyberSentryVpnService.syncIdleMetrics(
-            profileName = cfg.profileName,
-            locationLabel = activeLocationDisplay(cfg),
-            protocol = cfg.protocol,
-            virtualIp = cfg.customVirtualIp,
-            dnsIp = cfg.customDnsIp,
-            mode = cfg.connectionMode,
-            meshEnabled = cfg.meshEnabled,
-            meshPeersCount = _meshPeers.value.size,
-            killSwitchEnabled = cfg.killSwitchEnabled,
-            homeRouterPingMs = _homeRouterPingMs.value
-        )
-    }
+    private fun syncVpnIdleState() = Unit
 
     fun selectVpnServer(server: VpnServerNode) {
         _selectedVpnServer.value = server
@@ -1712,56 +1692,16 @@ class CyberSentryViewModel(
             )
         }
         val locationLabel = activeLocationDisplay(cfg)
-        val intent = Intent(appContext, CyberSentryVpnService::class.java).apply {
-            action = CyberSentryVpnService.ACTION_CONNECT
-            putExtra(CyberSentryVpnService.EXTRA_PROFILE_NAME, cfg.profileName)
-            putExtra(CyberSentryVpnService.EXTRA_SERVER_CITY, locationLabel)
-            putExtra(CyberSentryVpnService.EXTRA_VIRTUAL_IP, cfg.customVirtualIp)
-            putExtra(CyberSentryVpnService.EXTRA_DNS_IP, cfg.customDnsIp)
-            putExtra(CyberSentryVpnService.EXTRA_MESH_ENABLED, cfg.meshEnabled)
-            putExtra(CyberSentryVpnService.EXTRA_KILL_SWITCH_ENABLED, cfg.killSwitchEnabled)
-            putExtra(CyberSentryVpnService.EXTRA_MODE, cfg.connectionMode.name)
-            putExtra(CyberSentryVpnService.EXTRA_PROTOCOL, cfg.protocol.name)
-            putExtra(CyberSentryVpnService.EXTRA_HOME_ROUTER_SUBNET, cfg.homeRouterLanSubnet)
-            putExtra(CyberSentryVpnService.EXTRA_MESH_PEERS_COUNT, _meshPeers.value.size)
-            putExtra(CyberSentryVpnService.EXTRA_THREAT_PRO, cfg.threatProtectionPro)
-        }
-        try {
-            ContextCompat.startForegroundService(appContext, intent)
-        } catch (_: Exception) {
-            appContext.startService(intent)
-        }
         _statusBanner.value = msg(
-            "${cfg.profileName} active: $locationLabel (${cfg.customVirtualIp})",
-            "Profil ${cfg.profileName} aktywny: $locationLabel (${cfg.customVirtualIp})"
+            "VPN service is not available in this app version.",
+            "Usługa VPN nie jest dostępna w tej wersji aplikacji."
         )
-        AnalyticsHelper.logVpnConnect(
-            mode = cfg.connectionMode.name.lowercase(),
-            protocol = cfg.protocol.name.lowercase(),
-            killSwitchEnabled = cfg.killSwitchEnabled,
-            meshEnabled = cfg.meshEnabled
-        )
-        viewModelScope.launch {
-            val devices = (devicesState.value as? UiState.Success)?.data.orEmpty()
-            devices.firstOrNull { it.platformEnum() == DevicePlatform.MOBILE }?.let { dev ->
-                repository.updateDeviceFlags(currentUserId, dev.id, vpnActive = true)
-            }
-        }
     }
 
     fun stopVpnTunnel() {
-        val intent = Intent(appContext, CyberSentryVpnService::class.java).apply {
-            action = CyberSentryVpnService.ACTION_DISCONNECT
-        }
-        appContext.startService(intent)
-        AnalyticsHelper.logVpnDisconnect()
-        _statusBanner.value = msg("CyberSentryVPN disconnected", "Rozłączono profil CyberSentryVPN")
-        viewModelScope.launch {
-            val devices = (devicesState.value as? UiState.Success)?.data.orEmpty()
-            devices.firstOrNull { it.platformEnum() == DevicePlatform.MOBILE }?.let { dev ->
-                repository.updateDeviceFlags(currentUserId, dev.id, vpnActive = false)
-            }
-        }
+        _vpnConnected.value = false
+        _vpnConnectedCity.value = null
+        _vpnLiveMetrics.value = VpnLiveMetrics(connected = false)
     }
 
     fun updateThreatStatus(threatId: String, newStatus: ThreatActionStatus) {
@@ -2152,7 +2092,6 @@ class CyberSentryViewModel(
             com.example.widget.CyberSentryShieldWidgetProvider.updateWidgetState(
                 context = appContext,
                 score = score,
-                vpnActive = vpnConnected.value,
                 guardActive = (profileState.value as? UiState.Success)?.data?.guard24hEnabled ?: true
             )
             notificationManager.notifyTerminalOrPcRepair(_terminalTarget.value, repairMsg)
@@ -2335,18 +2274,12 @@ class CyberSentryViewModel(
 
                 lower.startsWith("net") || lower.startsWith("ping") -> {
                     val ifaces = scannerEngine.inspectActiveNetworkInterfaces()
-                    appendTerminalLine("Transport: ${_telemetry.value.networkTransport} • VPN=${vpnConnected.value} (${selectedVpnServer.value.city})")
-                    appendTerminalLine("DNS: ${_telemetry.value.dnsServers.ifEmpty { listOf(vpnConfig.value.customDnsIp) }.joinToString(", ")}")
+                    appendTerminalLine("Transport: ${_telemetry.value.networkTransport}")
+                    appendTerminalLine("DNS: ${_telemetry.value.dnsServers.ifEmpty { listOf("System Default") }.joinToString(", ")}")
                     if (ifaces.isEmpty()) {
                         appendTerminalLine("No non-loopback active interfaces reported", isError = true)
                     } else {
                         ifaces.forEach { appendTerminalLine("  iface $it", isSuccess = true) }
-                    }
-                    val pingRes = vpnProfileStore.probeEndpointLatency(selectedVpnServer.value.endpointHost, 443)
-                    pingRes.onSuccess { ms ->
-                        appendTerminalLine("VPN Endpoint ${selectedVpnServer.value.endpointHost}:443 -> ${ms} ms RTT", isSuccess = true)
-                    }.onFailure {
-                        appendTerminalLine("VPN Endpoint probe note: ${it.message}", isError = true)
                     }
                 }
 
@@ -2970,21 +2903,6 @@ class CyberSentryViewModel(
             appPrefs.edit().putString("membership_key", membershipKeyGenerated).apply()
             _membershipKey.value = membershipKeyGenerated
             _pendingRegistrationPaidTier.value = null
-
-            // Automatically activate paid security modules (respecting country legal restrictions)
-            if (tier.isPaid()) {
-                val allowOnion = (tier == SubscriptionTier.ULTIMATE || tier == SubscriptionTier.BUSINESS) && !countryLaw.onionObfuscatedRestricted
-                val updatedVpn = _vpnConfig.value.copy(
-                    threatProtectionPro = true,
-                    doubleVpnEnabled = !countryLaw.vpnRestricted,
-                    darkWebMonitorEnabled = true,
-                    smartFirewallEnabled = true,
-                    onionOverVpn = allowOnion,
-                    obfuscatedServers = allowOnion
-                )
-                vpnProfileStore.saveConfig(updatedVpn)
-                _vpnConfig.value = updatedVpn
-            }
 
             // Automatically generate BOTH Tax Invoice PDF AND Signed Subscription Contract PDF
             val generatedInvoiceObj = BillingInvoice(
@@ -4045,8 +3963,8 @@ class CyberSentryViewModel(
                 appendLine("Session Mode: SUB-ACCOUNT (MEMBER) — Isolated 1-Device Scope")
                 appendLine("Member Name: ${activeSubAccountSession.memberName} | Linked Main Account Administrator: ${activeSubAccountSession.mainOwnerName}")
                 appendLine("Assigned Single Device: ${activeSubAccountSession.boundDeviceName.ifBlank { "${tel.manufacturer} ${tel.model}" }} | OS: ${tel.osVersion} | Security Patch: ${tel.securityPatch} | Rooted=${tel.rootDetected}, ADB=${tel.adbEnabled}, ScreenLockSecure=${tel.screenLockSecure}, OriginalOS=${tel.originalSoftwarePassed}")
-                appendLine("VPN & Network (This Device): Connected=${vpnConnected.value} (${vpnConnectedCity.value ?: "Disconnected"}), KillSwitch=${_vpnConfig.value.killSwitchEnabled}, ThreatProtectionPro=${_vpnConfig.value.threatProtectionPro}, SmartFirewall=${_vpnConfig.value.smartFirewallEnabled}")
-                appendLine("Permissions (This Device): Notifications=${perm.notificationsEnabled}, FineGPS=${perm.fineLocationGranted}, Camera=${perm.cameraGranted}, BiometricReady=${perm.biometricReady}, VpnPrepared=${perm.vpnProfilePrepared}")
+                appendLine("Network Transport (This Device): ${tel.networkTransport}")
+                appendLine("Permissions (This Device): Notifications=${perm.notificationsEnabled}, FineGPS=${perm.fineLocationGranted}, Camera=${perm.cameraGranted}, BiometricReady=${perm.biometricReady}")
                 appendLine("Local Diagnostics: ${checks.size - failedChecks.size}/${checks.size} passed. Failed checks: ${if (failedChecks.isEmpty()) "None" else failedChecks.take(6).joinToString("; ") { "${it.title} (${it.detail})" }}")
                 appendLine("Restricted Scope: Main Account billing, subscriptions, invoices, personal data, credentials, and other devices are HIDDEN and FORBIDDEN.")
             }
@@ -4059,8 +3977,8 @@ class CyberSentryViewModel(
             appendLine("Subscription Plan: ${prof?.planTier ?: SubscriptionTier.FREE.name} | Definition DB: ${prof?.definitionVersion ?: "2026.12.18-v6.0"} | Audit Score: ${prof?.lastAuditScore?.toInt() ?: 0}/100")
             appendLine("Active Protection Flags: Guard24h=${prof?.guard24hEnabled ?: true}, AutoUpdates=${prof?.autoUpdatesEnabled ?: true}, AppPinLock=${_appPinEnabled.value}")
             appendLine("Current Device: ${tel.manufacturer} ${tel.model} | OS: ${tel.osVersion} | Security Patch: ${tel.securityPatch} | Rooted=${tel.rootDetected}, ADB=${tel.adbEnabled}, ScreenLockSecure=${tel.screenLockSecure}, OriginalOS=${tel.originalSoftwarePassed}")
-            appendLine("VPN & Network: Connected=${vpnConnected.value} (${vpnConnectedCity.value ?: "Disconnected"}), KillSwitch=${_vpnConfig.value.killSwitchEnabled}, ThreatProtectionPro=${_vpnConfig.value.threatProtectionPro}, SmartFirewall=${_vpnConfig.value.smartFirewallEnabled}, DarkWebMonitor=${_vpnConfig.value.darkWebMonitorEnabled}")
-            appendLine("Permissions: Notifications=${perm.notificationsEnabled}, FineGPS=${perm.fineLocationGranted}, Camera=${perm.cameraGranted}, BiometricReady=${perm.biometricReady}, VpnPrepared=${perm.vpnProfilePrepared}")
+            appendLine("Network Transport: ${tel.networkTransport}")
+            appendLine("Permissions: Notifications=${perm.notificationsEnabled}, FineGPS=${perm.fineLocationGranted}, Camera=${perm.cameraGranted}, BiometricReady=${perm.biometricReady}")
             appendLine("Diagnostics: ${checks.size - failedChecks.size}/${checks.size} passed. Failed checks: ${if (failedChecks.isEmpty()) "None" else failedChecks.take(6).joinToString("; ") { "${it.title} (${it.detail})" }}")
             appendLine("Threats: total=${threats.size}, unresolved=${activeThreats.size}. Top unresolved: ${if (activeThreats.isEmpty()) "None" else activeThreats.take(5).joinToString("; ") { "${it.title} [${it.severity}]" }}")
             appendLine("Synced Multi-OS Devices (${devices.size}): ${if (devices.isEmpty()) "Only local device" else devices.take(8).joinToString("; ") { "${it.name} (${it.platform}: ${it.osInfo})" }}")
@@ -4157,8 +4075,8 @@ class CyberSentryViewModel(
                 _pendingAgentBillingConsent.value = PendingAgentBillingConsent(
                     targetTier = SubscriptionTier.PREMIUM,
                     reason = msg(
-                        "Pro Premium unlocks Threat Protection Pro, Double VPN, Dark Web Monitor, and up to 50 multi-OS devices. Payment will only be processed if you explicitly approve below.",
-                        "Pakiet Pro Premium odblokowuje Threat Protection Pro, Double VPN, Dark Web Monitor i ochronę do 50 urządzeń. Opłata zostanie pobrana WYŁĄCZNIE po Twoim wyraźnym potwierdzeniu poniżej."
+                        "Pro Premium unlocks Dark Web Monitor and protection for up to 50 multi-OS devices. Payment will only be processed if you explicitly approve below.",
+                        "Pakiet Pro Premium odblokowuje monitor wycieków i ochronę do 50 urządzeń. Opłata zostanie pobrana WYŁĄCZNIE po Twoim wyraźnym potwierdzeniu poniżej."
                     )
                 )
                 return
@@ -4168,8 +4086,8 @@ class CyberSentryViewModel(
                 _pendingAgentBillingConsent.value = PendingAgentBillingConsent(
                     targetTier = SubscriptionTier.ULTIMATE,
                     reason = msg(
-                        "Pro Ultimate adds Onion-over-VPN, obfuscated servers, and unlimited multi-OS devices. Payment will only be processed if you explicitly approve below.",
-                        "Pakiet Pro Ultimate dodaje Onion-over-VPN, serwery maskowane i nielimitowaną liczbę urządzeń wieloplatformowych. Opłata zostanie pobrana WYŁĄCZNIE po Twoim wyraźnym potwierdzeniu poniżej."
+                        "Pro Ultimate adds extended family protection and unlimited multi-OS devices. Payment will only be processed if you explicitly approve below.",
+                        "Pakiet Pro Ultimate dodaje rozszerzoną ochronę rodziny i nielimitowaną liczbę urządzeń. Opłata zostanie pobrana WYŁĄCZNIE po Twoim wyraźnym potwierdzeniu poniżej."
                     )
                 )
                 return
@@ -4199,20 +4117,6 @@ class CyberSentryViewModel(
                 toggleAutoUpdates(true)
                 appendAgentExecutionNote(
                     msg("Automatic security signature updates enabled.", "Włączono automatyczne aktualizacje definicji zagrożeń."),
-                    stamp
-                )
-            }
-            AiAgentActionType.ENABLE_KILL_SWITCH -> {
-                toggleKillSwitch(true)
-                appendAgentExecutionNote(
-                    msg("VPN Kill Switch has been activated to block unencrypted traffic leaks.", "Aktywowano VPN Kill Switch chroniący przed wyciekami ruchu sieciowego."),
-                    stamp
-                )
-            }
-            AiAgentActionType.ENABLE_THREAT_PRO -> {
-                toggleNordNortonSetting(threatProtectionPro = true, smartFirewall = true)
-                appendAgentExecutionNote(
-                    msg("Threat Protection Pro and Smart Firewall enabled.", "Włączono Threat Protection Pro oraz Smart Firewall."),
                     stamp
                 )
             }
@@ -4443,7 +4347,7 @@ class CyberSentryViewModel(
             append("OS: ${InternationalComplianceAndOsEngine.getDetectedHostLabel()} | ")
             append("RAM ${tel.ramUsedPercent}%, Free Storage ${String.format(Locale.US, "%.1f", tel.storageFreeGb)} GB, ")
             append("Battery ${tel.batteryLevel}%, Net: ${tel.networkTransport}, ")
-            append("Root: ${if (tel.rootDetected) "FLAGGED" else "CLEAN"}, VPN: ${if (vpnConnected.value) "ON" else "OFF"}.")
+            append("Root: ${if (tel.rootDetected) "FLAGGED" else "CLEAN"}.")
         }
 
         return EmailCustomerContext(
@@ -4455,7 +4359,7 @@ class CyberSentryViewModel(
             deviceName = primaryDevice?.name?.ifBlank { "${Build.MANUFACTURER} ${Build.MODEL}" } ?: "${Build.MANUFACTURER} ${Build.MODEL}",
             deviceId = primaryDevice?.id?.ifBlank { "dev_${Build.MODEL.take(12)}" } ?: "dev_${Build.MODEL.take(12)}",
             osVersion = primaryDevice?.osInfo?.ifBlank { tel.osVersion } ?: tel.osVersion,
-            ipAddress = if (vpnConnected.value) "VPN Tunnel (${vpnConnectedCity.value ?: "Encrypted"})" else tel.networkTransport,
+            ipAddress = tel.networkTransport,
             lastScanDate = nowStamp,
             threatCount = openThreats,
             resolvedThreatCount = resolvedThreats,
@@ -4722,9 +4626,6 @@ class CyberSentryViewModel(
             }
             val result = repository.createParentalPolicy(currentUserId, newPolicy)
             result.onSuccess {
-                CyberSentryVpnService.parentalStrictWebFilter =
-                    _parentalPolicies.value.any { it.webFilterLevel.equals("STRICT", true) || it.devicePaused } ||
-                        webFilterLevel.equals("STRICT", true)
                 _statusBanner.value = msg(
                     "Parental profile added for $cleanChild ($cleanDevice).",
                     "Dodano profil kontroli rodzicielskiej dla: $cleanChild ($cleanDevice)."
@@ -4766,15 +4667,6 @@ class CyberSentryViewModel(
                 }
             }
             repository.updateParentalPolicy(currentUserId, policy.id, fields).onSuccess {
-                val filterUpdated = (fields["webFilterLevel"] as? String)
-                val pausedUpdated = (fields["devicePaused"] as? Boolean)
-                if (filterUpdated != null || pausedUpdated != null) {
-                    CyberSentryVpnService.parentalStrictWebFilter = _parentalPolicies.value.any {
-                        val effectiveFilter = if (it.id == policy.id && filterUpdated != null) filterUpdated else it.webFilterLevel
-                        val effectivePaused = if (it.id == policy.id && pausedUpdated != null) pausedUpdated else it.devicePaused
-                        effectiveFilter.equals("STRICT", true) || effectivePaused
-                    }
-                }
                 _statusBanner.value = msg(
                     "Updated restrictions for ${policy.childName}.",
                     "Zaktualizowano ograniczenia dla: ${policy.childName}."

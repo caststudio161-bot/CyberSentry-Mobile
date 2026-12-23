@@ -21,7 +21,6 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Login
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Shield
-import androidx.compose.material.icons.filled.VpnLock
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -58,20 +57,17 @@ import com.example.ui.theme.CyberViolet
 
 /**
  * Restricted Guest Dashboard (without account):
- * Hides full navigation menu & advanced tools; exposes ONLY Basic Antivirus, Basic VPN,
+ * Hides full navigation menu & advanced tools; exposes ONLY basic antivirus
  * and a clear Unlock Full Access (Register / Sign In) banner.
  */
 @Composable
 fun GuestBasicDashboard(
     telemetry: DeviceTelemetry,
-    vpnConnected: Boolean,
-    vpnConnectedCity: String,
     scanInProgress: Boolean,
     scanProgress: Float,
     appAuditsCount: Int,
     permissionState: PermissionWidgetState = PermissionWidgetState(),
     onRunQuickScan: () -> Unit,
-    onToggleVpn: () -> Unit,
     onOpenAuth: () -> Unit,
     onOpenFullLegalDocs: () -> Unit = {}
 ) {
@@ -110,8 +106,8 @@ fun GuestBasicDashboard(
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = if (isPl) "Tryb Podstawowy (Bez Konta) • Antywirus i VPN"
-                            else "Basic Mode (No Account) • Antivirus & VPN",
+                            text = if (isPl) "Tryb Podstawowy (Bez Konta) • Antywirus"
+                            else "Basic Mode (No Account) • Antivirus",
                             style = MaterialTheme.typography.bodySmall,
                             color = CyberCyan
                         )
@@ -196,77 +192,7 @@ fun GuestBasicDashboard(
             }
         }
 
-        // 2. Basic VPN Tunnel Card
-        item {
-            CyberCard(
-                modifier = Modifier.fillMaxWidth(),
-                borderColor = if (vpnConnected) CyberEmerald else CyberCyan
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Filled.VpnLock, contentDescription = null, tint = if (vpnConnected) CyberEmerald else CyberCyan)
-                            Spacer(Modifier.width(8.dp))
-                            Text(
-                                text = if (isPl) "Podstawowy Tunel VPN" else "Basic CyberSentry VPN",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = CyberTextPrimary,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                        StatusPill(
-                            text = if (vpnConnected) (if (isPl) "POŁĄCZONO" else "CONNECTED") else (if (isPl) "ROZŁĄCZONO" else "OFF"),
-                            color = if (vpnConnected) CyberEmerald else CyberTextSecondary
-                        )
-                    }
-
-                    Text(
-                        text = if (vpnConnected) {
-                            if (isPl) "Aktywny szyfrowany tunel VPN ($vpnConnectedCity)."
-                            else "Encrypted VPN tunnel active ($vpnConnectedCity)."
-                        } else {
-                            if (isPl) "Włącz szyfrowanie ruchu sieciowego i ochronę IP jednym kliknięciem."
-                            else "Enable encrypted network tunneling and IP privacy with one tap."
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = CyberTextSecondary
-                    )
-
-                    OutlinedButton(
-                        onClick = onToggleVpn,
-                        border = BorderStroke(1.dp, if (vpnConnected) CyberEmerald else CyberCyan),
-                        shape = RoundedCornerShape(10.dp),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(48.dp)
-                            .testTag("guest_vpn_toggle_btn")
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.VpnLock,
-                            contentDescription = null,
-                            tint = if (vpnConnected) CyberEmerald else CyberCyan,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            text = if (vpnConnected) {
-                                if (isPl) "Rozłącz VPN" else "Disconnect VPN"
-                            } else {
-                                if (isPl) "Połącz z VPN" else "Connect VPN"
-                            },
-                            color = if (vpnConnected) CyberEmerald else CyberCyan,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
-            }
-        }
-
-        // 3. Unlock Full Access (Register or Log In) Banner
+        // 2. Unlock Full Access (Register or Log In) Banner
         item {
             Surface(
                 color = CyberMidnight,

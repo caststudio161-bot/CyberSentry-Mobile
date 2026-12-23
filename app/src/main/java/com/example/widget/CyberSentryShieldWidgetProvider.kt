@@ -17,7 +17,7 @@ import java.util.Locale
 
 /**
  * Home Screen Widget: "Protection by CyberSentry Security Shield".
- * Displays live protection posture, VPN/Lock Guard status, last definition update, and last scan summary.
+ * Displays live protection posture, device lock status, last definition update, and last scan summary.
  */
 class CyberSentryShieldWidgetProvider : AppWidgetProvider() {
 
@@ -34,7 +34,6 @@ class CyberSentryShieldWidgetProvider : AppWidgetProvider() {
     companion object {
         private const val WIDGET_PREFS = "cybersentry_widget_state"
         private const val KEY_SCORE = "score"
-        private const val KEY_VPN = "vpn_active"
         private const val KEY_GUARD = "guard_active"
         private const val KEY_LAST_UPDATE = "last_update_label"
         private const val KEY_LAST_SCAN = "last_scan_label"
@@ -43,7 +42,6 @@ class CyberSentryShieldWidgetProvider : AppWidgetProvider() {
         fun updateWidgetState(
             context: Context,
             score: Int,
-            vpnActive: Boolean,
             guardActive: Boolean,
             lastUpdateLabel: String? = null,
             lastScanLabel: String? = null,
@@ -52,7 +50,6 @@ class CyberSentryShieldWidgetProvider : AppWidgetProvider() {
             val prefs = context.getSharedPreferences(WIDGET_PREFS, Context.MODE_PRIVATE)
             val editor = prefs.edit()
                 .putInt(KEY_SCORE, score.coerceIn(0, 100))
-                .putBoolean(KEY_VPN, vpnActive)
                 .putBoolean(KEY_GUARD, guardActive)
             if (lastUpdateLabel != null) {
                 editor.putString(KEY_LAST_UPDATE, lastUpdateLabel)
@@ -79,7 +76,6 @@ class CyberSentryShieldWidgetProvider : AppWidgetProvider() {
         ) {
             val prefs = context.getSharedPreferences(WIDGET_PREFS, Context.MODE_PRIVATE)
             val score = prefs.getInt(KEY_SCORE, 95)
-            val vpn = prefs.getBoolean(KEY_VPN, false)
             val guard = prefs.getBoolean(KEY_GUARD, true)
             val threats = prefs.getInt(KEY_THREATS_FOUND, 0)
             val adminActive = CyberSentryDeviceAdminReceiver.isDeviceAdminActive(context)
@@ -99,7 +95,7 @@ class CyberSentryShieldWidgetProvider : AppWidgetProvider() {
             views.setTextViewText(R.id.widget_shield_subtitle, "Security Shield 🛡 $protectionLabel")
             views.setTextViewText(
                 R.id.widget_shield_status,
-                "Guard 24/7: ${if (guard) "ON" else "OFF"} • VPN: ${if (vpn) "ON" else "OFF"} • Lock PIN: ${if (adminActive) "LINKED" else "READY"}"
+                "Guard 24/7: ${if (guard) "ON" else "OFF"} • Lock PIN: ${if (adminActive) "LINKED" else "READY"}"
             )
             views.setTextViewText(R.id.widget_last_update, "Last Update: $lastUpdate")
             views.setTextViewText(R.id.widget_last_scan, "Last Scan: $lastScan")

@@ -388,7 +388,7 @@ private fun inspectActiveAndroidNetwork(context: Context, isPl: Boolean): LiveNe
         (if (isPl) "Walidacja połączenia internetowego" else "Internet connectivity validation") to validated
     )
     findings.add(
-        (if (isPl) "Szyfrowany tunel CyberSentry VPN" else "Encrypted CyberSentry VPN tunnel") to hasVpn
+        (if (isPl) "Aktywne połączenie VPN" else "Active VPN connection") to hasVpn
     )
     val secureDns = dnsList.any { it.startsWith("1.1.1.") || it.startsWith("9.9.9.") || it.startsWith("8.8.") }
     findings.add(

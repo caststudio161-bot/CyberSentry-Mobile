@@ -169,7 +169,6 @@ fun CyberDiscoverScreen(
     var browseUrl by remember { mutableStateOf("https://secure.cybersentry.net/portal") }
     var activeInputUrl by remember { mutableStateOf("https://secure.cybersentry.net/portal") }
     var adBlockerEnabled by remember { mutableStateOf(true) }
-    var vpnTunnelEnabled by remember { mutableStateOf(true) }
     var trackerBlockerEnabled by remember { mutableStateOf(true) }
     var cryptoMiningShieldEnabled by remember { mutableStateOf(true) }
     var cookieBlockerEnabled by remember { mutableStateOf(true) }
@@ -179,7 +178,7 @@ fun CyberDiscoverScreen(
     }
 
     // === LIVE INTERNET CYBERSENTRY TV DISCOVERY ENGINE ===
-    // Continuously pulls real, on-topic cybersecurity/network/hardware/VPN broadcasts from across the internet
+    // Continuously pulls real, on-topic cybersecurity/network/hardware broadcasts from across the internet
     var discoveredInternetPrograms by remember { mutableStateOf(BroadcastFeedVault.initialSeedLineup) }
     var discoveryInProgress by remember { mutableStateOf(true) }
     var discoveryRotation by remember { mutableIntStateOf(0) }
@@ -344,14 +343,14 @@ fun CyberDiscoverScreen(
                 "TERAZ NA ANTENIE (${activeSlot.timeRangeLabel}): ${activeSlot.program.nowWatchingTitle} • ZA CHWILĘ: ${nextSlot.program.nowWatchingTitle}",
                 "JESZCZE DZIŚ O $livePromoTime W CYBERSENTRY TV: $livePromoTitle",
                 "TRANSMISJE 24/7 HD ZSYNCHRONIZOWANE Z RAMÓWKĄ • ${activeSlot.program.hostDesk}",
-                "CYBERSENTRY TV • Cyberbezpieczeństwo, Sieci, VPN i Naprawa Sprzętu Na Żywo"
+                "CYBERSENTRY TV • Cyberbezpieczeństwo, Sieci i Naprawa Sprzętu Na Żywo"
             )
         } else {
             listOf(
                 "ON AIR NOW (${activeSlot.timeRangeLabel}): ${activeSlot.program.nowWatchingTitle} • UP NEXT: ${nextSlot.program.nowWatchingTitle}",
                 "COMING UP TODAY AT $livePromoTime ON CYBERSENTRY TV: $livePromoTitle",
                 "24/7 HD LINEAR SCHEDULE SYNC • ${activeSlot.program.hostDesk}",
-                "CYBERSENTRY TV • Live Cybersecurity, Networking, VPN & Hardware Engineering"
+                "CYBERSENTRY TV • Live Cybersecurity, Networking & Hardware Engineering"
             )
         }
     }
@@ -777,7 +776,7 @@ fun CyberDiscoverScreen(
                         FilterChip(
                             selected = activeTab == 0,
                             onClick = { activeTab = 0 },
-                            label = { Text(if (isPl) "Bezpieczne przeglądanie" else "Secure Browse & VPN") },
+                            label = { Text(if (isPl) "Bezpieczne przeglądanie" else "Secure Browse") },
                             leadingIcon = {
                                 Icon(Icons.Filled.Security, contentDescription = null, modifier = Modifier.size(16.dp))
                             },
@@ -875,9 +874,6 @@ fun CyberDiscoverScreen(
                         ) {
                             ExtensionBadge("Ad Blocker", adBlockerEnabled, if (adBlockerEnabled) "ON" else "OFF") {
                                 adBlockerEnabled = !adBlockerEnabled
-                            }
-                            ExtensionBadge("VPN Tunnel", vpnTunnelEnabled, if (vpnTunnelEnabled) "ON" else "OFF") {
-                                vpnTunnelEnabled = !vpnTunnelEnabled
                             }
                             ExtensionBadge("Anti-Tracker", trackerBlockerEnabled, if (trackerBlockerEnabled) "ON" else "OFF") {
                                 trackerBlockerEnabled = !trackerBlockerEnabled

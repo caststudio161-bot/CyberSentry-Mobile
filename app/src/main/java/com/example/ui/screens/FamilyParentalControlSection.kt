@@ -420,7 +420,7 @@ private fun ParentalPolicyCard(
 
         HorizontalDivider(color = CyberBorder.copy(alpha = 0.6f))
 
-        // Web Filter Level (Syncs with CyberSentry VPN DNS Shield)
+        // Web Filter Level for the managed child profile
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
                 text = if (isPl) "Poziom filtra stron WWW (DNS Shield)" else "Web Content Filter Level (DNS Shield)",

@@ -1,7 +1,5 @@
 package com.example.ui.screens
 
-import android.content.Intent
-import android.provider.Settings
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.animation.core.LinearEasing
@@ -45,11 +43,9 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Radar
 import androidx.compose.material.icons.filled.Router
 import androidx.compose.material.icons.filled.Security
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.VerifiedUser
-import androidx.compose.material.icons.filled.VpnLock
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.DesktopWindows
@@ -127,10 +123,6 @@ import com.example.data.model.ThreatActionStatus
 import com.example.data.model.ThreatEvent
 import com.example.data.model.UpdateSuccessBannerData
 import com.example.data.model.VaultFileRecord
-import com.example.data.model.VpnConnectionMode
-import com.example.data.model.VpnLiveMetrics
-import com.example.data.model.VpnProfileConfig
-import com.example.data.model.VpnServerNode
 import com.example.security.ProtectionTokenSnapshot
 import com.example.ui.components.CyberCard
 import com.example.ui.components.CyberCollapsibleCard
@@ -172,11 +164,6 @@ fun DashboardScreen(
     liveLocation: LiveLocationSnapshot,
     lastFileScan: FileScanReport?,
     protectionToken: ProtectionTokenSnapshot,
-    vpnConnected: Boolean,
-    vpnConnectedCity: String?,
-    selectedVpnServer: VpnServerNode,
-    vpnConfig: VpnProfileConfig,
-    vpnLiveMetrics: VpnLiveMetrics,
     scanInProgress: Boolean,
     scanProgress: Float,
     appAuditsCount: Int,
@@ -192,9 +179,6 @@ fun DashboardScreen(
     onRunQuickScan: () -> Unit,
     onScanFileUri: (Uri) -> Unit,
     onRefreshPermissions: () -> Unit,
-    onToggleVpnQuick: () -> Unit,
-    onToggleMeshQuick: (Boolean) -> Unit,
-    onToggleKillSwitchQuick: (Boolean) -> Unit,
     onOpenHologramReport: () -> Unit,
     onExportAuditPdf: () -> Unit,
     onEmailAuditReport: (String) -> Unit,
@@ -253,15 +237,8 @@ fun DashboardScreen(
                         accountsCount = accounts.size,
                         vaultFilesCount = vaultFiles.size,
                         appAuditsCount = appAuditsCount,
-                        vpnConnected = vpnConnected,
-                        vpnConnectedCity = vpnConnectedCity,
-                        selectedVpnServer = selectedVpnServer,
-                        vpnConfig = vpnConfig,
-                        vpnLiveMetrics = vpnLiveMetrics,
                         scanInProgress = scanInProgress,
                         onRunQuickScan = onRunQuickScan,
-                        onToggleVpnQuick = onToggleVpnQuick,
-                        onToggleKillSwitchQuick = onToggleKillSwitchQuick,
                         onOpenHologramReport = onOpenHologramReport,
                         onNavigate = onNavigate
                     )
@@ -274,16 +251,10 @@ fun DashboardScreen(
                         appAuditsCount = appAuditsCount,
                         accountsCount = accounts.size,
                         vaultFilesCount = vaultFiles.size,
-                        vpnConnected = vpnConnected,
-                        vpnConnectedCity = vpnConnectedCity,
-                        selectedVpnServer = selectedVpnServer,
-                        vpnConfig = vpnConfig,
-                        vpnLiveMetrics = vpnLiveMetrics,
                         telemetry = telemetry,
                         scanInProgress = scanInProgress,
                         scanProgress = scanProgress,
                         onRunQuickScan = onRunQuickScan,
-                        onToggleVpnQuick = onToggleVpnQuick,
                         onOpenHologramReport = onOpenHologramReport,
                         onNavigate = onNavigate
                     )
@@ -293,11 +264,10 @@ fun DashboardScreen(
             // Overall Security Health Score Widget
             item {
                 val guardScore = if (guard24h) 25 else 0
-                val vpnScore = if (vpnConnected || vpnConfig.killSwitchEnabled) 25 else 10
                 val threatScore = if (activeThreatCount == 0) 25 else 10
                 val vaultScore = if (vaultFiles.isNotEmpty()) 15 else 10
                 val telemetryScore = if (!telemetry.rootDetected && telemetry.screenLockSecure) 15 else 5
-                val calculatedHealthScore = (guardScore + vpnScore + threatScore + vaultScore + telemetryScore).coerceIn(0, 100)
+                val calculatedHealthScore = (guardScore + threatScore + vaultScore + telemetryScore).coerceIn(0, 100)
 
                 CyberGlowingParticleCard(
                     borderColor = if (activeThreatCount == 0 && calculatedHealthScore >= 85) CyberEmerald else CyberCrimson,
@@ -366,7 +336,6 @@ fun DashboardScreen(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             ScoreFactorItem("24/7 Guard", guardScore == 25)
-                            ScoreFactorItem("VPN / KillSwitch", vpnScore == 25)
                             ScoreFactorItem("Threats Clear", threatScore == 25)
                             ScoreFactorItem("Vault Hygiene", vaultScore == 15)
                             ScoreFactorItem("OS Secure", telemetryScore == 15)
@@ -685,13 +654,11 @@ fun DashboardScreen(
                         }
                         OutlinedButton(
                             onClick = {
-                                val latency = selectedVpnServer.latencyMs
-                                val rx = vpnLiveMetrics.rxKbps
                                 val transport = telemetry.networkTransport
                                 pingResult = if (isPl) {
-                                    "Sieć: $transport • Węzeł: ${selectedVpnServer.city} (${latency}ms) • Ruch: ${rx} KB/s"
+                                    "Sieć: $transport"
                                 } else {
-                                    "Network: $transport • Node: ${selectedVpnServer.city} (${latency}ms) • Live RX: ${rx} KB/s"
+                                    "Network: $transport"
                                 }
                             },
                             modifier = Modifier
@@ -1089,7 +1056,7 @@ fun DashboardScreen(
                 AntivirusTableRow(label = if (isPl) "Zgodność z UK GDPR" else "Data Protection & Privacy", value = "Encrypted / Zero-Trust ISO", statusColor = CyberViolet)
 
                 Button(
-                    onClick = { onNavigate(CyberNavDestination.PROTECTION_VPN) },
+                    onClick = { onNavigate(CyberNavDestination.ANTIVIRUS_PANEL) },
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(48.dp)
@@ -1117,7 +1084,7 @@ fun DashboardScreen(
             }
         }
 
-        // Material 3 Status Summaries Section: VPN, Antivirus, and Cloud Sync
+        // Material 3 Status Summaries Section: Antivirus and Cloud Sync
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -1144,19 +1111,6 @@ fun DashboardScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    VpnStatusSummaryCard(
-                        vpnConnected = vpnConnected,
-                        vpnConnectedCity = vpnConnectedCity,
-                        selectedServer = selectedVpnServer,
-                        vpnConfig = vpnConfig,
-                        vpnLiveMetrics = vpnLiveMetrics,
-                        networkTransport = telemetry.networkTransport,
-                        onToggleVpn = onToggleVpnQuick,
-                        onToggleMesh = onToggleMeshQuick,
-                        onToggleKillSwitch = onToggleKillSwitchQuick,
-                        onOpenDetails = { onNavigate(CyberNavDestination.PROTECTION_VPN) },
-                        modifier = Modifier.weight(1f)
-                    )
                     AntivirusStatusSummaryCard(
                         guard24h = guard24h,
                         defVersion = defVersion,
@@ -1169,7 +1123,7 @@ fun DashboardScreen(
                         onRunScan = onRunQuickScan,
                         onPickFileToInspect = { fileInspectLauncher.launch(arrayOf("*/*")) },
                         onResolveThreat = onResolveThreat,
-                        onOpenDetails = { onNavigate(CyberNavDestination.PROTECTION_VPN) },
+                        onOpenDetails = { onNavigate(CyberNavDestination.ANTIVIRUS_PANEL) },
                         modifier = Modifier.weight(1f)
                     )
                     CloudSyncStatusSummaryCard(
@@ -1186,21 +1140,6 @@ fun DashboardScreen(
             }
         } else {
             item {
-                VpnStatusSummaryCard(
-                    vpnConnected = vpnConnected,
-                    vpnConnectedCity = vpnConnectedCity,
-                    selectedServer = selectedVpnServer,
-                    vpnConfig = vpnConfig,
-                    vpnLiveMetrics = vpnLiveMetrics,
-                    networkTransport = telemetry.networkTransport,
-                    onToggleVpn = onToggleVpnQuick,
-                    onToggleMesh = onToggleMeshQuick,
-                    onToggleKillSwitch = onToggleKillSwitchQuick,
-                    onOpenDetails = { onNavigate(CyberNavDestination.PROTECTION_VPN) },
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
-            item {
                 AntivirusStatusSummaryCard(
                     guard24h = guard24h,
                     defVersion = defVersion,
@@ -1213,7 +1152,7 @@ fun DashboardScreen(
                     onRunScan = onRunQuickScan,
                     onPickFileToInspect = { fileInspectLauncher.launch(arrayOf("*/*")) },
                     onResolveThreat = onResolveThreat,
-                    onOpenDetails = { onNavigate(CyberNavDestination.PROTECTION_VPN) },
+                    onOpenDetails = { onNavigate(CyberNavDestination.ANTIVIRUS_PANEL) },
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -1459,203 +1398,6 @@ fun DashboardScreen(
             )
         }
     }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun VpnStatusSummaryCard(
-    vpnConnected: Boolean,
-    vpnConnectedCity: String?,
-    selectedServer: VpnServerNode,
-    vpnConfig: VpnProfileConfig,
-    vpnLiveMetrics: VpnLiveMetrics,
-    networkTransport: String,
-    onToggleVpn: () -> Unit,
-    onToggleMesh: (Boolean) -> Unit,
-    onToggleKillSwitch: (Boolean) -> Unit,
-    onOpenDetails: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val strings = LocalStrings.current
-    val context = LocalContext.current
-    val killBlocked = vpnLiveMetrics.killSwitchBlocked
-    val accent = when {
-        killBlocked -> CyberCrimson
-        vpnConnected -> CyberEmerald
-        else -> CyberAmber
-    }
-    val statusText = when {
-        killBlocked -> strings.vpnKillSwitchBlockedBadge
-        vpnConnected -> strings.vpnConnectedLabel
-        else -> strings.vpnDisconnectedLabel
-    }
-    val currentLocation = vpnLiveMetrics.activeLocation.ifBlank {
-        vpnConnectedCity ?: "${selectedServer.city}, ${selectedServer.country}"
-    }
-    val currentVirtualIp = vpnLiveMetrics.activeVirtualIp.ifBlank { vpnConfig.customVirtualIp }
-    val uptimeLabel = formatVpnUptime(vpnLiveMetrics.uptimeSeconds)
-
-    StatusSummaryElevatedCard(
-        title = vpnConfig.profileName,
-        statusLabel = statusText,
-        accent = accent,
-        icon = Icons.Filled.VpnLock,
-        testTag = "summary_card_vpn",
-        modifier = modifier
-    ) {
-        // Real-time Connection Toggle Switch + Auto Profile Badge
-        Surface(
-            color = CyberObsidian.copy(alpha = 0.6f),
-            shape = RoundedCornerShape(12.dp),
-            border = BorderStroke(1.dp, accent.copy(alpha = 0.45f)),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            text = vpnConfig.profileName,
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = CyberTextPrimary
-                        )
-                        Spacer(Modifier.width(6.dp))
-                        StatusPill(text = strings.vpnAutoProfileBadge, color = CyberCyan)
-                    }
-                    Spacer(Modifier.height(2.dp))
-                    Text(
-                        text = currentLocation,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = if (vpnConnected) CyberEmerald else CyberTextSecondary,
-                        fontWeight = FontWeight.Medium
-                    )
-                }
-                Switch(
-                    checked = vpnConnected,
-                    onCheckedChange = { onToggleVpn() },
-                    modifier = Modifier
-                        .minimumInteractiveComponentSize()
-                        .testTag("dashboard_vpn_toggle_switch"),
-                    colors = SwitchDefaults.colors(
-                        checkedThumbColor = CyberObsidian,
-                        checkedTrackColor = CyberEmerald,
-                        uncheckedThumbColor = CyberTextSecondary,
-                        uncheckedTrackColor = CyberObsidian
-                    )
-                )
-            }
-        }
-
-        Spacer(Modifier.height(8.dp))
-        SummaryDetailRow(strings.vpnLocationLabel, currentLocation)
-        SummaryDetailRow(strings.vpnVirtualIpLabel, "$currentVirtualIp • DNS ${vpnConfig.customDnsIp}")
-        SummaryDetailRow(strings.vpnRealtimeSpeedLabel, "↓ ${vpnLiveMetrics.rxKbps} KB/s • ↑ ${vpnLiveMetrics.txKbps} KB/s")
-        SummaryDetailRow(strings.vpnUptimeLabel, if (vpnConnected) uptimeLabel else "00:00 ($networkTransport)")
-
-        Spacer(Modifier.height(6.dp))
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            FilterChip(
-                selected = vpnConfig.meshEnabled,
-                onClick = { onToggleMesh(!vpnConfig.meshEnabled) },
-                label = { Text("Mesh (${vpnLiveMetrics.meshPeersCount})") },
-                leadingIcon = {
-                    Icon(Icons.Filled.Hub, contentDescription = null, modifier = Modifier.size(16.dp))
-                },
-                modifier = Modifier.testTag("dashboard_vpn_mesh_chip"),
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = CyberCyan.copy(alpha = 0.22f),
-                    selectedLabelColor = CyberCyan,
-                    selectedLeadingIconColor = CyberCyan
-                )
-            )
-            FilterChip(
-                selected = vpnConfig.killSwitchEnabled,
-                onClick = { onToggleKillSwitch(!vpnConfig.killSwitchEnabled) },
-                label = { Text("Kill Switch") },
-                leadingIcon = {
-                    Icon(Icons.Filled.Lock, contentDescription = null, modifier = Modifier.size(16.dp))
-                },
-                modifier = Modifier.testTag("dashboard_vpn_killswitch_chip"),
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = CyberEmerald.copy(alpha = 0.22f),
-                    selectedLabelColor = CyberEmerald,
-                    selectedLeadingIconColor = CyberEmerald
-                )
-            )
-            if (vpnConfig.threatProtectionPro) {
-                AssistChip(
-                    onClick = onOpenDetails,
-                    label = { Text("ThreatPro (${vpnLiveMetrics.blockedTrackersCount})") },
-                    leadingIcon = {
-                        Icon(Icons.Filled.Shield, contentDescription = null, tint = CyberEmerald, modifier = Modifier.size(16.dp))
-                    }
-                )
-            }
-            if (vpnConfig.doubleVpnEnabled) {
-                AssistChip(
-                    onClick = onOpenDetails,
-                    label = { Text("Double VPN") }
-                )
-            }
-            if (vpnConfig.connectionMode == VpnConnectionMode.HOME_ROUTER) {
-                AssistChip(
-                    onClick = onOpenDetails,
-                    label = { Text(vpnConfig.homeRouterName) },
-                    leadingIcon = {
-                        Icon(Icons.Filled.Router, contentDescription = null, tint = CyberCyan, modifier = Modifier.size(16.dp))
-                    }
-                )
-            }
-        }
-
-        Spacer(Modifier.height(10.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilledTonalButton(
-                onClick = onOpenDetails,
-                modifier = Modifier
-                    .weight(1f)
-                    .minimumInteractiveComponentSize()
-                    .testTag("dashboard_vpn_details_button"),
-                colors = ButtonDefaults.filledTonalButtonColors(
-                    containerColor = CyberCyan.copy(alpha = 0.2f),
-                    contentColor = CyberCyan
-                )
-            ) {
-                Text(strings.nodesBtn, fontWeight = FontWeight.Bold)
-            }
-            OutlinedButton(
-                onClick = {
-                    runCatching {
-                        context.startActivity(Intent(Settings.ACTION_VPN_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                    }
-                },
-                modifier = Modifier
-                    .minimumInteractiveComponentSize()
-                    .testTag("dashboard_vpn_system_settings_button")
-            ) {
-                Icon(Icons.Filled.Settings, contentDescription = null, tint = CyberCyan, modifier = Modifier.size(16.dp))
-                Spacer(Modifier.width(4.dp))
-                Text("VPN", color = CyberCyan)
-            }
-        }
-    }
-}
-
-private fun formatVpnUptime(seconds: Long): String {
-    val hrs = seconds / 3600
-    val mins = (seconds % 3600) / 60
-    val secs = seconds % 60
-    return if (hrs > 0) String.format(java.util.Locale.US, "%02d:%02d:%02d", hrs, mins, secs)
-    else String.format(java.util.Locale.US, "%02d:%02d", mins, secs)
 }
 
 @Composable

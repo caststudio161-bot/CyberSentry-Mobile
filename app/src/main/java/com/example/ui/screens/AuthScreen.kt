@@ -437,9 +437,9 @@ fun AuthScreen(
                 }
                 Text(
                     text = if (isPl) {
-                        "Ochrona SOC AI, szyfrowany VPN i diagnostyka dla Android, iOS, Windows oraz Linux Ubuntu"
+                        "Ochrona SOC AI i diagnostyka dla Android, iOS, Windows oraz Linux Ubuntu"
                     } else {
-                        "AI SOC Protection, Encrypted VPN & Diagnostics for Android, iOS, Windows & Linux Ubuntu"
+                        "AI SOC Protection & Diagnostics for Android, iOS, Windows & Linux Ubuntu"
                     },
                     style = MaterialTheme.typography.bodySmall.copy(
                         lineHeight = 18.sp
@@ -1262,12 +1262,10 @@ fun AuthScreen(
                             selected = selectedPlan == SubscriptionTier.FREE,
                             features = if (isPl) listOf(
                                 "Antywirus: skanowanie zainstalowanych aplikacji",
-                                "Podstawowy tunel CyberSentry VPN",
                                 "Lokalny Sejf AES-256 i diagnostyka podstawowa",
                                 "Do 2 urządzeń (Android & Web)"
                             ) else listOf(
                                 "Antivirus: installed package security scan",
-                                "Standard CyberSentry VPN encrypted tunnel",
                                 "Local AES-256 Vault & basic device diagnostics",
                                 "Up to 2 devices (Android & Web)"
                             ),
@@ -1310,12 +1308,10 @@ fun AuthScreen(
                             selected = selectedPlan == SubscriptionTier.ULTIMATE,
                             features = if (isPl) listOf(
                                 "Do 10 urządzeń mobilnych i stacji roboczych PC",
-                                "VPN z serwerami maskowanymi (Obfuscated) + Kill Switch",
                                 "Priorytetowa Skrzynka Wsparcia z ochroną anty-XSS i dokumentami PDF",
                                 "Pełny pakiet CyberSentry Fix Tools 🔧 + klucz członkowski Ultimate"
                             ) else listOf(
                                 "Up to 10 mobile phones & PC Workstation SOC nodes",
-                                "Obfuscated VPN servers + strict Kill Switch",
                                 "Priority Anti-Spam Support Inbox & holographic legal PDF library",
                                 "Full CyberSentry Fix Tools 🔧 + Ultimate Membership Key"
                             ),
@@ -1353,7 +1349,7 @@ fun AuthScreen(
 
                 HorizontalDivider(color = CyberBorder.copy(alpha = 0.6f))
 
-                // Guest Basic Access CTA (Antivirus & VPN only)
+                // Guest Basic Access CTA
                 OutlinedButton(
                     onClick = onContinueGuest,
                     enabled = !isLoading,
@@ -1372,7 +1368,7 @@ fun AuthScreen(
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        text = if (isPl) "Kontynuuj bez konta (Podstawowy Antywirus i VPN)" else "Continue without Account (Basic Antivirus & VPN)",
+                        text = if (isPl) "Kontynuuj bez konta (Podstawowy Antywirus)" else "Continue without Account (Basic Antivirus)",
                         color = CyberTextPrimary,
                         style = MaterialTheme.typography.labelLarge
                     )

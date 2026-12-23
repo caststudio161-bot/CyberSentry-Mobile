@@ -49,7 +49,6 @@
 
 # Keep AndroidManifest components referenced dynamically by the OS
 -keep public class com.example.MainActivity
--keep public class com.example.service.CyberSentryVpnService
 -keep public class com.example.service.CyberSentryGuardService
 -keep public class com.example.security.CyberSentryDeviceAdminReceiver
 -keep public class com.example.widget.CyberSentryShieldWidgetProvider
